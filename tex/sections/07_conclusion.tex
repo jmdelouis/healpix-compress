@@ -17,7 +17,7 @@ and the tile then takes $3.42$ times the native bytes. With the same
 content on both sides, an analytic field sampled on both lattices costs
 $2.17$ to $1.16$ times the native size as the tolerated RMSE grows from
 $10^{-4}$ to $10^{-2}$. The coarser level-19 \term{carrier} is smaller,
-at $0.67$ to $0.78$ of the \term{native crop}, but its transfer-and-read floor is about $2.25$ times that of level 20.
+at $0.67$ to $0.78$ of the \term{native crop}, but its transfer-and-read floor is at least $2.2$ times that of level 20.
 
 \emph{Processing chain.} Against its own unsmoothed \term{native crop}, the
 Clough--Tocher tile falls from $2.07$ to $0.93$. The crossing comes from
@@ -58,8 +58,8 @@ significantly different from parity ($0.97$, $p=0.54$), at an error
 where coding alone changes the NDVI class of $5$--$6\%$ of samples, a
 regime of browsing and coarse mapping. Level 19 is the cheaper
 \term{carrier} for a user who takes the coarser tile as the product,
-and saves nothing once its error against the observation is counted
-under the nearest \term{read}, the only one applied to it.
+and saves nothing once its error against the observation is counted,
+under either \term{read}.
 The evidence is from Sentinel-2 B04
 at \SI{10}{m}, one acquisition and one tile per region. The trial of
 Appendix~\ref{app:large_scale_trial}, on ten whole products, puts the

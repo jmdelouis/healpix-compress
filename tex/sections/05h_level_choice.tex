@@ -13,9 +13,8 @@ against the same observation, on the 40 regions. They are different arrays,
 differing by $6.3\%$ of a scene's standard deviation. Yet their floors
 agree to a median ratio of $1.002$ and cost $2.25$ and $2.24$ times the
 level-20 floor. What follows therefore holds for either reading of ``the
-level-19 \term{carrier}''. Appendix~\ref{app:level19_direct} gives the
-comparison. The figure quoted below is
-the aggregate's.
+level-19 \term{carrier}'' (Appendix~\ref{app:level19_direct}) and quotes
+the aggregate's figure.
 
 Two quantities are separated, because a coarser \term{carrier} is charged twice
 and only one charge concerns information. The first is what the
@@ -66,23 +65,25 @@ one at equal error (median over all $200$ region--\term{target} pairs, censored 
 included), the price
 of the sharper point evaluations the \term{transfer} keeps, and it is cheaper
 on every region at the four tightest \term{targets}. Its advantage grows with
-the \term{target}, from $0.95$ to $0.83$ of the direct \term{carrier}'s size.  A
-$2\times2$ mean of a Clough--Tocher tile behaves, per stored value, much
-like the native raster it came from; the direct \term{carrier}
-keeps the sharper point values and pays for them.
+the \term{target}, from $0.95$ to $0.83$ of the direct \term{carrier}'s size.
 
 Against its own raster the level-19 \term{carrier} is therefore the
-cheaper one; against the observation it is not, under the one \term{read}
-tested. Scored through the same
+cheaper one; against the observation it is not, under either \term{read}.
+Scored through the
 nearest-cell read under the rules of
 Section~\ref{sec:common_reference}, the aggregate reaches the $10^{-2}$
 \term{target} on 20 of the 40 regions against 31 for level 20. Where
 both reach it, on 16 regions, fewer than the $75\%$ a reported ratio
-requires here, it costs $1.24$ times the level-20 bytes in median, with a wide spread, $0.48$ to $2.12$, and no separation at
-the $5\%$ level ($p=0.05$); the figure is exploratory. At the $2\%$ and $5\%$ budgets its error is $1.59$ and $1.99$ times that of level 20 (39 regions each), and
+requires here, it costs $1.24$ times the level-20 bytes in median
+($0.48$ to $2.12$, $p=0.05$), an exploratory figure. At the $2\%$ and $5\%$ budgets its error is $1.59$ and $1.99$ times that of level 20 (39 regions each), and
 $2.23$ times at the $10\%$ budget (16 regions). The bytes the coarser
 level saves are the floor it adds: once that floor is charged, level 19
-shows no saving over level 20 under this \term{read}. The interpolating
-\term{read}, which removes two thirds of the squared error of the
-level-20 floor (Section~\ref{sec:operator}), was not run at level 19,
-and that comparison remains open.
+shows no saving over level 20 under this \term{read}. Nor does it under
+the interpolating \term{read}, built on the level-19 lattice and scored
+on the same mask. It removes two thirds of the squared
+error of the level-20 floor (Section~\ref{sec:operator}) but
+$51\%$ and $37\%$ of the direct and aggregate level-19 floors,
+which rise to $2.72$ and $3.07$ times that of level 20.
+The direct \term{carrier}, the lower of the two on all 40 regions,
+reaches the \term{target} on 23 regions against 32, with
+$1.47$ and $2.24$ times the level-20 error at the $2\%$ and $5\%$ budgets.

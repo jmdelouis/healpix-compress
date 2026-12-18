@@ -33,10 +33,11 @@ aggregate, and for the direct carrier the same index is used, divided by four.
 The two level-19 numbers therefore differ only in how the cell values were
 produced, which is the whole point of the comparison. No interpolating read is
 offered here: `CommonReference` builds its interpolating operator on the
-level-20 lattice, so reading a level-19 carrier through it would need a second
-operator built on the coarser lattice, and the comparison between the two
-carriers does not need one -- whatever a better read is worth, it is worth the
-same to both.
+level-20 lattice. `level19_reads.py` builds the same operator on the level-19
+lattice and reads both carriers through it (review of 18 December 2026). A
+better read is not worth the same to both: under the interpolating read the
+floor of the direct carrier is below the aggregate's on every region, by 11%
+in median, where under the nearest read used here the two agree to 0.2%.
 
 The transfer is rebuilt from the same native sub-window the stored tile came
 from (`build_tiles.tile_subwindow`), on the same parent, with the same

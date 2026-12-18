@@ -329,6 +329,20 @@ python level19_direct.py          # the directly filled level-19 carrier and its
 python level_choice.py            # what level 20 buys over level 19
 ```
 
+Level 19 against level 20 under both reads (Section V-I). The stored tile,
+the level-19 carrier filled directly and the one aggregated from the tile
+are each read on the native pixels by the containing cell and by the
+bilinear read of their own lattice, and scored against the observation on
+the mask of the common-reference sweeps. The script needs the native
+windows (`test/data/regions/`) for the direct carrier, encodes the
+published settings again and compares them with `level19_rd_sweeps.csv`
+and both common-reference sweeps.
+
+```bash
+python level19_reads.py --jobs 8   # about one CPU hour -> level19_reads_sweeps.csv, level19_reads_floors.csv, level19_reads_summary.md
+python -m pytest -q test_level19_reads.py
+```
+
 The controls (Section V-E, Appendix):
 
 ```bash

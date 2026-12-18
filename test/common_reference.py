@@ -75,6 +75,124 @@ def scored_on_mask(df) -> bool:
                 and df["rmse_common"].notna().all())
 
 
+def lattice_bilinear(cell_ids, level, utm_lon, utm_lat, containing):
+    """Bilinear weights of a NESTED block's own lattice, at the given points.
+
+    `cell_ids` is a contiguous NESTED block of 4**delta cells at `level` (the
+    stored tile at level 20, or the block one level up), and `containing` the
+    local index, in that block, of the cell each point falls in.
+
+    A NESTED block's local index is the Morton code of the cell's integer
+    (x, y) position on its base face, so the block is a side x side lattice
+    in which a cell's lattice neighbours are its spatial neighbours. The
+    read places each point in that lattice at sub-cell precision by
+    inverting, at the containing cell, the local affine map from lattice
+    steps to metres -- measured on the cell centres themselves, so cell
+    anisotropy and orientation enter through the Jacobian rather than by
+    assumption -- and takes the bilinear combination of the four bracketing
+    centres. The four weights sum to one, so a constant field is preserved
+    exactly, and the read is linear, so everything `transmission` and
+    `read_support` say about a reader applies to it.
+
+    Returns, per point: the four local indices, the four weights, the
+    lattice offset max(|u|, |v|) from the containing centre, and whether the
+    point lies outside the lattice of centres, where the weights are clamped
+    and the read is no longer an interpolation.
+    """
+    import healpix_geo
+    cell_ids = np.asarray(cell_ids, dtype=np.int64)
+    n_cells = int(cell_ids.size)
+    delta = int(round(np.log2(n_cells) / 2))
+    side = 2 ** delta
+    if side * side != n_cells:
+        raise ValueError(f"{n_cells} cells are not a NESTED block")
+    code = np.arange(n_cells, dtype=np.int64)
+    ix = np.zeros_like(code)
+    iy = np.zeros_like(code)
+    for b in range(delta):                      # zorder._decode_zorder
+        ix |= ((code >> (2 * b)) & 1) << b
+        iy |= ((code >> (2 * b + 1)) & 1) << b
+
+    def enc(x, y):
+        out = np.zeros_like(x)
+        for b in range(delta):
+            out |= ((x >> b) & 1) << (2 * b)
+            out |= ((y >> b) & 1) << (2 * b + 1)
+        return out
+
+    clon, clat = healpix_geo.nested.healpix_to_lonlat(
+        cell_ids, int(level), ellipsoid="WGS84")
+    clon = np.asarray(clon, dtype=np.float64)
+    clat = np.asarray(clat, dtype=np.float64)
+    # Longitudes arrive in whichever convention each library uses --
+    # healpix_geo hands back [0, 360), the UTM crop carries [-180, 180) --
+    # and the tile's mean is no safer than either. Every difference is
+    # therefore wrapped to (-180, 180]; without this, the western
+    # hemisphere reads as an offset of 2^22 cells and the guard below
+    # rejects the region (it did, on 15 of 40).
+    def wrap(d):
+        return (np.asarray(d, dtype=np.float64) + 180.0) % 360.0 - 180.0
+
+    lon0 = float(clon[0])
+    lon0 = lon0 + float(np.mean(wrap(clon - lon0)))
+    lat0 = float(clat.mean())
+    k = cfg.R_EARTH * np.cos(np.deg2rad(lat0))
+
+    def to_xy(lon, lat):                        # local metric frame
+        return (np.deg2rad(wrap(lon - lon0)) * k,
+                np.deg2rad(lat - lat0) * cfg.R_EARTH)
+
+    ex, ey = to_xy(clon, clat)
+    E = np.empty((side, side))
+    N = np.empty((side, side))
+    E[iy, ix] = ex
+    N[iy, ix] = ey
+
+    px, py = to_xy(np.asarray(utm_lon, dtype=np.float64).ravel(),
+                   np.asarray(utm_lat, dtype=np.float64).ravel())
+    c = np.asarray(containing, dtype=np.int64).ravel()
+    cx, cy = ix[c], iy[c]
+    xm, xp = np.clip(cx - 1, 0, side - 1), np.clip(cx + 1, 0, side - 1)
+    ym, yp = np.clip(cy - 1, 0, side - 1), np.clip(cy + 1, 0, side - 1)
+    dEdx = (E[cy, xp] - E[cy, xm]) / (xp - xm)
+    dNdx = (N[cy, xp] - N[cy, xm]) / (xp - xm)
+    dEdy = (E[yp, cx] - E[ym, cx]) / (yp - ym)
+    dNdy = (N[yp, cx] - N[ym, cx]) / (yp - ym)
+    det = dEdx * dNdy - dEdy * dNdx
+    rx, ry = px - E[cy, cx], py - N[cy, cx]
+    u = (dNdy * rx - dEdy * ry) / det
+    v = (-dNdx * rx + dEdx * ry) / det
+    fx, fy = cx + u, cy + v
+    x0 = np.clip(np.floor(fx).astype(np.int64), 0, side - 2)
+    y0 = np.clip(np.floor(fy).astype(np.int64), 0, side - 2)
+    tx = np.clip(fx - x0, 0.0, 1.0)
+    ty = np.clip(fy - y0, 0.0, 1.0)
+    idx = np.stack([enc(x0, y0), enc(x0 + 1, y0),
+                    enc(x0, y0 + 1), enc(x0 + 1, y0 + 1)], axis=-1)
+    w = np.stack([(1 - tx) * (1 - ty), tx * (1 - ty),
+                  (1 - tx) * ty, tx * ty], axis=-1)
+    off = np.maximum(np.abs(u), np.abs(v))
+    clamped = (fx < 0) | (fx > side - 1) | (fy < 0) | (fy > side - 1)
+    return idx, w, off, clamped
+
+
+def lattice_offset_q99(off, mask):
+    """99th percentile of the lattice offsets on the mask, checked.
+
+    A pixel lies inside its containing cell, which is a unit square of the
+    lattice, so |u|, |v| <= 1/2 up to the affine approximation. If this
+    quantile is not close to 1/2 the local frame is wrong.
+    """
+    off = np.asarray(off)[np.asarray(mask).ravel()]
+    q99 = float(np.quantile(off, 0.99)) if off.size else np.nan
+    if not (q99 < 0.65):
+        raise RuntimeError(
+            f"bilinear read: 99th-percentile lattice offset "
+            f"{q99:.3f} cells, expected <= 0.5; the local "
+            f"frame does not place pixels inside their containing cell")
+    return q99
+
+
 class CommonReference:
     """Read the HEALPix tile on the UTM crop's pixels, where both overlap."""
 
@@ -127,6 +245,7 @@ class CommonReference:
         self.npt = npt
         self._bil_idx = None
         self.offset_q99 = np.nan
+        self.bilinear_clamped = 0
         if mode in ("knn", "psf"):
             self._build_operator(utm_lon, utm_lat, fwhm_m, npt, verbose)
         elif mode == "bilinear":
@@ -244,103 +363,20 @@ class CommonReference:
     def _build_bilinear(self, utm_lon, utm_lat):
         """An interpolating read: bilinear within the carrier's own lattice.
 
-        A NESTED block's local index is the Morton code of the cell's integer
-        (x, y) position on its base face, so the tile is a 1024 x 1024 lattice
-        in which a cell's lattice neighbours are its spatial neighbours. The
-        read places each UTM pixel in that lattice at sub-cell precision by
-        inverting, at the containing cell, the local affine map from lattice
-        steps to metres -- measured on the cell centres themselves, so cell
-        anisotropy and orientation enter through the Jacobian rather than by
-        assumption -- and takes the bilinear combination of the four bracketing
-        centres. The four weights sum to one, so a constant field is preserved
-        exactly, and the read is linear, so everything `transmission` and
-        `read_support` say about a reader applies to it.
-
-        This is the reconstructor Section V-F of the paper says it has not
-        implemented: one that interpolates within the carrier raster instead of
-        taking the containing cell, whose sub-cell jitter that section measures
-        at about 2.1 m. Comparing the two floors on the same tiles says how much
-        of the floor the read was responsible for.
+        The operator is `lattice_bilinear`, built here on the level-20 lattice
+        of the stored tile. This is the reconstructor Section V-F of the paper
+        says it has not implemented: one that interpolates within the carrier
+        raster instead of taking the containing cell, whose sub-cell jitter
+        that section measures at about 2.1 m. Comparing the two floors on the
+        same tiles says how much of the floor the read was responsible for.
         """
-        import healpix_geo
-        delta, side = cfg.DELTA, cfg.TILE_SIDE
-        code = np.arange(cfg.N_CHILDREN, dtype=np.int64)
-        ix = np.zeros_like(code)
-        iy = np.zeros_like(code)
-        for b in range(delta):                      # zorder._decode_zorder
-            ix |= ((code >> (2 * b)) & 1) << b
-            iy |= ((code >> (2 * b + 1)) & 1) << b
-
-        def enc(x, y):
-            out = np.zeros_like(x)
-            for b in range(delta):
-                out |= ((x >> b) & 1) << (2 * b)
-                out |= ((y >> b) & 1) << (2 * b + 1)
-            return out
-
-        clon, clat = healpix_geo.nested.healpix_to_lonlat(
-            self.cell_ids, cfg.LEVEL, ellipsoid="WGS84")
-        clon = np.asarray(clon, dtype=np.float64)
-        clat = np.asarray(clat, dtype=np.float64)
-        # Longitudes arrive in whichever convention each library uses --
-        # healpix_geo hands back [0, 360), the UTM crop carries [-180, 180) --
-        # and the tile's mean is no safer than either. Every difference is
-        # therefore wrapped to (-180, 180]; without this, the western
-        # hemisphere reads as an offset of 2^22 cells and the guard below
-        # rejects the region (it did, on 15 of 40).
-        def wrap(d):
-            return (np.asarray(d, dtype=np.float64) + 180.0) % 360.0 - 180.0
-
-        lon0 = float(clon[0])
-        lon0 = lon0 + float(np.mean(wrap(clon - lon0)))
-        lat0 = float(clat.mean())
-        k = cfg.R_EARTH * np.cos(np.deg2rad(lat0))
-
-        def to_xy(lon, lat):                        # local metric frame
-            return (np.deg2rad(wrap(lon - lon0)) * k,
-                    np.deg2rad(lat - lat0) * cfg.R_EARTH)
-
-        ex, ey = to_xy(clon, clat)
-        E = np.empty((side, side))
-        N = np.empty((side, side))
-        E[iy, ix] = ex
-        N[iy, ix] = ey
-
-        px, py = to_xy(np.asarray(utm_lon, dtype=np.float64).ravel(),
-                       np.asarray(utm_lat, dtype=np.float64).ravel())
-        c = self._safe_index.ravel()
-        cx, cy = ix[c], iy[c]
-        xm, xp = np.clip(cx - 1, 0, side - 1), np.clip(cx + 1, 0, side - 1)
-        ym, yp = np.clip(cy - 1, 0, side - 1), np.clip(cy + 1, 0, side - 1)
-        dEdx = (E[cy, xp] - E[cy, xm]) / (xp - xm)
-        dNdx = (N[cy, xp] - N[cy, xm]) / (xp - xm)
-        dEdy = (E[yp, cx] - E[ym, cx]) / (yp - ym)
-        dNdy = (N[yp, cx] - N[ym, cx]) / (yp - ym)
-        det = dEdx * dNdy - dEdy * dNdx
-        rx, ry = px - E[cy, cx], py - N[cy, cx]
-        u = (dNdy * rx - dEdy * ry) / det
-        v = (-dNdx * rx + dEdx * ry) / det
-        fx, fy = cx + u, cy + v
-        x0 = np.clip(np.floor(fx).astype(np.int64), 0, side - 2)
-        y0 = np.clip(np.floor(fy).astype(np.int64), 0, side - 2)
-        tx = np.clip(fx - x0, 0.0, 1.0)
-        ty = np.clip(fy - y0, 0.0, 1.0)
-        idx = np.stack([enc(x0, y0), enc(x0 + 1, y0),
-                        enc(x0, y0 + 1), enc(x0 + 1, y0 + 1)], axis=-1)
-        w = np.stack([(1 - tx) * (1 - ty), tx * (1 - ty),
-                      (1 - tx) * ty, tx * ty], axis=-1)
+        idx, w, off, clamped = lattice_bilinear(
+            self.cell_ids, cfg.LEVEL, utm_lon, utm_lat, self._safe_index)
         self._bil_idx = idx.reshape(self.shape + (4,))
         self._bil_w = w.reshape(self.shape + (4,))
-        # A pixel lies inside its containing cell, which is a unit square of
-        # the lattice, so |u|, |v| <= 1/2 up to the affine approximation. If
-        # this quantile is not close to 1/2 the local frame is wrong.
-        off = np.maximum(np.abs(u), np.abs(v))[np.asarray(self.mask).ravel()]
-        self.offset_q99 = float(np.quantile(off, 0.99)) if off.size else np.nan
-        if not (self.offset_q99 < 0.65):
-            raise RuntimeError(
-                f"bilinear read: 99th-percentile lattice offset "
-                f"{self.offset_q99:.3f} cells, expected <= 0.5; the local "
-                f"frame does not place pixels inside their containing cell")
+        m = np.asarray(self.mask).ravel()
+        self.bilinear_clamped = int(clamped[m].sum())
+        self.offset_q99 = lattice_offset_q99(off, m)
 
     # -- projection -----------------------------------------------------------
     def predict(self, cell_values):

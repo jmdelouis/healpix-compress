@@ -101,6 +101,10 @@ step "kernel_ablation"         python kernel_ablation.py --rd --limit 0 "${F[@]}
 step "level19_rd"              python level19_rd.py "${R[@]}"
 step "level19_direct"          python level19_direct.py "${R[@]}"
 step "level_choice"            python level_choice.py "${R[@]}"
+# Level 19 and level 20 under both reads, on one mask. It rebuilds the direct
+# level-19 carrier from the native windows, encodes the three carriers again
+# and reads level19_rd_sweeps.csv and both common-reference sweeps as checks.
+step "level19_reads"           python level19_reads.py --jobs "$JOBS" "${F[@]}" "${R[@]}"
 
 # --keep-fit: the slope and response width of the committed table date from
 # 7 September 2026, before six regions were acquired again, and they set the

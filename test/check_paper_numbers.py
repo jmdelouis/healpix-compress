@@ -244,6 +244,7 @@ def checks(tex: str):
     out += variance_share_checks()
     out += common_mask_checks()
     out += dense_settings_checks()
+    out += level19_reads_checks()
     out += same_ground_checks()
     out += ndvi_checks()
     out += cold_read_checks()
@@ -985,6 +986,115 @@ def dense_settings_checks():
     if not db["total_ci"][0] < cfg.GAMMA_UTM < db["total_ci"][1]:
         out.append((f"'meet near the illustrative overhead' no longer holds {wg}",
                     f"<interval {db['total_ci'][0]:.2f}--{db['total_ci'][1]:.2f}>", ""))
+    return out
+
+
+def level19_reads_checks():
+    """Level 19 under the interpolating read (Section V-I, conclusion).
+
+    Review of 18 December 2026, experiment C2: the paper compared level 19
+    with level 20 against the observation under the nearest read only.
+    level19_reads.py builds the interpolating read on the level-19 lattice
+    and scores the three carriers under both reads on the mask of the
+    published sweeps. The sentences that quote it are tied here to its
+    summary, which is refused if the published sweeps, encoded again, do not
+    give the published files, if a pixel of the mask is read outside the
+    lattice of centres, or if the digest of level19_rd.py does not come out
+    of the new rows.
+    """
+    import json as _json
+    w = "[in sections/05h_level_choice.tex]"
+    wc = "[in sections/07_conclusion.tex]"
+    p = cfg.RESULTS_DIR / "level19_reads_summary.json"
+    if not p.exists():
+        return [(f"level 19 under both reads {w}",
+                 "<level19_reads_summary.json missing: run level19_reads.py>", "")]
+    doc = _json.loads(p.read_text(encoding="utf-8"))
+    n_all = doc["regions"]["all"]
+    bad = [k for k, v in doc["anchors"].items()
+           if v["unmatched"] or v["bytes_identical"] != v["rows"]
+           or not max(x for kk, x in v.items()
+                      if kk.endswith("_max_relative_difference")) < 1e-6]
+    if bad:
+        return [(f"published sweeps reproduced by level19_reads {w}",
+                 f"<not reproduced: {', '.join(bad)}>", "")]
+    m = doc["mask"]
+    if (m["regions_on_published_mask"] != n_all or m["pixels_outside_lattice_l20"]
+            or m["pixels_outside_lattice_l19"]):
+        return [(f"one mask for the six chains {w}",
+                 "<a region is off the published mask, or a pixel of the mask is "
+                 "read outside the lattice of centres>", "")]
+    for name, e in doc["published_digest"].items():
+        for key, v in e.items():
+            if not isinstance(v, dict):
+                continue
+            for what, (here, pub) in v.items():
+                if (here != pub) if isinstance(pub, int) else abs(here / pub - 1) > 1e-9:
+                    return [(f"level19_rd digest recomputed by level19_reads {w}",
+                             f"<{name} {key} {what}: {here} against {pub}>", "")]
+    if doc["regions"]["three_carriers"] != n_all:
+        return [(f"level 19 under both reads: every region has the direct carrier {w}",
+                 f"<{doc['regions']['three_carriers']} of {n_all}: the prose says "
+                 f"'all {n_all} regions'>", "")]
+    fl = doc["floors"]
+    rem = fl["squared_error_removed_by_bilinear"]
+    over = fl["over_l20_same_read"]
+    src = "level19_reads_summary floors"
+    out = [
+        (f"squared error the interpolating read removes at level 19 {w}",
+         f"${100 * rem['l19_direct']:.0f}\\%$ and ${100 * rem['l19_aggregate']:.0f}\\%$ "
+         f"of the direct and aggregate level-19 floors,", src),
+        (f"level-19 floors over the level-20 floor, interpolating read {w}",
+         f"which rise to ${over['l19_direct/bilinear']['median']:.2f}$ and "
+         f"${over['l19_aggregate/bilinear']['median']:.2f}$ times that of level 20.", src),
+        (f"direct carrier below the aggregate under the interpolating read {w}",
+         (f"the lower of the two on all {fl['n']} regions,"
+          if fl["direct_below_aggregate_bilinear"] == fl["n"]
+          else f"<lower on {fl['direct_below_aggregate_bilinear']} of {fl['n']}>"), src),
+    ]
+    if not 0.60 <= rem["l20"] <= 0.70:
+        out.append((f"'two thirds of the squared error' at level 20 {w}",
+                    f"<{100 * rem['l20']:.0f}% in level19_reads_summary>", ""))
+    # The conclusion gives one figure for both carriers and both reads: the
+    # smallest of the four median floor ratios, rounded down to one decimal.
+    import math as _math
+    low = min(over[f"{c_}/{r_}"]["median"] for c_ in ("l19_direct", "l19_aggregate")
+              for r_ in ("nearest", "bilinear"))
+    out.append((f"level-19 floor over the level-20 floor, either read {wc}",
+                f"floor is at least ${_math.floor(10 * low) / 10:.1f}$ times that of level 20.",
+                f"smallest median ratio {low:.3f}"))
+    c = doc["comparison"]
+    loose = f"{max(cfg.TARGET_RMSE):g}"
+    t = c["targets"][loose]
+    pair = "l19_direct/bilinear over l20/bilinear"
+    size = t["over_l20"][pair]
+    b2, b5 = c["budgets"]["0.02"]["over_l20"][pair], c["budgets"]["0.05"]["over_l20"][pair]
+    src = "level19_reads_summary comparison, direct carrier"
+    out += [
+        (f"regions reaching the loosest target, interpolating read {w}",
+         f"reaches the \\term{{target}} on {t['reached']['l19_direct/bilinear']} regions "
+         f"against {t['reached']['l20/bilinear']}, with", src),
+        (f"error at the 2% and 5% budgets, interpolating read {w}",
+         f"${b2['median']:.2f}$ and ${b5['median']:.2f}$ times the level-20 error "
+         f"at the $2\\%$ and $5\\%$ budgets.", src),
+    ]
+    # 'Nor does it under the interpolating read', 'under either read': level 19
+    # must reach the target on fewer regions, cost no fewer bytes where both
+    # reach it, and carry more error at both budgets, on enough regions.
+    enough = cfg.MIN_BRACKETED * c["n"]
+    holds = (t["reached"]["l19_direct/bilinear"] < t["reached"]["l20/bilinear"]
+             and t["reached"]["l19_aggregate/bilinear"] < t["reached"]["l20/bilinear"]
+             and not (size["median"] < 1 and size["p"] < 0.05)
+             and all(b["median"] > 1 and b["p"] < 0.05 and b["n"] >= enough
+                     for b in (b2, b5))
+             and all(c["budgets"][f]["over_l20"][
+                 "l19_aggregate/bilinear over l20/bilinear"]["median"] > 1
+                 for f in ("0.02", "0.05")))
+    for where, phrase in ((w, "it is not, under either"),
+                          (wc, "under either \\term{read}.")):
+        out.append((f"level 19 saves nothing under either read {where}",
+                    phrase if holds else "<no longer holds: reword the prose>",
+                    "level19_reads_summary: reach, size and error at budgets"))
     return out
 
 
