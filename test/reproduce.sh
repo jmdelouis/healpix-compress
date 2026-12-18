@@ -79,7 +79,11 @@ step "operator_tests"          python operator_tests.py "${R[@]}"
 # ---- 3. sweeps ------------------------------------------------------------
 step "bench: both grids"       python run_codec_bench.py --grid both "${F[@]}" "${R[@]}"
 step "bench: extend ladders"   python extend_sweep.py "${R[@]}"
-step "bench: common ref, nearest"  python run_codec_bench.py --grid hpx --common-reference --force "${R[@]}"
+# Both grids here: the native side is scored on the same eroded intersection
+# as the tile, which the first sweep above does not do (it writes no common
+# error at all). The bilinear step then reuses the native part, which does
+# not depend on the reader.
+step "bench: common ref, nearest"  python run_codec_bench.py --grid both --common-reference --force "${R[@]}"
 step "bench: common ref, bilinear" python run_codec_bench.py --grid hpx --common-reference --cr-mode bilinear --force "${R[@]}"
 step "bench: psf transfer"     python run_codec_bench.py --grid hpx --resampler psf "${F[@]}" "${R[@]}"
 step "bench: linear transfer"  python run_codec_bench.py --grid hpx --resampler linear "${F[@]}" "${R[@]}"
@@ -93,6 +97,12 @@ step "level19_rd"              python level19_rd.py "${R[@]}"
 step "level19_direct"          python level19_direct.py "${R[@]}"
 step "level_choice"            python level_choice.py "${R[@]}"
 
+# --keep-fit: the slope and response width of the committed table date from
+# 7 September 2026, before six regions were acquired again, and they set the
+# analytic control, the operator test and the per-region fields of
+# resampling_error.py. Only the shares of variance are recomputed here; drop
+# the flag to fit again, and rerun those steps with it.
+step "controls: spectrum"      python support_controls.py --control spectrum --keep-fit "${R[@]}"
 step "controls: synthetic, direct and via C-T" python support_controls.py --control synthetic --fitted --transfer clough_tocher "${R[@]}"
 step "controls: smoothed 1/2"  python support_controls.py --control smoothed "${R[@]}"
 step "controls: smoothed 1/4"  python support_controls.py --control smoothed --smooth-shift 0.25 0.25 "${R[@]}"

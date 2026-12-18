@@ -73,6 +73,20 @@ import support_controls as sup            # noqa: E402
 # equator, which is why both pairs are needed to see anisotropy.
 ORIENTATIONS_DEG = [0.0, 45.0, 90.0, 135.0]
 
+# The band-limited field of the "spectrum" family: the slope and response
+# width fitted to the imagery, one seed. At module level so that
+# check_paper_numbers.py states the share of its variance above half the
+# native Nyquist frequency from the very modes the field is made of.
+SPECTRUM_FIELD = dict(beta=1.9, fwhm_m=11.9, seed=11)
+
+
+def spectrum_field_modes() -> dict:
+    """Arguments of support_controls.synthetic_field for that field."""
+    return dict(beta=SPECTRUM_FIELD["beta"], seed=SPECTRUM_FIELD["seed"],
+                k_min=2.0 * math.pi / cfg.TILE_SIDE_M,
+                k_max=math.pi / cfg.DELTA_EQ,
+                psf_sigma_m=sup.psf_sigma_from_fwhm(SPECTRUM_FIELD["fwhm_m"]))
+
 
 def geometry(scene: str):
     """Cell centres and UTM pixel centres of one region, in one common frame."""
@@ -172,16 +186,16 @@ def run_region(scene: str, mode: str, k_points: int = 10, verbose=True):
                    amplitude=amp, shift_m=shift, fit_residual_rms=resid)
 
     # --- one band-limited field with the imagery's own parameters -----------
-    sigma = sup.psf_sigma_from_fwhm(11.9)
-    f_cells = sup.synthetic_field(cx, cy, beta=1.9, k_min=k_min, k_max=k_max,
-                                  seed=11, psf_sigma_m=sigma)
-    f_pix = sup.synthetic_field(gx, gy, beta=1.9, k_min=k_min, k_max=k_max,
-                                seed=11, psf_sigma_m=sigma)
+    modes = spectrum_field_modes()
+    f_cells = sup.synthetic_field(cx, cy, **modes)
+    f_pix = sup.synthetic_field(gx, gy, **modes)
     sd = float(np.std(f_pix)) or 1.0
     f_cells = (f_cells - np.mean(f_pix)) / sd
     f_pix = (f_pix - np.mean(f_pix)) / sd
     r, m = err(project(f_cells), f_pix)
-    record(family="spectrum", parameter="beta=1.9, fwhm=11.9m",
+    record(family="spectrum",
+           parameter=(f"beta={SPECTRUM_FIELD['beta']:g}, "
+                      f"fwhm={SPECTRUM_FIELD['fwhm_m']:g}m"),
            rmse=r, max_abs=m, amplitude=np.nan, shift_m=np.nan,
            note="unit-variance field, so rmse is a fraction of the field's std")
 

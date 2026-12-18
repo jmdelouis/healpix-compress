@@ -177,15 +177,54 @@ def load(metric="self", cr_mode="nearest", kernel=DEFAULT_KERNEL):
                 "--metric common needs the rmse_common column: rerun\n"
                 f"    python run_codec_bench.py --grid hpx --common-reference "
                 f"--cr-mode {cr_mode} --force")
-        if "rmse_common" not in utm.columns or utm["rmse_common"].isna().all():
-            raise SystemExit(
-                "the UTM sweep carries no rmse_common column; rerun it once with "
-                "--common-reference (it does not depend on the reader)")
+        check_common_mask(hpx, utm)
         rmse_col = "rmse_common"
     scenes = sorted(set(hpx.scene) & set(utm.scene))
     if not scenes:
         raise SystemExit("no scene present on both grids")
     return hpx, utm, scenes, rmse_col
+
+
+def check_common_mask(hpx, utm, tol=1e-9):
+    """Refuse a common-reference comparison that is not on a common mask.
+
+    The error against the observation is an error on the eroded intersection
+    of the two footprints, and it is a comparison only if both grids are
+    scored there. Until the review of 18 December 2026 the native sweep
+    carried a column `rmse_common` that was its within-representation error
+    over the whole crop, and every table against the observation was built
+    from it. Three conditions are therefore checked, and each failure names
+    the command that repairs it: the native rows were scored on a mask, that
+    mask covers the same share of the crop as the tile's in every region,
+    and, where both sweeps record it, it is the same mask pixel for pixel.
+    """
+    import common_reference
+    fix = ("rerun the native side on the mask (it does not depend on the "
+           "reader):\n    python run_codec_bench.py --grid utm "
+           "--common-reference --force")
+    if not common_reference.scored_on_mask(utm):
+        raise SystemExit(
+            "the UTM sweep was not scored on the common mask (no mask "
+            "fraction beside rmse_common): its 'common' error is the error "
+            "over the whole crop, not over the area both grids share; " + fix)
+    fh = hpx.groupby("scene").common_mask_fraction.first()
+    fu = utm.groupby("scene").common_mask_fraction.first()
+    both = fh.index.intersection(fu.index)
+    bad = [s for s in both if not abs(fh[s] - fu[s]) <= tol]
+    if bad:
+        raise SystemExit(
+            f"the two grids are scored on different masks in {len(bad)} "
+            f"region(s), e.g. {bad[0]} (HEALPix {fh[bad[0]]:.6f} of the crop, "
+            f"UTM {fu[bad[0]]:.6f}); " + fix)
+    if "common_mask_id" in hpx.columns and "common_mask_id" in utm.columns:
+        ih = hpx.dropna(subset=["common_mask_id"]).groupby("scene").common_mask_id.first()
+        iu = utm.dropna(subset=["common_mask_id"]).groupby("scene").common_mask_id.first()
+        bad = [s for s in ih.index.intersection(iu.index) if ih[s] != iu[s]]
+        if bad:
+            raise SystemExit(
+                f"the two grids carry different mask identifiers in "
+                f"{len(bad)} region(s), e.g. {bad[0]}; " + fix)
+    return int(len(both))
 
 
 def table_storage_accounting(utm, scenes):
@@ -225,14 +264,22 @@ def table_storage_accounting(utm, scenes):
 
 
 def _ratio_rows(hpx, utm, scenes, rmse_col, codecs):
-    """Per-target, per-scene HPX/UTM ratios for both protocols."""
+    """Per-target, per-scene HPX/UTM ratios for both protocols.
+
+    `rmse_col` is the error column of BOTH grids: the codec each side picks,
+    the size or error it is credited with and the bracketing check all read
+    it. Under the common reference that is the error on the shared mask for
+    the tile and for the native crop alike (`check_common_mask`).
+    """
     rows = []
     for target in cfg.TARGET_RMSE:
         per_scene = {}
         for s in scenes:
             h = st.best_of_codecs_size(hpx, s, codecs, target, rmse_col=rmse_col)
-            u = st.best_of_codecs_size(utm, s, codecs, target, gamma=cfg.GAMMA_UTM)
-            u1 = st.best_of_codecs_size(utm, s, codecs, target, gamma=1.0)
+            u = st.best_of_codecs_size(utm, s, codecs, target, gamma=cfg.GAMMA_UTM,
+                                       rmse_col=rmse_col)
+            u1 = st.best_of_codecs_size(utm, s, codecs, target, gamma=1.0,
+                                        rmse_col=rmse_col)
             per_scene[s] = (h, u, u1)
         rows.append(dict(kind="rmse", target=target, per_scene=per_scene))
     for frac in cfg.BUDGETS:
@@ -240,8 +287,9 @@ def _ratio_rows(hpx, utm, scenes, rmse_col, codecs):
         per_scene = {}
         for s in scenes:
             h = st.best_of_codecs_rmse(hpx, s, codecs, budget, rmse_col=rmse_col)
-            u = st.best_of_codecs_rmse(utm, s, codecs, budget / cfg.GAMMA_UTM)
-            u1 = st.best_of_codecs_rmse(utm, s, codecs, budget)
+            u = st.best_of_codecs_rmse(utm, s, codecs, budget / cfg.GAMMA_UTM,
+                                       rmse_col=rmse_col)
+            u1 = st.best_of_codecs_rmse(utm, s, codecs, budget, rmse_col=rmse_col)
             per_scene[s] = (h, u, u1)
         rows.append(dict(kind="budget", target=frac, per_scene=per_scene))
     for r in rows:
@@ -253,11 +301,11 @@ def _ratio_rows(hpx, utm, scenes, rmse_col, codecs):
         tgt_utm = tgt if kind == "rmse" else tgt / cfg.GAMMA_UTM
         if st.REQUIRE_ORACLE_BRACKETED:
             br = {s: st.oracle_bracketed(hpx, s, codecs, tgt, kind, rmse_col)
-                  and st.oracle_bracketed(utm, s, codecs, tgt_utm, kind)
+                  and st.oracle_bracketed(utm, s, codecs, tgt_utm, kind, rmse_col)
                   for s in scenes}
         else:
             br = {s: st.any_bracketed(hpx, s, codecs, tgt, kind, rmse_col)
-                  and st.any_bracketed(utm, s, codecs, tgt_utm, kind)
+                  and st.any_bracketed(utm, s, codecs, tgt_utm, kind, rmse_col)
                   for s in scenes}
         r["bracketed_fraction"] = float(np.mean(list(br.values()))) if br else np.nan
         r["bracketed"] = [s for s in scenes if br[s]]
@@ -293,6 +341,95 @@ def _ratio_rows(hpx, utm, scenes, rmse_col, codecs):
     for r in rows:
         r.setdefault("p_holm", np.nan)
     return rows, len(reported)
+
+
+def measured_only(hpx, utm, rows, rmse_col, codecs):
+    """The RMSE-target comparison on encoded files alone, with no interpolation.
+
+    Every ratio of the paper is read on a curve interpolated between two
+    encoded settings. Here each grid is given the smallest file it actually
+    produced whose error does not exceed the target, among all codecs, and the
+    two are compared as they are, with no overhead. The two files do not sit
+    at the same error (the ladder is discrete), which is why this is a
+    sensitivity check and not the estimate; the errors actually reached are
+    recorded so that the reader can see how unequal they are. Computed on the
+    regions the interpolated comparison retains at that target, so that the
+    two lines are about the same regions (review of 18 December 2026).
+    """
+    out = []
+    for r in rows:
+        if r["kind"] != "rmse" or not r.get("reported"):
+            continue
+        t = r["target"]
+        rec = {}
+        for s in r["ratios_gamma1"]:
+            best = []
+            for df in (hpx, utm):
+                d = df[(df.scene == s) & df.codec.isin(codecs)
+                       & (df[rmse_col] <= t)]
+                if d.empty:
+                    break
+                i = d.total_bytes.idxmin()
+                best.append((float(d.total_bytes[i]), float(d[rmse_col][i]),
+                             str(d.codec[i])))
+            if len(best) == 2:
+                rec[s] = best
+        if len(rec) < cfg.MIN_SCENES:
+            continue
+        h = np.array([v[0][0] for v in rec.values()])
+        u = np.array([v[1][0] for v in rec.values()])
+        test = st.paired_ratio_test(list(h / u))
+        near = {}
+        for c in codecs:
+            d = utm[utm.scene.isin(rec) & (utm.codec == c)
+                    & (utm[rmse_col] > t / 2) & (utm[rmse_col] < 2 * t)]
+            near[c] = float(d.groupby("scene").size().reindex(list(rec))
+                            .fillna(0).median())
+        out.append(dict(
+            target=t, n=int(len(rec)), n_interpolated=int(len(r["ratios_gamma1"])),
+            median=test["median"], total=float(h.sum() / u.sum()),
+            hpx_smaller=int((h < u).sum()), p=test["p"], p_sign=test["p_sign"],
+            error_reached_hpx=float(np.median([v[0][1] for v in rec.values()])),
+            error_reached_utm=float(np.median([v[1][1] for v in rec.values()])),
+            codecs_hpx=pd.Series([v[0][2] for v in rec.values()]).value_counts().to_dict(),
+            codecs_utm=pd.Series([v[1][2] for v in rec.values()]).value_counts().to_dict(),
+            settings_within_factor_two_utm=near))
+    return out
+
+
+def weighting(rows, n_boot=10000, seed=0):
+    """Median of the per-region ratios against the ratio of the summed bytes.
+
+    The median says what a typical region does, the ratio of sums what an
+    archive of these regions weighs, and the two part where the heavy regions
+    are also the unfavourable ones. Both are given with no overhead, each
+    with a 95% interval from the same paired resampling of the regions, and
+    with the overhead at which each reaches parity (the value itself, since
+    the native side is the denominator).
+    """
+    out = []
+    rng = np.random.default_rng(seed)
+    for r in rows:
+        if r["kind"] != "rmse" or not r.get("reported"):
+            continue
+        keep = list(r["ratios_gamma1"])
+        h = np.array([r["per_scene"][s][0] for s in keep], dtype=float)
+        u = np.array([r["per_scene"][s][2] for s in keep], dtype=float)
+        idx = rng.integers(0, len(keep), size=(n_boot, len(keep)))
+        bm = np.median((h / u)[idx], axis=1)
+        bs = h[idx].sum(axis=1) / u[idx].sum(axis=1)
+        # Do the heavy regions carry the unfavourable ratios? The rank
+        # correlation between the native file and the ratio says so directly.
+        sp = st.spearman(u, h / u)
+        out.append(dict(
+            target=r["target"], n=int(len(keep)),
+            median=float(np.median(h / u)),
+            median_ci=[float(np.percentile(bm, 2.5)), float(np.percentile(bm, 97.5))],
+            total=float(h.sum() / u.sum()),
+            total_ci=[float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))],
+            hpx_bytes=float(h.sum()), utm_bytes=float(u.sum()),
+            rho_bytes=sp["rho"], p_rho_bytes=sp["p"]))
+    return out
 
 
 def table_iv_v(rows, family_size, n_regions, metric="self"):
@@ -515,12 +652,12 @@ def table_fixed_codec(hpx, utm, scenes, rmse_col, codecs):
                 dh = hpx[(hpx.scene == s) & (hpx.codec == c)]
                 du = utm[(utm.scene == s) & (utm.codec == c)]
                 h = st.interp_size_at_rmse(dh, target, rmse_col)
-                u = st.interp_size_at_rmse(du, target)
+                u = st.interp_size_at_rmse(du, target, rmse_col)
                 if not (np.isfinite(h) and np.isfinite(u) and u > 0):
                     continue
                 if st.REQUIRE_ORACLE_BRACKETED and not (
                         st.bracketed_size_at_rmse(dh, target, rmse_col)
-                        and st.bracketed_size_at_rmse(du, target)):
+                        and st.bracketed_size_at_rmse(du, target, rmse_col)):
                     continue
                 ratios.append(h / (u * cfg.GAMMA_UTM))
             t = st.paired_ratio_test(ratios)
@@ -797,6 +934,8 @@ def main(argv=None) -> int:
                  for r in rows],
     )
     payload["pareto"] = bool(args.pareto)
+    payload["measured_only"] = measured_only(hpx, utm, rows, rmse_col, codecs)
+    payload["weighting"] = weighting(rows)
     suffix = ((out_tag(args.metric, args.resampler, args.cr_mode) or "_self").lstrip("_")
               + ("_pareto" if args.pareto else ""))
     out_json = cfg.RESULTS_DIR / f"paper_numbers_{suffix}.json"
@@ -837,6 +976,20 @@ def main(argv=None) -> int:
             continue
         g = r["test_gamma1"]["median"]
         md.append(f"- RMSE {r['target']:g}: gap {100*(g-1):+.0f}%, gamma* = {g:.2f}")
+    md += ["", "## Encoded settings alone, no interpolation (gamma=1)", "",
+           "| target | n | median | total | HPX smaller | p | error reached HPX / UTM |",
+           "|---|---|---|---|---|---|---|"]
+    for m in payload["measured_only"]:
+        md.append(f"| {m['target']:g} | {m['n']} | {m['median']:.3f} | "
+                  f"{m['total']:.3f} | {m['hpx_smaller']}/{m['n']} | {m['p']:.3f} | "
+                  f"{m['error_reached_hpx']:.2e} / {m['error_reached_utm']:.2e} |")
+    md += ["", "## Typical region against archive volume (gamma=1)", "",
+           "| target | n | median of ratios [95%] | ratio of sums [95%] |",
+           "|---|---|---|---|"]
+    for w in payload["weighting"]:
+        md.append(f"| {w['target']:g} | {w['n']} | {w['median']:.3f} "
+                  f"[{w['median_ci'][0]:.3f}, {w['median_ci'][1]:.3f}] | "
+                  f"{w['total']:.3f} [{w['total_ci'][0]:.3f}, {w['total_ci'][1]:.3f}] |")
     md += ["", "## HEALPix regime (latitude)", ""]
     for k, v in lat_stats.items():
         md.append(f"- {k}: Spearman rho={v['spearman']['rho']:.3f} "

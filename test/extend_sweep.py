@@ -111,7 +111,6 @@ def extend_part(path, codecs, dry=False):
     if dry:
         return len(todo), (kernel, cr_mode)
 
-    from hcc.compression.zorder import flatten_tile
     cell_ids, cell_data, hpx_tile, utm_tile, meta, npz = rcb._tile_arrays(scene, kernel)
     tile = hpx_tile if grid == "hpx" else utm_tile
     raw_bytes = int(tile.size * 4)
@@ -119,9 +118,11 @@ def extend_part(path, codecs, dry=False):
     base["scene"] = scene
 
     # Common-reference scoring exactly as run_region does it, on the same mask.
+    # A part is extended on the mask only if it was scored on it: the mask
+    # fraction of its rows says so, the column rmse_common alone does not.
+    import common_reference
     cr = None
-    if "rmse_common" in df.columns and df.rmse_common.notna().any():
-        import common_reference
+    if common_reference.scored_on_mask(df):
         cr = common_reference.build_for_tile(npz, mode=cr_mode)
 
     rows = []
@@ -141,16 +142,8 @@ def extend_part(path, codecs, dry=False):
                  encode_seconds=run.encode_seconds,
                  decode_seconds=run.decode_seconds,
                  raw_bytes=raw_bytes)
-        if cr is None:
-            r["rmse_common"] = r["rmse"] if grid == "utm" else np.nan
-            r["common_mask_fraction"] = np.nan
-        elif grid == "utm":
-            r["rmse_common"] = cr.rmse_on_mask(run.reconstruction, utm_tile)
-            r["common_mask_fraction"] = cr.mask_fraction
-        else:
-            flat = flatten_tile(np.asarray(run.reconstruction, dtype=np.float32))
-            r["rmse_common"] = cr.rmse_on_mask(cr.predict(flat), utm_tile)
-            r["common_mask_fraction"] = cr.mask_fraction
+        r.update(common_reference.NO_COMMON if cr is None
+                 else cr.score(grid, run.reconstruction, utm_tile))
         rows.append(r)
     if not rows:
         return 0, (kernel, cr_mode)

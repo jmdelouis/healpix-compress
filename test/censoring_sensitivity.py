@@ -88,11 +88,12 @@ def classify(hpx, utm, scenes, codecs, rmse_col="rmse", gamma=cfg.GAMMA_UTM):
         for s in scenes:
             if kind == "rmse":
                 h, hc, hb, hall = _best_with_status(hpx, s, codecs, tgt, kind, rmse_col)
-                u, uc, ub, uall = _best_with_status(utm, s, codecs, tgt, kind)
+                u, uc, ub, uall = _best_with_status(utm, s, codecs, tgt, kind, rmse_col)
                 u_scaled = u * gamma
             else:
                 h, hc, hb, hall = _best_with_status(hpx, s, codecs, tgt, kind, rmse_col)
-                u, uc, ub, uall = _best_with_status(utm, s, codecs, tgt / gamma, kind)
+                u, uc, ub, uall = _best_with_status(utm, s, codecs, tgt / gamma, kind,
+                                                    rmse_col)
                 u_scaled = u
             if not (np.isfinite(h) and np.isfinite(u_scaled) and u_scaled > 0):
                 continue
@@ -200,11 +201,11 @@ def fixed_codec(hpx, utm, scenes, codecs, rmse_col="rmse", gamma=cfg.GAMMA_UTM):
                 dh = hpx[(hpx.scene == s) & (hpx.codec == c)]
                 du = utm[(utm.scene == s) & (utm.codec == c)]
                 h = st.interp_size_at_rmse(dh, target, rmse_col)
-                u = st.interp_size_at_rmse(du, target)
+                u = st.interp_size_at_rmse(du, target, rmse_col)
                 if not (np.isfinite(h) and np.isfinite(u) and u > 0):
                     continue
                 hb, ub = (st.bracketed_size_at_rmse(dh, target, rmse_col),
-                          st.bracketed_size_at_rmse(du, target))
+                          st.bracketed_size_at_rmse(du, target, rmse_col))
                 recs.append((h / (u * gamma), hb, ub))
             if not recs:
                 continue

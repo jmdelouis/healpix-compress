@@ -84,13 +84,51 @@ def inflation(alpha):
 INFLATION_CODEC = "jpeg2000_lossy"
 
 
+def _class_inflation(d, kappas, cls):
+    """Median over one class's regions of the inflation each region measured.
+
+    Every region has its own JPEG 2000 ladder in cross_term.csv, hence its own
+    curve of total-error inflation against kappa. The class figure is read on
+    those curves and nowhere else: each region's curve is interpolated at the
+    requested kappa (linear in log kappa; the inflation itself can be negative
+    when the two errors partly cancel, so it is not logged), a region whose
+    ladder does not bracket that kappa contributes nothing, and the median is
+    taken over the regions that do. Fewer than MIN_BRACKETED of the class is
+    reported as no measurement.
+    """
+    q = np.asarray(kappas, dtype=float)
+    d = d[d.cls == cls]
+    scenes = sorted(d.scene.unique())
+    vals = np.full((len(scenes), q.size), np.nan)
+    for i, s in enumerate(scenes):
+        g = d[d.scene == s].groupby("kappa").inflation_measured.mean().sort_index()
+        if len(g) < 2:
+            continue
+        kx, ky = g.index.to_numpy(), g.to_numpy()
+        v = np.interp(np.log(q), np.log(kx), ky)
+        vals[i] = np.where((q >= kx.min()) & (q <= kx.max()), v, np.nan)
+    n = np.isfinite(vals).sum(axis=0)
+    out = np.full(q.shape, np.nan)
+    ok = n >= max(3, int(np.ceil(cfg.MIN_BRACKETED * len(scenes))))
+    if ok.any():
+        out[ok] = np.nanmedian(vals[:, ok], axis=0)
+    return out, n, len(scenes)
+
+
 def measured_inflation(kappas, reference="latent", codec=INFLATION_CODEC,
-                       n_bins=14):
+                       n_bins=14, cls=None):
     """Interpolate the measured total-error inflation at these kappa values.
 
     NaN outside the kappa range the cross-term run actually sampled, rather
     than an extrapolation: a crossing beyond the sweep's reach has no
     measurement, and saying so is the point.
+
+    With `cls`, the figure is that class's own: the median over its regions of
+    each region's curve read at kappa (`_class_inflation`). Without it, the
+    curve pools every region, which is right for a statement about the
+    mechanism (Appendix D) and wrong for a per-class row: a class whose
+    regions sit on one side of the pooled curve is then credited with the
+    other classes' cross term. Table alpha_budget uses the per-class form.
     """
     path = cfg.RESULTS_DIR / "cross_term.csv"
     nan = np.full(np.shape(kappas), np.nan, dtype=float)
@@ -102,6 +140,11 @@ def measured_inflation(kappas, reference="latent", codec=INFLATION_CODEC,
     d = d[(d.codec == codec) & (d.kappa > 0)]
     if len(d) < 20:
         return nan, None
+    if cls is not None:
+        out, n, n_cls = _class_inflation(d, kappas, cls)
+        return out, (f"{codec} against the {reference} field, {cls}: "
+                     f"{int(np.min(n)) if np.size(n) else 0}--"
+                     f"{int(np.max(n)) if np.size(n) else 0} of {n_cls} regions")
     g = (d.assign(_b=pd.cut(np.log10(d.kappa.to_numpy()), n_bins))
          .groupby("_b", observed=True)
          .agg(k=("kappa", "median"), infl=("inflation_measured", "median"),
@@ -288,11 +331,11 @@ def figure(df, e_res, kernel, publish=True, name="fig_alpha_budget",
     sqrt(1 + kappa^2) - 1, which is the rho = 0 special case. cross_term.py
     measures rho and finds it neither zero nor of one sign, so that axis
     disagreed with Appendix D and with the table this figure accompanies.
-    It now uses `measured_inflation`, the same log--log interpolation over the
-    cross-term run that feeds the table; a point whose kappa falls outside the
-    range that run sampled has no measurement and is dropped rather than
-    extrapolated, which is why a curve can start later on the right than on
-    the left.
+    It now uses `measured_inflation` with the class, the same per-class reading
+    of the cross-term run that feeds the table; a point whose kappa falls
+    outside the range the class's regions sampled has no measurement and is
+    dropped rather than extrapolated, which is why a curve can start later on
+    the right than on the left.
     """
     rep = df[df.reported]
     if not len(rep):
@@ -304,7 +347,8 @@ def figure(df, e_res, kernel, publish=True, name="fig_alpha_budget",
         med = med.sort_values("alpha")
         c = CLASS_COLOR.get(cls, "0.4")
         ax1.plot(med.alpha, med.ratio, "o-", ms=4, lw=1.6, color=c, label=cls)
-        infl, src = measured_inflation(med.alpha.to_numpy(), reference=reference)
+        infl, src = measured_inflation(med.alpha.to_numpy(), reference=reference,
+                                       cls=cls)
         ok = np.isfinite(infl)
         if ok.any():
             ax2.plot(100 * infl[ok], med.ratio.to_numpy()[ok], "o-", ms=4,
@@ -381,9 +425,9 @@ def latex_table(df, e_res, e_other, denominator, provenance, other_prov,
             f"{cls.capitalize()} & ${t:g}$ & {med.loc[t]:.2f} & "
             f"{'yes' if len(win) else 'no'} & "
             f"{own.get(cls, float('nan')):.4f} & {k_own:.2f} & "
-            f"{_infl_cell(measured_inflation([k_own], 'observed')[0][0], k_own)} & "
+            f"{_infl_cell(measured_inflation([k_own], 'observed', cls=cls)[0][0], k_own)} & "
             f"{blur.get(cls, float('nan')):.4f} & {k_blur:.2f} & "
-            f"{_infl_cell(measured_inflation([k_blur], 'latent')[0][0], k_blur)}"
+            f"{_infl_cell(measured_inflation([k_blur], 'latent', cls=cls)[0][0], k_blur)}"
             f" \\\\")
     # The closing sentence is computed, never asserted: under one denominator
     # some crossings do cost more than the transfer error itself.

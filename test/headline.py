@@ -180,10 +180,16 @@ def figure(per_target, raw, transfers, std, gamma, publish=True):
     ax.axhline(1.0, color="0.6", linestyle=":", linewidth=1)
     ax.text(x[2], 1.02, "same size as UTM", fontsize=8, color="0.45", ha="center",
             va="bottom")
-    ax.axhline(1.0 / gamma, color="0.6", linestyle=":", linewidth=1)
-    ax.text(x[-1], 1.0 / gamma * 1.02, f"same size once UTM carries a "
-            f"{100*(gamma-1):.0f}% overhead", fontsize=7.5, color="0.45",
-            ha="right", va="bottom")
+    # The ordinate is the size ratio with NO overhead on either side, so the
+    # two representations weigh the same under a native overhead gamma where
+    # that ratio equals gamma -- not 1 / gamma, which is where the line stood
+    # until the review of 18 December 2026 and which put the 3e-3 point
+    # (1.23, below 1.30) on the wrong side of it.
+    ax.axhline(gamma, color="0.6", linestyle=":", linewidth=1)
+    # Written under the line and at the left, the one stretch of it that no
+    # curve crosses.
+    ax.text(x[0], gamma / 1.025, f"same size at a {100*(gamma-1):.0f}% UTM overhead",
+            fontsize=7.5, color="0.45", ha="left", va="top")
 
     ax.fill_between(x, lo, hi, color="#0072B2", alpha=0.18, linewidth=0,
                     label="Clough–Tocher, range of class medians")

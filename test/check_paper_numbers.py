@@ -241,6 +241,8 @@ def checks(tex: str):
     out += psf_matched_floor_checks()
     out += review_v2_checks()
     out += external_review_checks()
+    out += variance_share_checks()
+    out += common_mask_checks()
     out += same_ground_checks()
     out += ndvi_checks()
     out += cold_read_checks()
@@ -756,6 +758,30 @@ def external_review_checks():
             out.append((f"crossing at the loosest target, exact sign test {w}",
                         f"$p={g['p_sign']:.4f}$ ({g['n'] - g['n_above_one']} regions of {g['n']})",
                         "test_gamma1.p_sign"))
+        # The same crossing without interpolation along the curves, and as a
+        # ratio of summed bytes (review of 18 December 2026, points 3 and 4).
+        t = float(rm[-1]["target"])
+        mo = {float(m["target"]): m for m in doc.get("measured_only", [])}.get(t)
+        wt = {float(m["target"]): m for m in doc.get("weighting", [])}.get(t)
+        src = "paper_numbers_self measured_only"
+        if mo is None or wt is None:
+            out.append((f"encoded settings alone at the loosest target {w}",
+                        "<measured_only block missing: rerun update_paper_numbers.py>", src))
+        else:
+            out += [
+                (f"encoded settings alone at the loosest target, median and total {w}",
+                 f"the median is ${mo['median']:.2f}$ and the ratio of total bytes "
+                 f"${mo['total']:.2f}$", src),
+                (f"encoded settings alone at the loosest target, regions and test {w}",
+                 f"{mo['hpx_smaller']} regions of {mo['n']} below parity "
+                 f"($p={mo['p']:.2f}$)", src),
+                (f"encoded settings alone at the loosest target, errors reached {w}",
+                 f"${1e3 * mo['error_reached_hpx']:.1f}\\times10^{{-3}}$ on the tile and "
+                 f"${1e3 * mo['error_reached_utm']:.1f}\\times10^{{-3}}$ on the crop", src),
+                (f"interpolated ratio of total bytes at the loosest target {w}",
+                 f"is ${wt['total']:.2f}$ (${wt['total_ci'][0]:.2f}$--"
+                 f"${wt['total_ci'][1]:.2f}$)", "paper_numbers_self weighting"),
+            ]
 
     # --- how far below the uncompressed chain a sweep point went -------------
     worst = None
@@ -793,6 +819,194 @@ def external_review_checks():
         (f"Zarr metadata, share of the tightest budget {w}",
          f"${100 * zarr_b / budget:.1f}\\%$", ""),
     ]
+    return out
+
+
+def common_mask_checks():
+    """Section V-G after the native side was put on the common mask.
+
+    Until the review of 2026-12-18 the native error 'against the observation'
+    was its error over the whole crop. The rows below tie every figure of the
+    section to the sweeps scored on one mask, each with enough of its sentence
+    that another number of the manuscript cannot satisfy it, and refuse a
+    native sweep that carries no mask.
+    """
+    import json as _json
+    import common_reference as _cr
+    w = "[in sections/05i_common_reference.tex]"
+    utm = _csv("utm_codec_bench.csv")
+    if utm is None or not _cr.scored_on_mask(utm):
+        return [(f"native sweep scored on the common mask {w}",
+                 "<utm_codec_bench.csv carries no common mask: rerun "
+                 "run_codec_bench.py --grid utm --common-reference --force>", "")]
+    f = utm.groupby("scene").common_mask_fraction.first()
+    out = [(f"share of the crop both grids are scored on {w}",
+            f"${100 * f.min():.0f}$--${100 * f.max():.0f}\\%$ that survives",
+            "common_mask_fraction of the native sweep")]
+    docs = {}
+    for tag in ("common", "common_bilinear"):
+        p = cfg.RESULTS_DIR / f"paper_numbers_{tag}.json"
+        if not p.exists():
+            return out + [(f"paper_numbers_{tag}.json {w}", "<missing>", "")]
+        docs[tag] = _json.loads(p.read_text(encoding="utf-8"))
+
+    def tgt(tag, kind, value):
+        return next(t for t in docs[tag]["targets"]
+                    if t["kind"] == kind and abs(float(t["target"]) - value) < 1e-12)
+
+    def sci(p):
+        e = int(math.floor(math.log10(p)))
+        return f"{p / 10 ** e:.0f}\\times10^{{{e}}}"
+
+    loose = max(cfg.TARGET_RMSE)
+    n1, b1 = tgt("common", "rmse", loose), tgt("common_bilinear", "rmse", loose)
+    nb = {b: tgt("common", "budget", b)["test"]["median"] for b in (0.02, 0.05, 0.10)}
+    bb = {b: tgt("common_bilinear", "budget", b)["test"]["median"] for b in (0.02, 0.05, 0.10)}
+    wt = next(x for x in docs["common_bilinear"]["weighting"]
+              if abs(float(x["target"]) - loose) < 1e-12)
+    g1 = b1["test_gamma1"]
+    self_doc = load("self")
+    s2 = next(t for t in self_doc["targets"] if t["kind"] == "budget"
+              and abs(float(t["target"]) - 0.02) < 1e-12)["test"]["median"]
+    out += [
+        (f"nearest read at the loosest target, both overheads {w}",
+         f"median ratio is ${n1['test']['median']:.2f}$ under the illustrative overhead "
+         f"(${n1['test_gamma1']['median']:.2f}$", "paper_numbers_common"),
+        (f"nearest read at the loosest target, Holm p {w}",
+         f"($p^{{\\mathrm{{Holm}}}}={n1['p_holm']:.2f}$).", "paper_numbers_common"),
+        (f"nearest read, the three budgets {w}",
+         f"median RMSE ratios are ${nb[0.02]:.2f}$, ${nb[0.05]:.2f}$ and ${nb[0.10]:.1f}$ at",
+         "paper_numbers_common"),
+        (f"interpolating read, 2% budget {w}",
+         f"${bb[0.02]:.2f}$ over all {tgt('common_bilinear', 'budget', 0.02)['test']['n']} regions",
+         "paper_numbers_common_bilinear"),
+        (f"interpolating read, 5% and 10% budgets {w}",
+         f"ratios fall from ${nb[0.05]:.2f}$ and ${nb[0.10]:.1f}$", ""),
+        (f"interpolating read, 5% and 10% budgets, values {w}",
+         f"to ${bb[0.05]:.2f}$ and ${bb[0.10]:.1f}$.", ""),
+        (f"interpolating read at the loosest target, illustrative overhead {w}",
+         f"with a ratio of ${b1['test']['median']:.2f}$ over {b1['test']['n']} regions",
+         "paper_numbers_common_bilinear"),
+        (f"interpolating read at the loosest target, Holm p {w}",
+         f"(Holm-adjusted $p={sci(b1['p_holm'])}$)", f"{b1['p_holm']:.4f}"),
+        (f"interpolating read at the loosest target, critical overhead {w}",
+         f"${g1['median']:.2f}$ ($95\\%$ confidence interval ${g1['ci_lo']:.2f}$--"
+         f"${g1['ci_hi']:.2f}$)", "test_gamma1"),
+        (f"interpolating read at the loosest target, ratio of total bytes {w}",
+         f"In total bytes over the same regions the ratio is ${wt['total']:.2f}$",
+         "weighting"),
+        (f"its interval {w}",
+         f"(${wt['total_ci'][0]:.2f}$--${wt['total_ci'][1]:.2f}$), since it grows", "paired bootstrap"),
+        (f"ratio against the size of the native file {w}",
+         f"file (Spearman $\\rho={wt['rho_bytes']:.2f}$)", f"p = {wt['p_rho_bytes']:.1e}"),
+        (f"overhead of parity by volume {w}",
+         f"of ${100 * (wt['total'] - 1):.0f}\\%$, above the illustrative one", ""),
+        (f"gap between the references at the 2% budget {w}",
+         f"(${nb[0.02]:.2f}$ against ${s2:.2f}$ under the nearest \\term{{read}}, "
+         f"${bb[0.02]:.2f}$ against ${s2:.2f}$", ""),
+    ]
+    if not (wt["total"] > cfg.GAMMA_UTM and wt["p_rho_bytes"] < 0.05):
+        out.append((f"the sentence on volume no longer holds {w}",
+                    "<ratio of total bytes at or below the illustrative overhead, or no "
+                    "association with the file size: rewrite it>", ""))
+    reader = (nb[0.02] - bb[0.02]) / (nb[0.02] - s2)
+    if not 0.4 <= reader <= 0.6:
+        out.append((f"'about half was the reader' no longer holds {w}",
+                    f"<the reader accounts for {100 * reader:.0f}% of the gap>", ""))
+    for tag, word in (("common", "nearest"), ("common_bilinear", "interpolating")):
+        e = docs[tag]["latitude"]["budget:0.02"]["equatorial_vs_cap"]
+        out.append((f"belt against caps under the {word} read, Holm p {w}",
+                    (f"nearest ($p^{{\\mathrm{{Holm}}}}={e['p_holm']:.2f}$)" if word == "nearest"
+                     else f"read ($p^{{\\mathrm{{Holm}}}}={e['p_holm']:.3f}$ at the tightest budget)"),
+                    ""))
+    return out
+
+
+def variance_share_checks():
+    """Share of a crop's variance above a frequency (review of 2026-12-18).
+
+    The published figure, 0.21 %, averaged the radial spectrum over rings
+    without weighting each ring by its number of modes, which undercounts the
+    high frequencies by more than an order of magnitude. The share is now a
+    sum over Fourier coefficients (support_controls.variance_fraction_above),
+    and every sentence that quotes it is asserted here.
+    """
+    out = []
+    spec = _csv("support_controls_spectrum.csv")
+    need = {"frac_var_above_half_nyquist", "frac_var_above_l19_nyquist",
+            "variance_fraction_method"}
+    if spec is None or not need <= set(spec.columns) or not (
+            spec.variance_fraction_method == "fourier_coefficients").all():
+        return [("share of variance above half-Nyquist",
+                 "<support_controls_spectrum.csv predates the corrected estimator: "
+                 "rerun support_controls.py --control spectrum --keep-fit>", "")]
+    half = 100 * float(spec.frac_var_above_half_nyquist.median())
+    l19 = 100 * float(spec.frac_var_above_l19_nyquist.median())
+    src = f"median over {len(spec)} crops"
+    out += [
+        ("variance above half-Nyquist [in sections/05e_support.tex]",
+         f"a median of ${half:.1f}\\%$ of their variance above half", src),
+        ("variance above half-Nyquist [in sections/05h_level_choice.tex]",
+         f"a median of ${half:.1f}\\%$", src),
+        ("variance above the level-19 Nyquist [in sections/05h_level_choice.tex]",
+         f"${l19:.2f}\\%$ above the level-19", src),
+    ]
+    lc = _csv("level_choice.csv")
+    if lc is not None and "discarded_var_frac" in lc:
+        d19 = lc[lc.level == 19].set_index("scene").discarded_var_frac
+        r = (spec.set_index("scene").frac_var_above_l19_nyquist / d19).dropna()
+        out.append(("variance above the level-19 Nyquist over the variance the "
+                    "aggregation discards [in sections/05h_level_choice.tex]",
+                    f"${r.median():.2f}$ times what the aggregation discards in paired",
+                    f"ratio of medians {l19 / (100 * d19.median()):.2f}"))
+        out.append(("regions where it is the smaller of the two "
+                    "[in sections/05h_level_choice.tex]",
+                    f"less than it on {int((r < 1).sum())} regions of {len(r)}", ""))
+    vic = spec[spec.scene.str.endswith("lake_victoria")]
+    if len(vic):
+        out.append(("Lake Victoria, slope and share above half-Nyquist "
+                    "[in sections/08_appendices.tex]",
+                    f"($\\beta={vic.beta_fit.iloc[0]:.2f}$ over Lake", ""))
+        out.append(("Lake Victoria, share above half-Nyquist "
+                    "[in sections/08_appendices.tex]",
+                    f"with ${100 * vic.frac_var_above_half_nyquist.iloc[0]:.0f}\\%$ of its "
+                    "variance above half-Nyquist", ""))
+    # The latent field of the limitations list: the fitted power law with
+    # no instrument response, from the fundamental of the crop to the
+    # level-20 Nyquist frequency, at the class medians of the slope.
+    try:
+        import support_controls as _sc
+        cls = spec.scene.str.split("__").str[1]
+        beta = spec.groupby(cls).beta_fit.median()
+        k_fund = 2.0 * math.pi / (cfg.UTM_SIDE_PX * cfg.NATIVE_PIXEL_M)
+        lat = {c: 100 * _sc.model_variance_fraction_above(
+            float(beta[c]), 0.0, k_fund, math.pi / cfg.DELTA_EQ,
+            math.pi / cfg.NATIVE_PIXEL_M) for c in ("forest", "urban")}
+        # one decimal, half up from the two-decimal value: the urban figure
+        # is 31.05 and binary rounding would print it either way
+        from decimal import ROUND_HALF_UP, Decimal
+        r1 = lambda v: Decimal(f"{v:.2f}").quantize(Decimal("0.1"), ROUND_HALF_UP)
+        out.append(("latent variance above the native Nyquist, forest to urban "
+                    "[in sections/08_appendices.tex]",
+                    f"${r1(lat['forest'])}\\%$ (forest) to ${r1(lat['urban'])}\\%$ (urban)",
+                    f"power law at the class-median slope "
+                    f"({lat['forest']:.2f}, {lat['urban']:.2f})"))
+    except Exception as exc:                                  # noqa: BLE001
+        out.append((f"latent variance above the native Nyquist "
+                    f"[skipped: {type(exc).__name__}: {exc}]", "", ""))
+    try:
+        import operator_tests as _ot
+        import support_controls as _sc
+        f = _sc.synthetic_variance_fraction_above(
+            0.5 * math.pi / cfg.NATIVE_PIXEL_M, **_ot.spectrum_field_modes())
+        out.append(("band-limited field of the operator test, share above "
+                    "half-Nyquist [in sections/08_appendices.tex]",
+                    f"(${100 * f:.1f}\\%$ of its variance above half the", "its own modes"))
+        out.append(("the same against the crops [in sections/08_appendices.tex]",
+                    f"against the ${half:.1f}\\%$ measured on the crops", src))
+    except Exception as exc:                                  # noqa: BLE001
+        out.append((f"band-limited field of the operator test "
+                    f"[skipped: {type(exc).__name__}: {exc}]", "", ""))
     return out
 
 

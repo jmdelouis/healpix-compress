@@ -104,6 +104,7 @@ python check_install.py          # every pipeline module importable, every third
 python check_install.py --sha    # per-file sha256, to diff two machines
 python paper_config.py           # prints the geometry: 637 px crop, 901 px bounding box, 1801 px safe window
 python region_sites.py           # the 40 regions, classes, latitudes, pinned products
+python -m pytest -q test_common_mask.py   # the comparison against the observation scores both grids on one mask (needs pytest)
 ```
 
 `region_sites.py` should print `40 regions | classes {agriculture: 10,
@@ -296,7 +297,7 @@ The same tiles scored against the native observation instead of the
 carrier (Section V-I), with the two reads of Section V-G:
 
 ```bash
-python run_codec_bench.py --grid hpx --common-reference --force                      # nearest-cell read -> rmse_common, common_reference_floor.csv
+python run_codec_bench.py --grid both --common-reference --force                     # nearest-cell read, and the native crop on the same mask -> rmse_common on both grids, common_reference_floor.csv
 python run_codec_bench.py --grid hpx --common-reference --cr-mode bilinear --force   # interpolating read -> *__bilinear.csv
 ```
 
@@ -320,6 +321,7 @@ python level_choice.py            # what level 20 buys over level 19
 The controls (Section V-E, Appendix):
 
 ```bash
+python support_controls.py --control spectrum --keep-fit             # share of each crop's variance above half its Nyquist frequency and above the level-19 one -> support_controls_spectrum.csv; without --keep-fit the slope and response width are fitted again (the committed ones date from 7 September 2026, before six regions were acquired again)
 python support_controls.py --control synthetic --fitted --transfer clough_tocher   # analytic field at the fitted slope and response (beta = 1.9), direct and through the paper's transfer
 python support_controls.py --control smoothed                         # smoothed-native control at half a pixel (default --smooth-shift 0.5 0.5)
 python support_controls.py --control smoothed --smooth-shift 0.25 0.25    # at a quarter of a pixel

@@ -40,6 +40,8 @@ is guarded against below.
 
 from __future__ import annotations
 
+import hashlib
+
 import numpy as np
 
 import paper_config as cfg
@@ -50,6 +52,27 @@ DEFAULT_FWHM_M = 12.5     # healpix-resample's calibrated effective B04 response
 # region: once it has been reported, repeating it 39 more times adds nothing.
 # The mode actually used is recorded per region in common_reference_floor.csv.
 _FALLBACK_REPORTED = False
+
+# The common-reference columns of a row scored WITHOUT a common reference.
+# The error is NaN on both grids: until the review of 18 December 2026 the
+# native side received its within-representation error here, which a later
+# run then took for an error on the mask, so every published comparison
+# against the observation scored the tile on the eroded intersection and the
+# native crop on its whole square.
+NO_COMMON = dict(rmse_common=np.nan, common_mask_fraction=np.nan,
+                 common_mask_pixels=np.nan, common_mask_id="")
+
+
+def scored_on_mask(df) -> bool:
+    """Was every row of this sweep scored on a common-reference mask?
+
+    The presence of the `rmse_common` column proves nothing (see NO_COMMON);
+    the mask fraction written beside it does, because only a scored row has
+    one.
+    """
+    return bool(len(df) and {"rmse_common", "common_mask_fraction"} <= set(df.columns)
+                and df["common_mask_fraction"].notna().all()
+                and df["rmse_common"].notna().all())
 
 
 class CommonReference:
@@ -80,6 +103,15 @@ class CommonReference:
             inside = binary_erosion(inside, iterations=int(erode), border_value=0)
         self.mask = inside
         self.mask_fraction = float(inside.mean())
+        # A common reference is common only if both grids are scored on the
+        # same pixels, so the mask carries an identity that is written with
+        # every row scored on it: its pixel count and a digest of the mask
+        # itself. The analysis refuses to compare two sweeps whose identities
+        # differ (update_paper_numbers.load).
+        self.mask_pixels = int(inside.sum())
+        self.mask_id = hashlib.sha1(
+            np.packbits(inside).tobytes() + repr(self.shape).encode()
+        ).hexdigest()[:12]
         if self.mask_fraction < 0.2:
             raise RuntimeError(
                 f"only {100*self.mask_fraction:.1f}% of the UTM crop lies inside "
@@ -403,6 +435,26 @@ class CommonReference:
         sup = np.zeros(cfg.N_CHILDREN, dtype=bool)
         sup[np.asarray(self._kept_index, dtype=np.int64)] = True
         return sup
+
+    def score(self, grid, reconstruction, observed) -> dict:
+        """The common-reference columns of one sweep row, for either grid.
+
+        One function for both branches, so that they cannot drift apart: the
+        native reconstruction is compared with the observation on the mask,
+        the decoded tile is first read on the native pixels and then compared
+        on the same mask. An error that lies entirely outside the mask scores
+        zero on both (test_common_mask.py).
+        """
+        if grid == "utm":
+            pred = reconstruction
+        else:
+            from hcc.compression.zorder import flatten_tile
+            pred = self.predict(flatten_tile(
+                np.asarray(reconstruction, dtype=np.float32)))
+        return dict(rmse_common=self.rmse_on_mask(pred, observed),
+                    common_mask_fraction=self.mask_fraction,
+                    common_mask_pixels=self.mask_pixels,
+                    common_mask_id=self.mask_id)
 
     def rmse_on_mask(self, predicted, observed) -> float:
         """RMSE over the two footprints' intersection only."""

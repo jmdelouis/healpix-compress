@@ -268,9 +268,18 @@ def encode_hcc_zarr(flat_cells, *, name="hcc-dct", delta=2, top_k=64):
 # the original ladders left 16 of 40 regions in that state (revision 4,
 # censoring_sensitivity.py). The added points are listed after the original
 # ladder so that extend_sweep.py can complete existing part files in place.
-ZFP_SWEEP = ([dict(tolerance=float(v)) for v in np.logspace(-5, -1, 8)]
+#
+# The error-bound ladder is np.logspace(-5, -1, 8) written out. NumPy returns
+# its first value as 1e-05 on some processors and as 9.999999999999999e-06 on
+# others, and SZ3 then writes a file that differs by up to 0.1 % on a quarter
+# of the regions, so a sweep computed elsewhere did not reproduce the
+# published one byte for byte. The literals are the published values.
+ERROR_BOUND_LADDER = (1e-05, 3.727593720314938e-05, 0.00013894954943731373,
+                      0.0005179474679231213, 0.0019306977288832496,
+                      0.007196856730011514, 0.026826957952797246, 0.1)
+ZFP_SWEEP = ([dict(tolerance=v) for v in ERROR_BOUND_LADDER]
              + [dict(tolerance=v) for v in (0.3, 1.0, 3.0)])
-SZ3_SWEEP = ([dict(abs_error=float(v)) for v in np.logspace(-5, -1, 8)]
+SZ3_SWEEP = ([dict(abs_error=v) for v in ERROR_BOUND_LADDER]
              + [dict(abs_error=v) for v in (0.3, 1.0)])
 # jpeg2000 "quality" is a compression-RATIO target: smaller = higher quality.
 JPEG2000_LOSSY_SWEEP = [dict(quality=q)

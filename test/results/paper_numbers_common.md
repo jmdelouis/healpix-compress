@@ -9,10 +9,10 @@
 
 | protocol | target | n | median | range | p | p_Holm |
 |---|---|---|---|---|---|---|
-| rmse | 0.01 | 31 | 1.094 | [0.204, 3.609] | 0.1757 | 0.1757 |
-| budget | 0.1 | 38 | 32.517 | [18.391, 162.914] | 0.0000 | 0.0000 |
-| budget | 0.05 | 39 | 4.046 | [2.401, 23.338] | 0.0000 | 0.0000 |
-| budget | 0.02 | 40 | 1.500 | [1.084, 24.153] | 0.0000 | 0.0000 |
+| rmse | 0.01 | 31 | 1.088 | [0.626, 3.592] | 0.1066 | 0.1066 |
+| budget | 0.1 | 38 | 32.423 | [18.353, 162.814] | 0.0000 | 0.0000 |
+| budget | 0.05 | 39 | 4.045 | [2.400, 23.240] | 0.0000 | 0.0000 |
+| budget | 0.02 | 40 | 1.500 | [1.076, 30.123] | 0.0000 | 0.0000 |
 
 ## Censoring (fraction of regions where the target is bracketed
 on both grids; the rest are conservative bounds, not estimates)
@@ -27,18 +27,30 @@ on both grids; the rest are conservative bounds, not estimates)
 
 ## Intrinsic gap (gamma=1) and critical overhead
 
-- RMSE 0.01: gap +42%, gamma* = 1.42
+- RMSE 0.01: gap +41%, gamma* = 1.41
+
+## Encoded settings alone, no interpolation (gamma=1)
+
+| target | n | median | total | HPX smaller | p | error reached HPX / UTM |
+|---|---|---|---|---|---|---|
+| 0.01 | 31 | 1.446 | 2.743 | 3/31 | 0.000 | 9.39e-03 / 8.88e-03 |
+
+## Typical region against archive volume (gamma=1)
+
+| target | n | median of ratios [95%] | ratio of sums [95%] |
+|---|---|---|---|
+| 0.01 | 31 | 1.414 [1.189, 1.726] | 2.766 [2.173, 3.277] |
 
 ## HEALPix regime (latitude)
 
-- rmse:0.01: Spearman rho=-0.076 (p=0.684, Holm=0.684), belt 1.454 vs cap 1.300 (p=0.858, Holm=0.858)
-    given the spectral slope beta: partial rho=-0.100 (p=0.599, n=31); rho(beta, |lat|)=-0.016 (p=0.931); rho(beta, ratio)=-0.531
-- budget:0.1: Spearman rho=0.224 (p=0.176, Holm=0.352), belt 100.416 vs cap 126.380 (p=0.068, Holm=0.135)
+- rmse:0.01: Spearman rho=-0.062 (p=0.740, Holm=0.740), belt 1.423 vs cap 1.299 (p=1.000, Holm=1.000)
+    given the spectral slope beta: partial rho=-0.084 (p=0.658, n=31); rho(beta, |lat|)=-0.016 (p=0.931); rho(beta, ratio)=-0.542
+- budget:0.1: Spearman rho=0.224 (p=0.176, Holm=0.352), belt 100.261 vs cap 126.304 (p=0.068, Holm=0.135)
     given the spectral slope beta: partial rho=0.232 (p=0.167, n=38); rho(beta, |lat|)=0.043 (p=0.800); rho(beta, ratio)=0.478
-- budget:0.05: Spearman rho=0.317 (p=0.050, Holm=0.166), belt 7.176 vs cap 9.825 (p=0.023, Holm=0.093)
+- budget:0.05: Spearman rho=0.317 (p=0.050, Holm=0.149), belt 7.173 vs cap 9.829 (p=0.023, Holm=0.093)
     given the spectral slope beta: partial rho=0.344 (p=0.034, n=39); rho(beta, |lat|)=0.049 (p=0.767); rho(beta, ratio)=0.535
-- budget:0.02: Spearman rho=0.324 (p=0.042, Holm=0.166), belt 1.631 vs cap 2.148 (p=0.035, Holm=0.105)
-    given the spectral slope beta: partial rho=0.350 (p=0.029, n=40); rho(beta, |lat|)=0.048 (p=0.768); rho(beta, ratio)=0.522
+- budget:0.02: Spearman rho=0.334 (p=0.035, Holm=0.140), belt 1.623 vs cap 2.145 (p=0.029, Holm=0.093)
+    given the spectral slope beta: partial rho=0.364 (p=0.023, n=40); rho(beta, |lat|)=0.048 (p=0.768); rho(beta, ratio)=0.526
 
 ## Codec ranking (HEALPix side)
 

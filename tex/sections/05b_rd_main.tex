@@ -23,7 +23,13 @@ $p^{\mathrm{Holm}}=0.034$, and the four tighter \term{targets} favour
 native UTM at $p^{\mathrm{Holm}}\le0.007$. The crossing is also
 sensitive to the test. These values are signed-rank tests on the log
 ratios; the same test on the ratios themselves gives $p=0.052$ at
-$10^{-2}$, and an exact sign test $p=0.0501$ (22 regions of 32). It also depends on the
+$10^{-2}$, and an exact sign test $p=0.0501$ (22 regions of 32). It leans
+as well on the interpolation along the curves. With the encoded settings
+alone, each grid taking its smallest file within the
+\term{target}, the median is $0.99$ and the ratio of total bytes $0.94$, with
+17 regions of 32 below parity ($p=0.16$) and median errors of
+$9.0\times10^{-3}$ on the tile and $8.8\times10^{-3}$ on the crop. The
+interpolated ratio of total bytes is $0.95$ ($0.91$--$1.01$). The crossing also depends on the
 \term{reference}. Here each grid is scored against its own raw raster. The
 Clough--Tocher \term{transfer} has already removed high-frequency noise that a
 codec would otherwise spend bits on, while the native side keeps that
@@ -36,8 +42,8 @@ different from parity ($p=0.54$). A smaller confound runs
 the other way at the tight \term{targets}. The native product is distributed
 as integers and already sits on the coding lattice; the interpolated
 \term{carrier} does not, so it pays a quantisation the native side never pays
-(Appendix~\ref{app:codec_audit}). That is also why the lossless
-ratio, $3.42$, exceeds the raw $2.58$.
+(Appendix~\ref{app:codec_audit}); hence a lossless ratio of $3.42$
+against the raw $2.58$.
 
 What $10^{-2}$ means in use was measured with NDVI, from B08 read from
 the same products and windows as B04 and carried by the same

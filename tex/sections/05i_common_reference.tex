@@ -15,8 +15,8 @@ Section~\ref{sec:operator} shows that changing the \term{read} alone removes
 two thirds of the mean squared error of the floor defined below. The
 sweep was therefore scored twice: through the nearest-cell read used
 throughout, and through the interpolating \term{read} of that section,
-bilinear over the four bracketing cells. The UTM
-side is identical under both.
+bilinear over the four bracketing cells. The native side is scored
+over the same area.
 
 The first consequence is a floor, which belongs to the transfer-and-read
 pair. The first block of Table~\ref{tab:floors} reports the RMSE of the
@@ -40,9 +40,9 @@ floor, and only the loosest qualifies on the $75\%$ of regions required
 by Section~\ref{sec:rd_protocol}: $10^{-2}$ reaches $78\%$;
 $3\times10^{-3}$, $10^{-3}$ and $3\times10^{-4}$ reach $30\%$, $18\%$ and
 $5\%$; $10^{-4}$ is reachable nowhere. At $10^{-2}$ under this read the
-median ratio is $1.09$ under the illustrative overhead ($1.42$
+median ratio is $1.09$ under the illustrative overhead ($1.41$
 overhead-free) and the paired test does not separate the grids
-($p^{\mathrm{Holm}}=0.18$). Under the interpolating read the median
+($p^{\mathrm{Holm}}=0.11$). Under the interpolating read the median
 floor falls to $2.0\times10^{-3}$, and $10^{-2}$ is reported on $80\%$
 of the regions. (The $66\%$ of Section~\ref{sec:operator} is a
 paired per-region figure, a median RMSE ratio of $0.584$; the ratio of
@@ -64,7 +64,7 @@ The second consequence is a reversal, the most important caveat of this
 paper. Under the \term{common reference} and the nearest \term{read}, native UTM is
 ahead at all three budgets and is not separated from HEALPix at the one
 evaluable \term{RMSE target}. The
-median RMSE ratios are $1.50$, $4.05$ and $32.5$ at the $2\%$, $5\%$ and
+median RMSE ratios are $1.50$, $4.05$ and $32.4$ at the $2\%$, $5\%$ and
 $10\%$ budgets, over the 40, 39 and 38 regions that qualify
 (Holm-adjusted $p<10^{-4}$ throughout), against $0.82$, $1.33$ and $4.02$
 under the within-representation measure. The one HEALPix advantage at a budget, which
@@ -75,18 +75,20 @@ error and the \term{transfer} error are of the same order, so a measure that
 charges the second to HEALPix moves the balance by more than the codec
 does. The interpolating \term{read} changes the size of this reversal, and at
 one \term{target} its sign. The ratio at the $2\%$ budget falls from $1.50$ to
-$1.12$ over all 40 regions, still in favour of native UTM (Holm-adjusted
-$p<10^{-4}$). The $5\%$ and $10\%$ ratios fall from $4.05$ and $32.5$
-to $2.50$ and $19.3$. At the one reportable \term{RMSE target}, $10^{-2}$,
-HEALPix becomes the smaller under the illustrative overhead: a median ratio of $0.93$ over 32 regions
-(Holm-adjusted $p=3\times10^{-3}$), where the nearest \term{read} gave $1.09$
-and no separation. The overhead-free ratio there is
-$1.20$, a \term{critical overhead} below the illustrative $1.30$. That median
-coincides by chance with the overhead-free within-representation value
-of Section~\ref{sec:rd_main}, from another sweep, \term{reference} and overhead. The within-representation ratio at this
+$1.11$ over all 40 regions, still for native UTM (Holm-adjusted
+$p<10^{-4}$). The $5\%$ and $10\%$ ratios fall from $4.05$ and $32.4$
+to $2.51$ and $19.3$. At the one reportable \term{RMSE target}, $10^{-2}$,
+HEALPix becomes the smaller in median under the illustrative overhead, with a ratio of $0.89$ over 32 regions
+(Holm-adjusted $p=2\times10^{-3}$), where the nearest \term{read} gave $1.09$
+and no separation. With no overhead it is
+$1.16$ ($95\%$ confidence interval $1.11$--$1.24$), a \term{critical overhead} below the illustrative $1.30$.
+In total bytes over the same regions the ratio is $1.32$
+($1.24$--$1.40$), since it grows with the size of the native
+file (Spearman $\rho=0.73$), and by volume the grids meet at an overhead
+of $32\%$, above the illustrative one. The within-representation ratio at this
 \term{target} ($0.72$) is never recovered, and the three budgets stay with
 native UTM. Of the gap between the two \term{references} at the $2\%$ budget
-($1.50$ against $0.82$ under the nearest \term{read}, $1.12$ against $0.82$
+($1.50$ against $0.82$ under the nearest \term{read}, $1.11$ against $0.82$
 under the interpolating one), about half was the reader.
 
 This \term{reference} is one-sided by construction. The observation is
@@ -103,10 +105,10 @@ a clear second against each grid's own raster
 (Section~\ref{sec:same_codec}), is caught by SZ3. The latitude effect keeps its
 direction: the equatorial belt stays more favourable to HEALPix than the
 caps at the tightest budget (overhead-free ratios:
-$1.63$ against $2.15$ under the nearest read, $1.30$ against $1.60$ under the interpolating one).
+$1.62$ against $2.14$ under the nearest read, $1.29$ against $1.61$ under the interpolating one).
 It passes the Holm correction of its family under the interpolating
 read ($p^{\mathrm{Holm}}=0.003$ at the tightest budget) and not under the
-nearest ($p^{\mathrm{Holm}}=0.11$), as expected if the jitter of the
+nearest ($p^{\mathrm{Holm}}=0.09$), as expected if the jitter of the
 nearest \term{read}, largest where cells are most anisotropic, was
 masking it.
 

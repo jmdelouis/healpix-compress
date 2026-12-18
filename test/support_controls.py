@@ -571,6 +571,40 @@ def psf_sigma_from_fwhm(fwhm_m: float) -> float:
     return sigma
 
 
+def synthetic_modes(*, beta=2.0, k_min, k_max, n_modes=512, seed=0,
+                    psf_sigma_m=0.0):
+    """Wavenumbers, directions, phases and amplitudes of `synthetic_field`.
+
+    Kept apart from the evaluation so that anything said about the field's
+    spectrum is computed from the very modes the field is made of.
+    """
+    rng = np.random.default_rng(seed)
+    k = np.exp(rng.uniform(math.log(k_min), math.log(k_max), n_modes))
+    theta = rng.uniform(0, 2 * math.pi, n_modes)
+    phase = rng.uniform(0, 2 * math.pi, n_modes)
+    # `beta` is the slope of the 2-D power spectrum, so that it can be set
+    # directly from what `--control spectrum` fits on the real imagery. With
+    # modes drawn log-uniformly in k, the power in an annulus is amp^2 dk / k
+    # and the 2-D PSD is that over 2 pi k dk, i.e. P(k) ~ amp^2 / k^2; taking
+    # amp ~ k^((2-beta)/2) therefore gives P(k) ~ k^(-beta). The naive
+    # amp ~ k^(-beta/2) instead yields P ~ k^(-beta-2), which would make every
+    # fitted slope unusable as an input.
+    amp = k ** (0.5 * (2.0 - beta))
+    if psf_sigma_m:
+        amp = amp * np.exp(-0.5 * (k * float(psf_sigma_m)) ** 2)
+    return k, theta, phase, amp
+
+
+def synthetic_variance_fraction_above(k_thr, **modes):
+    """Exact share of the synthetic field's variance at wavenumbers >= k_thr.
+
+    Each plane wave of amplitude a carries a variance a^2 / 2, so the share is
+    a ratio of sums of a^2 over the modes and involves no estimator.
+    """
+    k, _theta, _phase, amp = synthetic_modes(**modes)
+    return float(np.sum(amp[k >= k_thr] ** 2) / np.sum(amp ** 2))
+
+
 def synthetic_field(px, py, *, beta=2.0, k_min, k_max, n_modes=512, seed=0,
                     psf_sigma_m=0.0):
     """A band-limited random field evaluable at arbitrary positions.
@@ -594,20 +628,9 @@ def synthetic_field(px, py, *, beta=2.0, k_min, k_max, n_modes=512, seed=0,
     exact and costs nothing -- each mode's amplitude is scaled by
     exp(-k^2 sigma^2 / 2) -- and the field stays analytic and grid-free.
     """
-    rng = np.random.default_rng(seed)
-    k = np.exp(rng.uniform(math.log(k_min), math.log(k_max), n_modes))
-    theta = rng.uniform(0, 2 * math.pi, n_modes)
-    phase = rng.uniform(0, 2 * math.pi, n_modes)
-    # `beta` is the slope of the 2-D power spectrum, so that it can be set
-    # directly from what `--control spectrum` fits on the real imagery. With
-    # modes drawn log-uniformly in k, the power in an annulus is amp^2 dk / k
-    # and the 2-D PSD is that over 2 pi k dk, i.e. P(k) ~ amp^2 / k^2; taking
-    # amp ~ k^((2-beta)/2) therefore gives P(k) ~ k^(-beta). The naive
-    # amp ~ k^(-beta/2) instead yields P ~ k^(-beta-2), which would make every
-    # fitted slope unusable as an input.
-    amp = k ** (0.5 * (2.0 - beta))
-    if psf_sigma_m:
-        amp = amp * np.exp(-0.5 * (k * float(psf_sigma_m)) ** 2)
+    k, theta, phase, amp = synthetic_modes(beta=beta, k_min=k_min, k_max=k_max,
+                                           n_modes=n_modes, seed=seed,
+                                           psf_sigma_m=psf_sigma_m)
     kx, ky = k * np.cos(theta), k * np.sin(theta)
 
     x = np.asarray(px, dtype=np.float64).ravel()
@@ -838,6 +861,47 @@ def radial_psd(img, pixel_m):
     return centres[good], psd[good]
 
 
+def variance_fraction_above(img, pixel_m, k_thresholds):
+    """Share of an image's variance at wavenumbers |k| >= each threshold.
+
+    The sum runs over the Fourier coefficients themselves (Parseval), every
+    non-zero mode of the Nyquist square in the denominator, corners included,
+    and those at or beyond the threshold in the numerator. The mean is removed
+    and the same Hann window as in `radial_psd` is applied, so the share is
+    that of the windowed crop and the two estimates describe one field.
+
+    Summing the ring MEANS of `radial_psd` with equal weight, as this module
+    did until the review of 18 December 2026, is not this quantity: a ring at
+    radius k holds a number of modes proportional to k, so that sum weights
+    the spectrum as dk where a variance needs k dk, and understates the share
+    above half the Nyquist frequency by more than an order of magnitude on a
+    spectrum as steep as the imagery's.
+    """
+    a = np.asarray(img, dtype=np.float64)
+    a = a - a.mean()
+    n = a.shape[0]
+    w = np.hanning(n)
+    a = a * np.outer(w, w)
+    f = np.abs(np.fft.fft2(a)) ** 2
+    kx = np.fft.fftfreq(n, d=pixel_m) * 2.0 * math.pi
+    kk = np.hypot(*np.meshgrid(kx, kx))
+    tot = float(f[kk > 0].sum())
+    return [float(f[kk >= t].sum()) / tot for t in k_thresholds]
+
+
+def model_variance_fraction_above(beta, sigma, k_lo, k_hi, k_thr, n=20001):
+    """The same share for the fitted isotropic model, over the disc k_lo..k_hi.
+
+    The variance of an isotropic 2-D field in an annulus is 2 pi k P(k) dk,
+    hence the factor k. NaN when the fit returned no width.
+    """
+    if not (np.isfinite(beta) and np.isfinite(sigma)) or k_thr >= k_hi:
+        return np.nan
+    k = np.linspace(k_lo, k_hi, n)
+    v = k * k ** (-beta) * np.exp(-(k * sigma) ** 2)
+    return float(np.trapezoid(v[k >= k_thr], k[k >= k_thr]) / np.trapezoid(v, k))
+
+
 def fit_slope_and_psf(k, psd, k_lo, k_hi):
     """Fit log P(k) = c - beta log k - k^2 sigma^2 over [k_lo, k_hi].
 
@@ -857,27 +921,54 @@ def fit_slope_and_psf(k, psd, k_lo, k_hi):
     return beta, sigma
 
 
-def control_spectrum(scene, codecs, targets, verbose=True, **_ignored):
-    """What slope and what instrument width does the real crop actually show?"""
+def control_spectrum(scene, codecs, targets, verbose=True, keep_fit=None,
+                     **_ignored):
+    """What slope and what instrument width does the real crop actually show?
+
+    `keep_fit` is a row of an earlier run of this control: its slope and
+    response width are then kept and only the shares of variance are
+    computed (--keep-fit). The fit feeds other steps of the chain, so it is
+    not redone in passing when only the shares are wanted.
+    """
     reg = load_region(scene)
-    k, psd = radial_psd(reg["utm_crop"], cfg.NATIVE_PIXEL_M)
     k_nyq_utm = math.pi / cfg.NATIVE_PIXEL_M
     k_lo = 2.0 * math.pi / (cfg.UTM_SIDE_PX * cfg.NATIVE_PIXEL_M) * 4
-    beta, sigma = fit_slope_and_psf(k, psd, k_lo, k_nyq_utm)
-    fwhm = sigma * 2.0 * math.sqrt(2.0 * math.log(2.0)) if np.isfinite(sigma) else np.nan
+    if keep_fit is None:
+        k, psd = radial_psd(reg["utm_crop"], cfg.NATIVE_PIXEL_M)
+        beta, sigma = fit_slope_and_psf(k, psd, k_lo, k_nyq_utm)
+        fwhm = (sigma * 2.0 * math.sqrt(2.0 * math.log(2.0))
+                if np.isfinite(sigma) else np.nan)
+    else:
+        beta, sigma, fwhm = (float(keep_fit["beta_fit"]),
+                             float(keep_fit["psf_sigma_m"]),
+                             float(keep_fit["psf_fwhm_m"]))
 
-    # How much of the crop's variance sits in the octave the carrier grid adds,
-    # i.e. between the UTM Nyquist and the HEALPix Nyquist? On band-limited
-    # imagery this is what the extra HEALPix samples can possibly be carrying.
-    tot = float(np.sum(psd))
-    hi = float(np.sum(psd[k >= 0.5 * k_nyq_utm]))
+    # How much of the crop's variance sits above half its own Nyquist
+    # frequency, and above the Nyquist frequency of the level-19 lattice
+    # (cells twice the level-20 side)? Measured on the Fourier coefficients,
+    # and given beside it for the fitted model.
+    k_half = 0.5 * k_nyq_utm
+    k_l19 = math.pi / (2.0 * cfg.DELTA_EQ)
+    hi, hi19 = variance_fraction_above(reg["utm_crop"], cfg.NATIVE_PIXEL_M,
+                                       [k_half, k_l19])
+    # The model is integrated from the fundamental of the crop, not from the
+    # lower bound of the fit, so that its denominator is the variance of the
+    # crop as well.
+    k_fund = 2.0 * math.pi / (cfg.UTM_SIDE_PX * cfg.NATIVE_PIXEL_M)
+    mod = model_variance_fraction_above(beta, sigma, k_fund, k_nyq_utm, k_half)
+    mod19 = model_variance_fraction_above(beta, sigma, k_fund, k_nyq_utm, k_l19)
     if verbose:
         print(f"    slope beta={beta:.2f}, fitted PSF sigma={sigma:.2f} m "
               f"(FWHM {fwhm:.1f} m), variance above half-Nyquist "
-              f"{100*hi/tot:.2f}%")
+              f"{100*hi:.2f}% (model {100*mod:.2f}%), above the level-19 "
+              f"Nyquist {100*hi19:.2f}% (model {100*mod19:.2f}%)")
     return pd.DataFrame([dict(scene=scene, control="spectrum", beta_fit=beta,
                               psf_sigma_m=sigma, psf_fwhm_m=fwhm,
-                              frac_var_above_half_nyquist=hi / tot,
+                              frac_var_above_half_nyquist=hi,
+                              frac_var_above_l19_nyquist=hi19,
+                              frac_model_above_half_nyquist=mod,
+                              frac_model_above_l19_nyquist=mod19,
+                              variance_fraction_method="fourier_coefficients",
                               k_lo=k_lo, k_hi=k_nyq_utm)])
 
 
@@ -940,8 +1031,12 @@ def summarize(frames: dict) -> str:
                     f"- fitted PSF FWHM: median {d.psf_fwhm_m.median():.1f} m, "
                     f"range [{d.psf_fwhm_m.min():.1f}, "
                     f"{d.psf_fwhm_m.max():.1f}] m",
-                    f"- variance above half the UTM Nyquist: median "
-                    f"{100*d.frac_var_above_half_nyquist.median():.2f}%", "",
+                    f"- variance above half the UTM Nyquist (sum over the "
+                    f"Fourier coefficients): median "
+                    f"{100*d.frac_var_above_half_nyquist.median():.2f}%"
+                    + (f"; above the level-19 Nyquist: median "
+                       f"{100*d.frac_var_above_l19_nyquist.median():.2f}%"
+                       if "frac_var_above_l19_nyquist" in d else ""), "",
                     "The same estimator is applied to the synthetic field, and "
                     "it carries a small known bias from the Hann window and the "
                     "radial binning (about +0.2 in slope and -1 m in FWHM on a "
@@ -1302,6 +1397,10 @@ def main(argv=None) -> int:
                          "imagery (medians of support_controls_spectrum.csv, "
                          "rounded to 0.1) instead of --betas/--psf-fwhm; this "
                          "is the paper's synthetic control")
+    ap.add_argument("--keep-fit", action="store_true",
+                    help="spectrum control: keep the slope and response width "
+                         "of the existing support_controls_spectrum.csv and "
+                         "recompute only the shares of variance")
     ap.add_argument("--no-tex", action="store_true")
     ap.add_argument("--tables-only", action="store_true",
                     help="rebuild the table from the saved CSVs, run no control")
@@ -1358,6 +1457,21 @@ def main(argv=None) -> int:
     print(f"{len(scenes)} region(s), controls {controls}, "
           f"codecs {args.codecs}")
 
+    kept = None
+    if args.keep_fit and "spectrum" in controls:
+        spec = cfg.RESULTS_DIR / "support_controls_spectrum.csv"
+        if not spec.exists():
+            print(f"--keep-fit needs {spec.name}")
+            return 1
+        # round_trip: the default parser of pandas is off by one unit in the
+        # last place on some values, and a kept fit must be the same number.
+        kept = pd.read_csv(spec, float_precision="round_trip").set_index("scene")
+        missing = [s for s in scenes if s not in kept.index]
+        if missing:
+            print(f"--keep-fit: no earlier fit for {missing}")
+            return 1
+        print(f"--keep-fit: slope and response width of {spec.name} kept")
+
     frames, failures = {}, []
     for control in controls:
         fn = {"shift": control_shift, "common": control_common,
@@ -1376,6 +1490,9 @@ def main(argv=None) -> int:
                 elif control == "smoothed":
                     df = fn(scene, args.codecs, args.targets,
                             shift=tuple(args.smooth_shift))
+                elif control == "spectrum" and kept is not None:
+                    df = fn(scene, args.codecs, args.targets,
+                            keep_fit=kept.loc[scene])
                 else:
                     df = fn(scene, args.codecs, args.targets)
             except Exception as exc:                       # noqa: BLE001

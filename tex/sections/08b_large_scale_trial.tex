@@ -21,10 +21,10 @@ damping $\lambda=0.1$, strong as the companion recommends for native
 imagery but above the $\lambda\le10^{-2}$ range in which it shows an
 accuracy advantage over tuned deconvolutions~\cite{delouis2026resample};
 at most 100 conjugate-gradient iterations; the 40-region sweeps of the
-body use $\lambda=10^{-3}$, so their PSF-aware figures do not carry over
-unchanged), one level-11 cell per chunk. Masks, scene
-classification, atmosphere, probabilities and footprints are transferred
-by nearest neighbour and stored losslessly.
+body use $\lambda=10^{-3}$, so their PSF-aware figures do not carry
+over), one level-11 cell per chunk. Masks, scene
+classification, atmosphere, probabilities and footprints go
+by nearest neighbour, losslessly.
 
 \paragraph{Codecs}
 Both codecs of this repository (Section~\ref{sec:reproducibility}) work
@@ -80,9 +80,8 @@ aggregating~\cite{delouis2026resample}. The radial
 power spectrum of the residual, \term{transfer} and compression together,
 is white, with no peak at the chunk size or any other scale, and its RMS
 lies $19$ to $141$ times below the standard deviation of $256\times256$
-patches by tile and band. The per-band table, the spectra and the
-notebook that draws them are in the repository
-(\texttt{test/validation\_s2\_ten\_tiles.ipynb}).
+patches by tile and band. The per-band table and the spectra are in
+\texttt{test/validation\_s2\_ten\_tiles.ipynb}.
 
 \paragraph{Scope}
 This trial lies outside the deposited chain. Its scripts

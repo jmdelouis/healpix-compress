@@ -99,7 +99,8 @@ def aggregate_ratio_gamma1(metric="self"):
         target = float(t["target"])
         h = [st.best_of_codecs_size(hpx, s_, codecs, target, rmse_col=rmse_col)
              for s_ in t["ratios"]]
-        u = [st.best_of_codecs_size(utm, s_, codecs, target, gamma=1.0)
+        u = [st.best_of_codecs_size(utm, s_, codecs, target, gamma=1.0,
+                                    rmse_col=rmse_col)
              for s_ in t["ratios"]]
         ok = [(a, b) for a, b in zip(h, u) if np.isfinite(a) and np.isfinite(b)]
         if ok:

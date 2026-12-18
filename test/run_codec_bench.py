@@ -36,6 +36,7 @@ import pandas as pd
 
 import build_tiles
 import codec_lib
+import common_reference
 import paper_config as cfg
 import region_sites
 
@@ -139,20 +140,20 @@ def run_region(scene: str, site: dict, grids, codecs, common_ref=False,
                cr_mode="nearest", force=False,
                kernel=build_tiles.DEFAULT_KERNEL):
     """Return (rows, floor_row). Rows are also cached per (grid, kernel, scene)."""
-    from hcc.compression.zorder import flatten_tile
-
     todo = [g for g in grids
             if force or not part_path(g, scene, kernel, cr_mode).exists()]
     if not todo and not common_ref:
         return [], None
     if common_ref and "utm" not in todo and "utm" in grids:
         # The UTM side must carry rmse_common on the same mask. It is
-        # reader-independent, so an existing part that already has the column
+        # reader-independent, so an existing part that was scored on the mask
         # is reused rather than re-encoded; one produced without
-        # --common-reference is not.
+        # --common-reference is not. The test is the mask fraction of every
+        # row, not the presence of the column: a part written without the
+        # mask used to carry the column all the same.
         try:
-            cols = pd.read_csv(part_path("utm", scene, kernel), nrows=1).columns
-            have = "rmse_common" in cols
+            have = common_reference.scored_on_mask(
+                pd.read_csv(part_path("utm", scene, kernel)))
         except Exception:                                  # noqa: BLE001
             have = False
         if not have:
@@ -164,7 +165,6 @@ def run_region(scene: str, site: dict, grids, codecs, common_ref=False,
 
     cr, floor_row = None, None
     if common_ref:
-        import common_reference
         cr = common_reference.build_for_tile(npz, mode=cr_mode)
         floor = cr.rmse_on_mask(cr.predict(cell_data), utm_tile)
         std_on_mask = float(np.asarray(utm_tile, dtype=np.float64)[cr.mask].std())
@@ -174,6 +174,7 @@ def run_region(scene: str, site: dict, grids, codecs, common_ref=False,
                          raw_inside_fraction=cr.raw_inside_fraction,
                          support_median=cr.support_median,
                          mask_fraction=cr.mask_fraction,
+                         mask_pixels=cr.mask_pixels, mask_id=cr.mask_id,
                          representation_floor_rmse=floor,
                          utm_std=float(utm_tile.std()),
                          utm_std_on_mask=std_on_mask)
@@ -200,16 +201,11 @@ def run_region(scene: str, site: dict, grids, codecs, common_ref=False,
                      raw_bytes=raw_bytes)
             # Both grids are scored on the same pixels -- the intersection of
             # the two footprints -- so the comparison never depends on how the
-            # two pixel lattices are oriented with respect to each other.
-            if cr is None:
-                r["rmse_common"] = r["rmse"] if grid == "utm" else np.nan
-            elif grid == "utm":
-                r["rmse_common"] = cr.rmse_on_mask(run.reconstruction, utm_tile)
-            else:
-                flat = flatten_tile(np.asarray(run.reconstruction, dtype=np.float32))
-                r["rmse_common"] = cr.rmse_on_mask(cr.predict(flat), utm_tile)
-            r["common_mask_fraction"] = (cr.mask_fraction if cr is not None
-                                          else np.nan)
+            # two pixel lattices are oriented with respect to each other. One
+            # function scores both, and a row scored without the mask carries
+            # no common error at all.
+            r.update(common_reference.NO_COMMON if cr is None
+                     else cr.score(grid, run.reconstruction, utm_tile))
             rows.append(r)
         df = pd.DataFrame(rows)
         pp = part_path(grid, scene, kernel, cr_mode)

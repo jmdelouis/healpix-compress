@@ -81,7 +81,8 @@ def ratios_per_target(hpx, utm, scenes, codecs, rmse_col, gamma=cfg.GAMMA_UTM):
         d = {}
         for s in scenes:
             h = st.best_of_codecs_size(hpx, s, codecs, t, rmse_col=rmse_col)
-            u = st.best_of_codecs_size(utm, s, codecs, t, gamma=gamma)
+            u = st.best_of_codecs_size(utm, s, codecs, t, gamma=gamma,
+                                       rmse_col=rmse_col)
             if np.isfinite(h) and np.isfinite(u) and u > 0:
                 d[s] = h / u
         out[("rmse", t)] = d
@@ -89,7 +90,8 @@ def ratios_per_target(hpx, utm, scenes, codecs, rmse_col, gamma=cfg.GAMMA_UTM):
         d = {}
         for s in scenes:
             h = st.best_of_codecs_rmse(hpx, s, codecs, f * cfg.SHARED_RAW, rmse_col=rmse_col)
-            u = st.best_of_codecs_rmse(utm, s, codecs, f * cfg.SHARED_RAW / gamma)
+            u = st.best_of_codecs_rmse(utm, s, codecs, f * cfg.SHARED_RAW / gamma,
+                                       rmse_col=rmse_col)
             if np.isfinite(h) and np.isfinite(u) and u > 0:
                 d[s] = h / u
         out[("budget", f)] = d
