@@ -24,6 +24,7 @@ cd "$(dirname "$0")"
 REGIONS="${REGIONS:-}"          # empty = the 40 regions
 SKIP_TEX="${SKIP_TEX:-0}"
 FORCE="${FORCE:-0}"             # 1 = recompute every cached step from the windows on disk
+JOBS="${JOBS:-4}"               # regions encoded at once by the dense sweep
 LOG="results/reproduce.log"
 mkdir -p results
 
@@ -85,6 +86,10 @@ step "bench: extend ladders"   python extend_sweep.py "${R[@]}"
 # not depend on the reader.
 step "bench: common ref, nearest"  python run_codec_bench.py --grid both --common-reference --force "${R[@]}"
 step "bench: common ref, bilinear" python run_codec_bench.py --grid hpx --common-reference --cr-mode bilinear --force "${R[@]}"
+# The settings densified around the loosest target, on both grids (about six
+# CPU hours for 40 regions, shared between JOBS workers). It reads the three
+# sweeps above, encodes their settings again and stops if a file differs.
+step "bench: dense settings"   python dense_settings.py --jobs "$JOBS" "${F[@]}" "${R[@]}"
 step "bench: psf transfer"     python run_codec_bench.py --grid hpx --resampler psf "${F[@]}" "${R[@]}"
 step "bench: linear transfer"  python run_codec_bench.py --grid hpx --resampler linear "${F[@]}" "${R[@]}"
 

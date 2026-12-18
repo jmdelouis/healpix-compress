@@ -301,6 +301,17 @@ python run_codec_bench.py --grid both --common-reference --force                
 python run_codec_bench.py --grid hpx --common-reference --cr-mode bilinear --force   # interpolating read -> *__bilinear.csv
 ```
 
+The settings densified around the loosest target, RMSE 1e-2, where the
+comparison of sizes changes sides. JPEG 2000, JPEG XL and SZ3 are encoded
+on ladders with a 4 to 5% step, on both grids, and every file is scored
+against its own grid and against the observation with both reads. The
+published settings are encoded again and must give the published files.
+
+```bash
+python dense_settings.py --jobs 8      # about six CPU hours -> dense_settings.csv, dense_settings_regions.csv, dense_settings_summary.md
+python -m pytest -q test_dense_settings.py
+```
+
 The other transfers (Section V-L):
 
 ```bash

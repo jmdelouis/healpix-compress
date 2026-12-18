@@ -1,0 +1,679 @@
+{
+  "ladders": {
+    "jpeg2000_lossy": {
+      "parameter": "quality",
+      "settings": 195,
+      "first": 2.0,
+      "last": 4000.0,
+      "step": 1.04
+    },
+    "jpegxl_lossy": {
+      "parameter": "distance",
+      "settings": 142,
+      "first": 0.1,
+      "last": 25.0,
+      "step": 1.04
+    },
+    "sz3": {
+      "parameter": "abs_error",
+      "settings": 121,
+      "first": 0.003,
+      "last": 1.0,
+      "step": 1.05
+    }
+  },
+  "rows": 40480,
+  "regions": 40,
+  "regions_on_published_mask": 40,
+  "anchors": {
+    "self/hpx": {
+      "rows": 1920,
+      "bytes_identical": 1920,
+      "error_max_relative_difference": 8.701928067011977e-13
+    },
+    "self/utm": {
+      "rows": 1920,
+      "bytes_identical": 1920,
+      "error_max_relative_difference": 8.517631044924201e-13
+    },
+    "common_nearest/hpx": {
+      "rows": 1920,
+      "bytes_identical": 1920,
+      "error_max_relative_difference": 6.836753385641714e-13
+    },
+    "common_nearest/utm": {
+      "rows": 1920,
+      "bytes_identical": 1920,
+      "error_max_relative_difference": 7.793765632868599e-13
+    },
+    "common_bilinear/hpx": {
+      "rows": 1920,
+      "bytes_identical": 1920,
+      "error_max_relative_difference": 7.458478279431802e-13
+    },
+    "common_bilinear/utm": {
+      "rows": 1920,
+      "bytes_identical": 1920,
+      "error_max_relative_difference": 7.793765632868599e-13
+    }
+  },
+  "comparison": {
+    "self": {
+      "0.003": {
+        "regions_published": 37,
+        "regions_dense": 37,
+        "regions": 37,
+        "published": {
+          "interpolated": {
+            "n": 37,
+            "median": 1.2255641248149653,
+            "median_ci": [
+              1.0860519246049989,
+              1.4655638627722167
+            ],
+            "total": 1.4068305891990107,
+            "total_ci": [
+              1.3035085601947594,
+              1.4885809395315053
+            ],
+            "hpx_smaller": 10,
+            "p": 0.003334198161610402,
+            "p_sign": 0.007632078602910042,
+            "median_at_overhead": 0.9427416344730503,
+            "hpx_smaller_at_overhead": 22,
+            "p_at_overhead": 0.18656851025298238,
+            "p_sign_at_overhead": 0.3240086000878364
+          },
+          "encoded": {
+            "n": 37,
+            "median": 1.1298284302915362,
+            "median_ci": [
+              0.9921511714006457,
+              1.3406748490391613
+            ],
+            "total": 1.326968116562819,
+            "total_ci": [
+              1.2194489310827796,
+              1.4261811834932445
+            ],
+            "hpx_smaller": 13,
+            "p": 0.08837102910911199,
+            "p_sign": 0.09887174959294498,
+            "median_at_overhead": 0.8690987925319509,
+            "hpx_smaller_at_overhead": 22,
+            "p_at_overhead": 0.03627679440251086,
+            "p_sign_at_overhead": 0.3240086000878364,
+            "error_over_target_hpx": {
+              "median": 0.9176622348868999,
+              "min": 0.6358352689795
+            },
+            "error_over_target_utm": {
+              "median": 0.8614667889861333,
+              "min": 0.5324411151076667
+            },
+            "error_mismatch": {
+              "median": 0.1077314307230377,
+              "max": 0.5244811477948896
+            },
+            "codecs_hpx": {
+              "jpegxl_lossy": 23,
+              "jpeg2000_lossy": 14
+            },
+            "codecs_utm": {
+              "jpeg2000_lossy": 21,
+              "jpegxl_lossy": 14,
+              "sz3": 2
+            }
+          }
+        },
+        "dense": {
+          "interpolated": {
+            "n": 37,
+            "median": 1.2099119374582077,
+            "median_ci": [
+              1.0833535303597899,
+              1.4349781488439914
+            ],
+            "total": 1.3558123576759384,
+            "total_ci": [
+              1.2696624022774694,
+              1.4241065125542316
+            ],
+            "hpx_smaller": 10,
+            "p": 0.004820436588488519,
+            "p_sign": 0.007632078602910042,
+            "median_at_overhead": 0.9307014903524674,
+            "hpx_smaller_at_overhead": 22,
+            "p_at_overhead": 0.06991694912721869,
+            "p_sign_at_overhead": 0.3240086000878364
+          },
+          "interpolated_lower_envelope": {
+            "n": 36,
+            "median": 1.2019248486627638,
+            "median_ci": [
+              1.083353530359788,
+              1.3597954199238194
+            ],
+            "total": 1.3421290228569973,
+            "total_ci": [
+              1.2578531431777507,
+              1.4064981122690206
+            ],
+            "hpx_smaller": 10,
+            "p": 0.007762141554849222,
+            "p_sign": 0.011330984183587134,
+            "median_at_overhead": 0.9245575758944337,
+            "hpx_smaller_at_overhead": 22,
+            "p_at_overhead": 0.023890959797427058,
+            "p_sign_at_overhead": 0.24298495403490966
+          },
+          "encoded": {
+            "n": 37,
+            "median": 1.2325981264081585,
+            "median_ci": [
+              1.0874102947069324,
+              1.4018635336327103
+            ],
+            "total": 1.3416747802332505,
+            "total_ci": [
+              1.2597476402740115,
+              1.4089418533513658
+            ],
+            "hpx_smaller": 11,
+            "p": 0.003912558066076599,
+            "p_sign": 0.020073851919732988,
+            "median_at_overhead": 0.9481524049293525,
+            "hpx_smaller_at_overhead": 23,
+            "p_at_overhead": 0.05667693595751189,
+            "p_sign_at_overhead": 0.18774155899882317,
+            "error_over_target_hpx": {
+              "median": 0.9866005126471948,
+              "min": 0.9176622348868999
+            },
+            "error_over_target_utm": {
+              "median": 0.9844178864392047,
+              "min": 0.6107533569952334
+            },
+            "error_mismatch": {
+              "median": 0.012170339016714937,
+              "max": 0.5274548308665463
+            },
+            "codecs_hpx": {
+              "jpegxl_lossy": 20,
+              "jpeg2000_lossy": 17
+            },
+            "codecs_utm": {
+              "jpeg2000_lossy": 32,
+              "jpegxl_lossy": 3,
+              "sz3": 2
+            }
+          }
+        }
+      },
+      "0.01": {
+        "regions_published": 32,
+        "regions_dense": 32,
+        "regions": 32,
+        "published": {
+          "interpolated": {
+            "n": 32,
+            "median": 0.9330633857042573,
+            "median_ci": [
+              0.89409669503899,
+              0.9923764803436368
+            ],
+            "total": 0.9524088082769305,
+            "total_ci": [
+              0.9114536570129208,
+              1.007128591688937
+            ],
+            "hpx_smaller": 22,
+            "p": 0.03411991102620959,
+            "p_sign": 0.050102459732443094,
+            "median_at_overhead": 0.7177410659263517,
+            "hpx_smaller_at_overhead": 30,
+            "p_at_overhead": 3.259629011154175e-09,
+            "p_sign_at_overhead": 2.4633482098579407e-07
+          },
+          "encoded": {
+            "n": 32,
+            "median": 0.9874898213166134,
+            "median_ci": [
+              0.8825788205452934,
+              1.0247524752475248
+            ],
+            "total": 0.9379653914631322,
+            "total_ci": [
+              0.8669650924181074,
+              1.0117600268674514
+            ],
+            "hpx_smaller": 17,
+            "p": 0.16004515811800957,
+            "p_sign": 0.860050065908581,
+            "median_at_overhead": 0.7596075548589334,
+            "hpx_smaller_at_overhead": 32,
+            "p_at_overhead": 4.656612873077393e-10,
+            "p_sign_at_overhead": 4.656612873077393e-10,
+            "error_over_target_hpx": {
+              "median": 0.896423272896255,
+              "min": 0.54511231618136
+            },
+            "error_over_target_utm": {
+              "median": 0.8793506100122,
+              "min": 0.61912336760231
+            },
+            "error_mismatch": {
+              "median": 0.07090468046492837,
+              "max": 0.30718412974115683
+            },
+            "codecs_hpx": {
+              "jpegxl_lossy": 16,
+              "jpeg2000_lossy": 15,
+              "dwt_zstd": 1
+            },
+            "codecs_utm": {
+              "jpeg2000_lossy": 16,
+              "jpegxl_lossy": 16
+            }
+          }
+        },
+        "dense": {
+          "interpolated": {
+            "n": 32,
+            "median": 0.9215927733093934,
+            "median_ci": [
+              0.8816098640703859,
+              0.9759616558027526
+            ],
+            "total": 0.935868093504439,
+            "total_ci": [
+              0.8943014794320912,
+              0.9922503918578963
+            ],
+            "hpx_smaller": 23,
+            "p": 0.02400159277021885,
+            "p_sign": 0.020061607006937265,
+            "median_at_overhead": 0.7089175179303026,
+            "hpx_smaller_at_overhead": 29,
+            "p_at_overhead": 1.1641532182693481e-08,
+            "p_sign_at_overhead": 2.5560148060321808e-06
+          },
+          "interpolated_lower_envelope": {
+            "n": 32,
+            "median": 0.9215927733093934,
+            "median_ci": [
+              0.8816098640703859,
+              0.9759616558027526
+            ],
+            "total": 0.935868093504439,
+            "total_ci": [
+              0.8943014794320912,
+              0.9922503918578963
+            ],
+            "hpx_smaller": 23,
+            "p": 0.02400159277021885,
+            "p_sign": 0.020061607006937265,
+            "median_at_overhead": 0.7089175179303026,
+            "hpx_smaller_at_overhead": 29,
+            "p_at_overhead": 1.1641532182693481e-08,
+            "p_sign_at_overhead": 2.5560148060321808e-06
+          },
+          "encoded": {
+            "n": 32,
+            "median": 0.9146729303590557,
+            "median_ci": [
+              0.8882837865404147,
+              0.9714306275187105
+            ],
+            "total": 0.9365145624615794,
+            "total_ci": [
+              0.8959354812443028,
+              0.9923758147996568
+            ],
+            "hpx_smaller": 23,
+            "p": 0.018431528005748987,
+            "p_sign": 0.020061607006937265,
+            "median_at_overhead": 0.7035945618146582,
+            "hpx_smaller_at_overhead": 29,
+            "p_at_overhead": 4.977919161319733e-07,
+            "p_sign_at_overhead": 2.5560148060321808e-06,
+            "error_over_target_hpx": {
+              "median": 0.9895326395118424,
+              "min": 0.54511231618136
+            },
+            "error_over_target_utm": {
+              "median": 0.9889683314003606,
+              "min": 0.9542846977672258
+            },
+            "error_mismatch": {
+              "median": 0.01023653257596785,
+              "max": 0.4287739104936096
+            },
+            "codecs_hpx": {
+              "jpeg2000_lossy": 19,
+              "jpegxl_lossy": 12,
+              "dwt_zstd": 1
+            },
+            "codecs_utm": {
+              "jpeg2000_lossy": 22,
+              "jpegxl_lossy": 10
+            }
+          }
+        }
+      }
+    },
+    "common_nearest": {
+      "0.01": {
+        "regions_published": 31,
+        "regions_dense": 31,
+        "regions": 31,
+        "published": {
+          "interpolated": {
+            "n": 31,
+            "median": 1.413820357380624,
+            "median_ci": [
+              1.1887935617150656,
+              1.7257294125671194
+            ],
+            "total": 2.765961819668467,
+            "total_ci": [
+              2.1733041072657664,
+              3.276960288220341
+            ],
+            "hpx_smaller": 2,
+            "p": 1.2759119272232056e-07,
+            "p_sign": 4.628673195838928e-07,
+            "median_at_overhead": 1.0875541210620185,
+            "hpx_smaller_at_overhead": 14,
+            "p_at_overhead": 0.10662505030632019,
+            "p_sign_at_overhead": 0.720100131817162
+          },
+          "encoded": {
+            "n": 31,
+            "median": 1.4458233890214798,
+            "median_ci": [
+              1.1270501835985312,
+              1.7158375509196395
+            ],
+            "total": 2.7425747307094053,
+            "total_ci": [
+              2.087244028394944,
+              3.355845305994992
+            ],
+            "hpx_smaller": 3,
+            "p": 1.6195699572563171e-06,
+            "p_sign": 4.649162292480469e-06,
+            "median_at_overhead": 1.1121718377088305,
+            "hpx_smaller_at_overhead": 13,
+            "p_at_overhead": 0.09026811271905899,
+            "p_sign_at_overhead": 0.47312965989112854,
+            "error_over_target_hpx": {
+              "median": 0.93881165552852,
+              "min": 0.53449749325078
+            },
+            "error_over_target_utm": {
+              "median": 0.88777517300064,
+              "min": 0.62804053179305
+            },
+            "error_mismatch": {
+              "median": 0.0709480078679432,
+              "max": 0.19500500219022832
+            },
+            "codecs_hpx": {
+              "jpeg2000_lossy": 17,
+              "jpegxl_lossy": 9,
+              "sz3": 3,
+              "dwt_zstd": 2
+            },
+            "codecs_utm": {
+              "jpeg2000_lossy": 15,
+              "jpegxl_lossy": 15,
+              "dwt_zstd": 1
+            }
+          }
+        },
+        "dense": {
+          "interpolated": {
+            "n": 31,
+            "median": 1.3675080418565968,
+            "median_ci": [
+              1.2045224771947531,
+              1.7060228026361142
+            ],
+            "total": 2.616179021170983,
+            "total_ci": [
+              2.0972769610806443,
+              3.053431244395816
+            ],
+            "hpx_smaller": 2,
+            "p": 1.0244548320770264e-07,
+            "p_sign": 4.628673195838928e-07,
+            "median_at_overhead": 1.0519292629666128,
+            "hpx_smaller_at_overhead": 13,
+            "p_at_overhead": 0.11561407148838043,
+            "p_sign_at_overhead": 0.47312965989112854
+          },
+          "interpolated_lower_envelope": {
+            "n": 31,
+            "median": 1.3675080418565968,
+            "median_ci": [
+              1.2045224771947531,
+              1.7060228026361142
+            ],
+            "total": 2.606223275981557,
+            "total_ci": [
+              2.09499760504747,
+              3.0306569899400357
+            ],
+            "hpx_smaller": 2,
+            "p": 1.0244548320770264e-07,
+            "p_sign": 4.628673195838928e-07,
+            "median_at_overhead": 1.0519292629666128,
+            "hpx_smaller_at_overhead": 13,
+            "p_at_overhead": 0.11561407148838043,
+            "p_sign_at_overhead": 0.47312965989112854
+          },
+          "encoded": {
+            "n": 31,
+            "median": 1.3542582062548463,
+            "median_ci": [
+              1.1893121830711222,
+              1.84870892415987
+            ],
+            "total": 2.5793056737843094,
+            "total_ci": [
+              2.072570579910253,
+              3.002659929355017
+            ],
+            "hpx_smaller": 3,
+            "p": 4.163011908531189e-07,
+            "p_sign": 4.649162292480469e-06,
+            "median_at_overhead": 1.041737081734497,
+            "hpx_smaller_at_overhead": 13,
+            "p_at_overhead": 0.11561407148838043,
+            "p_sign_at_overhead": 0.47312965989112854,
+            "error_over_target_hpx": {
+              "median": 0.9963997557586421,
+              "min": 0.53449749325078
+            },
+            "error_over_target_utm": {
+              "median": 0.9882567737742869,
+              "min": 0.73085258388077
+            },
+            "error_mismatch": {
+              "median": 0.010358735766004878,
+              "max": 0.46277267053124616
+            },
+            "codecs_hpx": {
+              "jpeg2000_lossy": 19,
+              "jpegxl_lossy": 7,
+              "sz3": 4,
+              "dwt_zstd": 1
+            },
+            "codecs_utm": {
+              "jpeg2000_lossy": 20,
+              "jpegxl_lossy": 10,
+              "dwt_zstd": 1
+            }
+          }
+        }
+      }
+    },
+    "common_bilinear": {
+      "0.01": {
+        "regions_published": 32,
+        "regions_dense": 32,
+        "regions": 32,
+        "published": {
+          "interpolated": {
+            "n": 32,
+            "median": 1.1588638016951824,
+            "median_ci": [
+              1.1128977717602975,
+              1.2387390238970082
+            ],
+            "total": 1.323209048834406,
+            "total_ci": [
+              1.2432815723259216,
+              1.4044340829379767
+            ],
+            "hpx_smaller": 7,
+            "p": 2.2688880562782288e-05,
+            "p_sign": 0.0021024015732109547,
+            "median_at_overhead": 0.8914336936116787,
+            "hpx_smaller_at_overhead": 24,
+            "p_at_overhead": 0.0017936383374035358,
+            "p_sign_at_overhead": 0.0070003666914999485
+          },
+          "encoded": {
+            "n": 32,
+            "median": 1.0746842649658146,
+            "median_ci": [
+              1.0301818199144264,
+              1.275940800237989
+            ],
+            "total": 1.305690324587355,
+            "total_ci": [
+              1.1983136688705662,
+              1.3976431960049176
+            ],
+            "hpx_smaller": 5,
+            "p": 0.0001777801662683487,
+            "p_sign": 0.00011307420209050179,
+            "median_at_overhead": 0.8266802038198574,
+            "hpx_smaller_at_overhead": 23,
+            "p_at_overhead": 0.0033791903406381607,
+            "p_sign_at_overhead": 0.020061607006937265,
+            "error_over_target_hpx": {
+              "median": 0.910115950997705,
+              "min": 0.5328031909240101
+            },
+            "error_over_target_utm": {
+              "median": 0.88799720461419,
+              "min": 0.62804053179305
+            },
+            "error_mismatch": {
+              "median": 0.06061526224904762,
+              "max": 0.21896809185176846
+            },
+            "codecs_hpx": {
+              "jpeg2000_lossy": 19,
+              "jpegxl_lossy": 11,
+              "sz3": 1,
+              "dwt_zstd": 1
+            },
+            "codecs_utm": {
+              "jpegxl_lossy": 16,
+              "jpeg2000_lossy": 15,
+              "dwt_zstd": 1
+            }
+          }
+        },
+        "dense": {
+          "interpolated": {
+            "n": 32,
+            "median": 1.1752318445773122,
+            "median_ci": [
+              1.118261662678251,
+              1.2423356126219804
+            ],
+            "total": 1.299205101743159,
+            "total_ci": [
+              1.2254376271499035,
+              1.374054880073703
+            ],
+            "hpx_smaller": 7,
+            "p": 1.6032252460718155e-05,
+            "p_sign": 0.0021024015732109547,
+            "median_at_overhead": 0.9040244958287016,
+            "hpx_smaller_at_overhead": 23,
+            "p_at_overhead": 0.0017936383374035358,
+            "p_sign_at_overhead": 0.020061607006937265
+          },
+          "interpolated_lower_envelope": {
+            "n": 32,
+            "median": 1.1752318445773122,
+            "median_ci": [
+              1.118261662678251,
+              1.2423356126219804
+            ],
+            "total": 1.299205101743159,
+            "total_ci": [
+              1.2254376271499035,
+              1.374054880073703
+            ],
+            "hpx_smaller": 7,
+            "p": 1.6032252460718155e-05,
+            "p_sign": 0.0021024015732109547,
+            "median_at_overhead": 0.9040244958287016,
+            "hpx_smaller_at_overhead": 23,
+            "p_at_overhead": 0.0017936383374035358,
+            "p_sign_at_overhead": 0.020061607006937265
+          },
+          "encoded": {
+            "n": 32,
+            "median": 1.1790057219731789,
+            "median_ci": [
+              1.120270445975816,
+              1.233406965991986
+            ],
+            "total": 1.289517833342109,
+            "total_ci": [
+              1.2164117874896865,
+              1.365360855619449
+            ],
+            "hpx_smaller": 7,
+            "p": 3.949552774429321e-05,
+            "p_sign": 0.0021024015732109547,
+            "median_at_overhead": 0.9069274784409067,
+            "hpx_smaller_at_overhead": 25,
+            "p_at_overhead": 0.0031568114645779133,
+            "p_sign_at_overhead": 0.0021024015732109547,
+            "error_over_target_hpx": {
+              "median": 0.9924897595572708,
+              "min": 0.5328031909240101
+            },
+            "error_over_target_utm": {
+              "median": 0.9879145259904007,
+              "min": 0.73085258388077
+            },
+            "error_mismatch": {
+              "median": 0.011905202648920421,
+              "max": 0.4644756261593209
+            },
+            "codecs_hpx": {
+              "jpeg2000_lossy": 21,
+              "jpegxl_lossy": 10,
+              "dwt_zstd": 1
+            },
+            "codecs_utm": {
+              "jpeg2000_lossy": 21,
+              "jpegxl_lossy": 10,
+              "dwt_zstd": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -243,6 +243,7 @@ def checks(tex: str):
     out += external_review_checks()
     out += variance_share_checks()
     out += common_mask_checks()
+    out += dense_settings_checks()
     out += same_ground_checks()
     out += ndvi_checks()
     out += cold_read_checks()
@@ -758,30 +759,8 @@ def external_review_checks():
             out.append((f"crossing at the loosest target, exact sign test {w}",
                         f"$p={g['p_sign']:.4f}$ ({g['n'] - g['n_above_one']} regions of {g['n']})",
                         "test_gamma1.p_sign"))
-        # The same crossing without interpolation along the curves, and as a
-        # ratio of summed bytes (review of 18 December 2026, points 3 and 4).
-        t = float(rm[-1]["target"])
-        mo = {float(m["target"]): m for m in doc.get("measured_only", [])}.get(t)
-        wt = {float(m["target"]): m for m in doc.get("weighting", [])}.get(t)
-        src = "paper_numbers_self measured_only"
-        if mo is None or wt is None:
-            out.append((f"encoded settings alone at the loosest target {w}",
-                        "<measured_only block missing: rerun update_paper_numbers.py>", src))
-        else:
-            out += [
-                (f"encoded settings alone at the loosest target, median and total {w}",
-                 f"the median is ${mo['median']:.2f}$ and the ratio of total bytes "
-                 f"${mo['total']:.2f}$", src),
-                (f"encoded settings alone at the loosest target, regions and test {w}",
-                 f"{mo['hpx_smaller']} regions of {mo['n']} below parity "
-                 f"($p={mo['p']:.2f}$)", src),
-                (f"encoded settings alone at the loosest target, errors reached {w}",
-                 f"${1e3 * mo['error_reached_hpx']:.1f}\\times10^{{-3}}$ on the tile and "
-                 f"${1e3 * mo['error_reached_utm']:.1f}\\times10^{{-3}}$ on the crop", src),
-                (f"interpolated ratio of total bytes at the loosest target {w}",
-                 f"is ${wt['total']:.2f}$ (${wt['total_ci'][0]:.2f}$--"
-                 f"${wt['total_ci'][1]:.2f}$)", "paper_numbers_self weighting"),
-            ]
+        # The same crossing on files encoded at the target, and as a ratio of
+        # summed bytes: dense_settings_checks().
 
     # --- how far below the uncompressed chain a sweep point went -------------
     worst = None
@@ -899,16 +878,16 @@ def common_mask_checks():
          f"(${wt['total_ci'][0]:.2f}$--${wt['total_ci'][1]:.2f}$), since it grows", "paired bootstrap"),
         (f"ratio against the size of the native file {w}",
          f"file (Spearman $\\rho={wt['rho_bytes']:.2f}$)", f"p = {wt['p_rho_bytes']:.1e}"),
-        (f"overhead of parity by volume {w}",
-         f"of ${100 * (wt['total'] - 1):.0f}\\%$, above the illustrative one", ""),
         (f"gap between the references at the 2% budget {w}",
          f"(${nb[0.02]:.2f}$ against ${s2:.2f}$ under the nearest \\term{{read}}, "
          f"${bb[0.02]:.2f}$ against ${s2:.2f}$", ""),
     ]
-    if not (wt["total"] > cfg.GAMMA_UTM and wt["p_rho_bytes"] < 0.05):
+    lo, hi = wt["total_ci"]
+    if not (lo < cfg.GAMMA_UTM < hi and wt["p_rho_bytes"] < 0.05):
         out.append((f"the sentence on volume no longer holds {w}",
-                    "<ratio of total bytes at or below the illustrative overhead, or no "
-                    "association with the file size: rewrite it>", ""))
+                    "<the interval of the ratio of total bytes no longer contains the "
+                    "illustrative overhead, or no association with the file size: "
+                    "rewrite it>", ""))
     reader = (nb[0.02] - bb[0.02]) / (nb[0.02] - s2)
     if not 0.4 <= reader <= 0.6:
         out.append((f"'about half was the reader' no longer holds {w}",
@@ -919,6 +898,93 @@ def common_mask_checks():
                     (f"nearest ($p^{{\\mathrm{{Holm}}}}={e['p_holm']:.2f}$)" if word == "nearest"
                      else f"read ($p^{{\\mathrm{{Holm}}}}={e['p_holm']:.3f}$ at the tightest budget)"),
                     ""))
+    return out
+
+
+def dense_settings_checks():
+    """The crossing at the loosest target, on files encoded at the target.
+
+    Review of 18 December 2026, point 3: a ratio at a target error is read on
+    interpolated curves, and with the encoded settings of the main sweep alone
+    the two grids do not sit at the same error. dense_settings.py encodes both
+    grids on ladders with a 4 to 5% step. The sentences of Sections V-C and
+    V-G that quote it are tied here to its summary, which is refused if the
+    settings of the main sweep, encoded again, do not give the published
+    files, or if it does not cover the regions of the main comparison.
+    """
+    import json as _json
+    w = "[in sections/05b_rd_main.tex]"
+    wg = "[in sections/05i_common_reference.tex]"
+    p = cfg.RESULTS_DIR / "dense_settings_summary.json"
+    if not p.exists():
+        return [(f"densified settings {w}",
+                 "<dense_settings_summary.json missing: run dense_settings.py>", "")]
+    doc = _json.loads(p.read_text(encoding="utf-8"))
+    bad = [k for k, v in doc["anchors"].items()
+           if v["bytes_identical"] != v["rows"]
+           or not v["error_max_relative_difference"] < 1e-9]
+    if bad:
+        return [(f"settings of the main sweep reproduced by the dense one {w}",
+                 f"<not reproduced: {', '.join(bad)}>", "")]
+    loose = f"{max(cfg.TARGET_RMSE):g}"
+    try:
+        s = doc["comparison"]["self"][loose]
+        b = doc["comparison"]["common_bilinear"][loose]
+    except KeyError:
+        return [(f"densified settings at the loosest target {w}",
+                 "<not in dense_settings_summary.json>", "")]
+    out = []
+    for name, r in (("within representation", s), ("interpolating read", b)):
+        if not r["regions"] == r["regions_published"] == r["regions_dense"]:
+            out.append((f"dense sweep, {name}: same regions as the main comparison {w}",
+                        f"<{r['regions']} regions against {r['regions_published']}>", ""))
+    d, pub = s["dense"]["encoded"], s["published"]["encoded"]
+    steps = sorted({round(100 * (v["step"] - 1)) for v in doc["ladders"].values()})
+    eh = d["error_over_target_hpx"]["median"]
+    eu = d["error_over_target_utm"]["median"]
+    src = "dense_settings_summary self, encoded"
+    out += [
+        (f"step of the denser ladders {w}",
+         f"ladders of ${steps[0]}$ to ${steps[-1]}\\%$ steps", "dense_settings ladders"),
+        (f"error reached on the denser ladders {w}",
+         (f"reaches ${eh:.2f}$ of it on both grids" if f"{eh:.2f}" == f"{eu:.2f}"
+          else f"<tile {eh:.3f}, crop {eu:.3f} of the target: not the same>"), src),
+        (f"denser ladders at the loosest target, median {w}",
+         f"the median is then ${d['median']:.2f}$ (${d['median_ci'][0]:.2f}$--"
+         f"${d['median_ci'][1]:.2f}$)", src),
+        (f"denser ladders at the loosest target, total bytes {w}",
+         f"the ratio of total bytes ${d['total']:.2f}$ (${d['total_ci'][0]:.2f}$--"
+         f"${d['total_ci'][1]:.2f}$)", src),
+        (f"denser ladders at the loosest target, regions and test {w}",
+         f"{d['hpx_smaller']} regions of {d['n']} below parity ($p={d['p']:.2f}$)", src),
+        (f"main sweep alone at the loosest target {w}",
+         f"files ${100 * pub['error_mismatch']['median']:.0f}\\%$ apart in error, gives "
+         f"${pub['median']:.2f}$ ($p={pub['p']:.2f}$)", "dense_settings_summary self, published"),
+    ]
+    # 'does not rest on the interpolation': the two estimators must agree on
+    # the denser ladders, and the files must sit closer than the main sweep's.
+    di = s["dense"]["interpolated"]
+    if not (abs(d["median"] / di["median"] - 1) < 0.02
+            and d["error_mismatch"]["median"] < 0.02 < pub["error_mismatch"]["median"]
+            and d["median_ci"][1] < 1 and di["median_ci"][1] < 1):
+        out.append((f"'does not rest on the interpolation' no longer holds {w}",
+                    f"<encoded {d['median']:.3f} against interpolated {di['median']:.3f} "
+                    f"on the denser ladders>", ""))
+    # The comparison on the encoded files of the main sweep is also computed by
+    # update_paper_numbers.measured_only; the two must be the same number.
+    mo = {float(m["target"]): m for m in load("self").get("measured_only", [])}.get(
+        max(cfg.TARGET_RMSE))
+    if mo is None or abs(mo["median"] - pub["median"]) > 1e-9 or mo["n"] != pub["n"]:
+        out.append((f"main sweep alone: dense_settings and update_paper_numbers agree {w}",
+                    "<the two scripts give different medians>", ""))
+    db = b["dense"]["encoded"]
+    out.append((f"interpolating read on the denser ladders, total bytes {wg}",
+                f"it is ${db['total']:.2f}$ (${db['total_ci'][0]:.2f}$--"
+                f"${db['total_ci'][1]:.2f}$), and by volume",
+                "dense_settings_summary common_bilinear, encoded"))
+    if not db["total_ci"][0] < cfg.GAMMA_UTM < db["total_ci"][1]:
+        out.append((f"'meet near the illustrative overhead' no longer holds {wg}",
+                    f"<interval {db['total_ci'][0]:.2f}--{db['total_ci'][1]:.2f}>", ""))
     return out
 
 

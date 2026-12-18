@@ -23,13 +23,14 @@ $p^{\mathrm{Holm}}=0.034$, and the four tighter \term{targets} favour
 native UTM at $p^{\mathrm{Holm}}\le0.007$. The crossing is also
 sensitive to the test. These values are signed-rank tests on the log
 ratios; the same test on the ratios themselves gives $p=0.052$ at
-$10^{-2}$, and an exact sign test $p=0.0501$ (22 regions of 32). It leans
-as well on the interpolation along the curves. With the encoded settings
-alone, each grid taking its smallest file within the
-\term{target}, the median is $0.99$ and the ratio of total bytes $0.94$, with
-17 regions of 32 below parity ($p=0.16$) and median errors of
-$9.0\times10^{-3}$ on the tile and $8.8\times10^{-3}$ on the crop. The
-interpolated ratio of total bytes is $0.95$ ($0.91$--$1.01$). The crossing also depends on the
+$10^{-2}$, and an exact sign test $p=0.0501$ (22 regions of 32). It does
+not rest on the interpolation along the curves. With JPEG~2000, JPEG~XL
+and SZ3 encoded again on ladders of $4$ to $5\%$ steps, the smallest file
+within the \term{target} reaches $0.99$ of it on both grids;
+the median is then $0.91$ ($0.89$--$0.97$) and
+the ratio of total bytes $0.94$ ($0.90$--$0.99$), with
+23 regions of 32 below parity ($p=0.02$). The main sweep alone, its two
+files $7\%$ apart in error, gives $0.99$ ($p=0.16$). The crossing also depends on the
 \term{reference}. Here each grid is scored against its own raw raster. The
 Clough--Tocher \term{transfer} has already removed high-frequency noise that a
 codec would otherwise spend bits on, while the native side keeps that
