@@ -76,9 +76,9 @@ differ over a fifth of their extent can have different entropies.
 Section~\ref{sec:support_controls} controls for this mismatch with an
 analytic field that both geometries sample identically and with a
 restriction of both grids to the ground they share. The mismatch matters
-more for cross-grid comparisons of reconstruction \emph{error}, which is
-why the \term{common-reference} evaluation of
-Section~\ref{sec:common_reference} is restricted to the intersection.
+more for cross-grid comparisons of reconstruction \emph{error}, so
+the \term{common-reference} evaluation of
+Section~\ref{sec:common_reference} keeps to the intersection.
 
 \begin{figure}[t]
 \centering
@@ -122,7 +122,7 @@ looks cheaper once compressed.
 The PSF-aware \term{transfer}~\cite{delouis2026resample} models each
 native pixel as a Gaussian-weighted sum of the latent field at the
 level-20 cell centres, with the instrument's response as the weight
-(nominal B04 width \SI{12.5}{m} FWHM). It assembles that forward operator
+(nominal B04 full width at half maximum, FWHM, of \SI{12.5}{m}). It assembles that forward operator
 as a sparse matrix and estimates the cell values by damped least
 squares, solved by conjugate gradients on the normal equations. Its
 estimand is therefore the latent field before the instrument blur; the
@@ -131,7 +131,7 @@ blur on noise-free synthetic fields, and Section~\ref{sec:transfer_cost}
 prices the bytes this sharper estimand costs. Every PSF-aware figure in
 the body of this paper uses the damping of those experiments,
 $\lambda=10^{-3}$. The companion selects $\lambda$ by cross-validation
-when it compares methods and recommends choosing it on the \term{target}
+when it compares methods and recommends choosing it on the target
 sensor; the conversion chain of Appendix~\ref{app:large_scale_trial}
 uses $\lambda=0.1$, at which nothing here is measured
 (Section~\ref{sec:limitations}). The \term{transfer} comes from
@@ -151,7 +151,7 @@ design: their performance depends on the training distribution, and no
 pair of models trained symmetrically on the two grids exists. The
 mission-side
 standards~\cite{blanes2014tutorial,hernandez2021ccsds123,abrardo2010onboard}
-\term{target} the on-board bandwidth problem; the question here is
+target the on-board bandwidth problem; the question here is
 archive-side. Five general-purpose compressors are applied identically
 on both grids:
 \begin{itemize}
@@ -165,6 +165,9 @@ ZFP and SZ3 are called through \texttt{zfpy} and \texttt{pysz}, JPEG~2000
 and JPEG~XL through \texttt{imagecodecs} (OpenJPEG and libjxl), and the
 baseline through PyWavelets and \texttt{zstandard}; the versions are
 recorded with each sweep (Section~\ref{sec:reproducibility}).
+JPEG~2000 and JPEG~XL code integers, so each raster is first rescaled to
+16 bits over its own range, a requantisation whose error is near
+$6\times10^{-6}$ (Appendix~\ref{app:codec_audit}).
 Each codec is swept over its own quality parameter to trace a full
 rate--distortion curve: tolerance for ZFP, absolute error bound for SZ3,
 quality/rate for JPEG~2000, distance/level for JPEG~XL, quantisation

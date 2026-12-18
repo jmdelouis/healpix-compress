@@ -19,12 +19,12 @@ TERMS = [
     (r"\b(matched(?:-| )errors?|matched(?:-| )budgets?|matched(?:-| )storage|matched(?:-| )RMSE)\b", r"\\term{\1}"),
     (r"\b(common(?:-| )references?|reconstruction references?)\b", r"\\term{\1}"),
     (r"\b(carriers?)\b(?!-)", r"\\term{\1}"),
-    (r"\b(transfers?)\b(?!-and-read)(?!-induced)(?!-side)", r"\\term{\1}"),
+    (r"(?<!faithfully\s)\b(transfers?)\b(?!-and-read)(?!-induced)(?!-side)", r"\\term{\1}"),
     (r"\b(nearest|bilinear|interpolating|containing-cell|matched|same|the|The|a|A|each|Each|that|this|either|every|both|one|its|whose|which|two|per|mismatched) (reads?)\b(?!\s+(?:through|back|on|it|them|at|by|as|the|a|each|all|in|is|are|was|were|and|only|directly|identically|with|from|patterns?|pixel)\b)",
      r"\1 \\term{\2}"),
-    (r"(?<!nearest-cell )(?<!nearest )(?<!bilinear )\b(reading operator)\b", r"\\term{read}ing operator"),
-    (r"(?<!to )\b(targets?)\b(?!-)(?!\s+(?:a |the product|on the product))", r"\\term{\1}"),  # noqa
-    (r"(?<!shared )(?<!cross-)(?<!spatial )(?<!coordinate )(?<!single )(?<!shared\n)\b(references?)\b(?!-)(?! frame)(?!, the raw size)", r"\\term{\1}"),
+    (r"(?<!nearest-cell )(?<!nearest )(?<!bilinear )\b(reading operator)\b", r"\\term{\1}"),
+    (r"(?<!to )(?<!should )\b(targets?)\b(?!-)(?!\s+(?:a |the product|on the product|the on-board|sensor))", r"\\term{\1}"),  # noqa
+    (r"(?<!shared )(?<!cross-)(?<!spatial )(?<!coordinate )(?<!single )(?<!shared\n)\b(references?)\b(?!-)(?! frame)(?! product)(?!, the raw size)", r"\\term{\1}"),
 ]
 
 SKIP_ENV = ("table", "table*", "figure", "figure*", "equation", "align")
@@ -95,7 +95,7 @@ def bold(text):
                 chunk = re.sub(pat, rep, chunk)
                 chunk = re.sub(r"\\term\{[^{}]*\}(?:ing operator)?", keep, chunk)
             for word in ("Carrier", "Transfer", "Reference", "Target"):
-                chunk = re.sub(r"\b(%s)\b(?!-)" % word, r"\\term{\1}", chunk)
+                chunk = re.sub(r"\b(%s)\b(?!-)(?! System)" % word, r"\\term{\1}", chunk)
                 chunk = re.sub(r"\\term\{[^{}]*\}", keep, chunk)
             chunk = re.sub(r"\x00(\d+)\x00", lambda m: store[int(m.group(1))], chunk)
         res.append(chunk)

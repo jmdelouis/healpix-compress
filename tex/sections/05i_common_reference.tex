@@ -12,10 +12,11 @@ erosion of its boundary. Projecting a constant field returns exactly one
 everywhere on this area, the check required before any region is
 accepted. Everything here depends on how the decoded \term{carrier} is read.
 Section~\ref{sec:operator} shows that changing the \term{read} alone removes
-two thirds of the floor's mean squared error. The sweep was therefore
-scored twice: through the nearest-cell read used throughout,
-and through the interpolating \term{read} of that section. The UTM side is
-identical under both.
+two thirds of the mean squared error of the floor defined below. The
+sweep was therefore scored twice: through the nearest-cell read used
+throughout, and through the interpolating \term{read} of that section,
+bilinear over the four bracketing cells. The UTM
+side is identical under both.
 
 The first consequence is a floor, which belongs to the transfer-and-read
 pair. The first block of Table~\ref{tab:floors} reports the RMSE of the
@@ -99,8 +100,9 @@ budget and the $10^{-2}$ \term{target} are where coding
 limits both.
 
 Two results survive the switch of \term{reference}. JPEG~2000 leads by a wide
-margin under both \term{references} and both \term{reads}, while JPEG~XL and SZ3
-exchange second place. The latitude effect keeps its
+margin under both \term{references} and both \term{reads}. Behind it JPEG~XL,
+a clear second against each grid's own raster
+(Section~\ref{sec:same_codec}), is caught by SZ3. The latitude effect keeps its
 direction: the equatorial belt stays more favourable to HEALPix than the
 caps at the tightest budget (overhead-free ratios:
 $1.63$ against $2.15$ under the nearest read, $1.30$ against $1.60$ under the interpolating one).
@@ -114,7 +116,7 @@ Both measures are therefore reported and neither is elected. If the
 HEALPix cube is itself the product, the case a DGGS archive is built for,
 the within-representation measure is the operative one and the
 regime-dependent verdict of Section~\ref{sec:rd_main} stands. If the
-native Sentinel-2 observation remains the \term{reference} product and the
+native Sentinel-2 observation remains the reference product and the
 HEALPix copy is a derived
 convenience, the \term{transfer} error belongs in the accounting. What the two measures jointly
 exclude is the unconditional claim that a HEALPix \term{carrier} is cheaper.
@@ -130,5 +132,5 @@ Two further questions about this \term{reference} are answered in
 Appendix~\ref{app:error_budget}: how large the compression error is at
 the crossings of Section~\ref{sec:rd_illustrative} as a fraction
 $\kappa$ of the \term{transfer} error ($\kappa=0.23$ to $0.76$ against
-the latent scene, in all four classes), and why the two errors do not
+the latent scene), and why the two errors do not
 add in quadrature (Appendix~\ref{app:cross_term}).

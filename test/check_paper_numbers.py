@@ -238,6 +238,7 @@ def checks(tex: str):
     out += same_ground_checks()
     out += ndvi_checks()
     out += cold_read_checks()
+    out += colleague_review_checks()
     out += consistency_checks(tex)
     out += wording_checks(tex)
     # Revision 7: the PSF-aware carrier is no longer scored against the
@@ -245,6 +246,166 @@ def checks(tex: str):
     # matched-reader blocks of revision 6 are gone with the prose they guarded.
     return out, survivors
 
+
+
+def colleague_review_checks():
+    """Figures a colleague's review of 2026-12-18 found wrong, loosely worded
+    or unguarded (reviews/EVALUATION_REVUE_COLLEGUE_2026-12-18.md).
+
+    Each was hand-typed prose around a generated table or a results file that
+    no block asserted: the displacement of the reading operator (2.1 mm in
+    the text, 5.5 mm in the results), the gap between the two medians of the
+    censoring table, the factors quoted around the error-budget table, the
+    latitude tests that pass Holm and the population of the codec ranking.
+    """
+    out = []
+    app = "[in sections/08_appendices.tex]"
+    words = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six",
+             7: "seven", 8: "eight", 9: "nine", 10: "ten"}
+
+    # --- the reading operator on single-frequency fields (Appendix B-B) ------
+    op = _csv("operator_tests.csv")
+    if op is None:
+        out.append(("reading operator  [skipped: results/operator_tests.csv absent]", "", ""))
+    else:
+        s = op[op.family == "sinusoid"].dropna(subset=["amplitude"])
+        shift = float(np.nanmax(np.abs(s.shift_m)))
+        worst = s.loc[s.shift_m.abs().idxmax()]
+        out += [
+            (f"reading operator: largest fitted displacement {app}",
+             f"\\SI{{{1e3 * shift:.1f}}}{{\\milli\\metre}}",
+             f"{worst.scene.split('__')[-1]}, {worst.wavelength_m:.0f} m, "
+             f"{worst.orientation_deg:g} deg"),
+            (f"reading operator: regions {app}",
+             f"of {words.get(s.scene.nunique(), s.scene.nunique())} regions", ""),
+            (f"reading operator: wavelengths and directions {app}",
+             f"over {words.get(s.wavelength_m.nunique(), s.wavelength_m.nunique())} "
+             f"wavelengths and {words.get(s.orientation_deg.nunique(), s.orientation_deg.nunique())}",
+             ""),
+        ]
+        amp = s.groupby("wavelength_m").amplitude.median()
+        lam = np.array(amp.index, dtype=float)
+
+        def at(metres):
+            return float(amp.iloc[int(np.argmin(np.abs(lam - metres)))])
+
+        out += [
+            (f"reading operator: response beyond 100 m {app}",
+             f"${math.floor(100 * amp[lam > 100].min()) / 100:.2f}$ and above beyond",
+             "smallest median over the wavelengths above 100 m"),
+            (f"reading operator: response at 37 m {app}",
+             f"${at(37):.2f}$ at \\SI{{37}}{{m}}", f"{at(37):.4f}"),
+            (f"reading operator: response near the native Nyquist {app}",
+             f"${at(2 * cfg.NATIVE_PIXEL_M):.2f}$ near the native Nyquist", ""),
+            (f"reading operator: response at the level-20 Nyquist {app}",
+             f"${at(2 * cfg.DELTA_EQ):.2f}$ at the level-20 Nyquist", ""),
+        ]
+        fine = s[np.isclose(s.wavelength_m, lam.min())]
+        by_dir = fine.groupby("orientation_deg").amplitude.median()
+        out.append((f"reading operator: directional factor at the finest wavelength {app}",
+                    f"${by_dir.max() / by_dir.min():.2f}\\times$",
+                    f"{by_dir.idxmax():g} deg against {by_dir.idxmin():g} deg"))
+        ramp = op[op.family == "ramp"].rmse_cells.median()
+        out.append((f"reading operator: jitter on a linear field {app}",
+                    f"${ramp:.2f}$ cells of gradient", f"{ramp:.4f}"))
+
+    # --- censoring table: what its sentence says of it (Appendix B-D) --------
+    cz = _csv("censoring_summary.csv")
+    if cz is None:
+        out.append(("censoring sentence  [skipped: results/censoring_summary.csv absent]", "", ""))
+    else:
+        rep = cz[cz.reported.astype(str).str.lower() == "true"]
+        gap = float((rep.median_reported - rep.median_exact).abs().max())
+        out.append((f"censoring: bounds kept against qualifying, largest gap of the medians {app}",
+                    f"differ by at most ${math.ceil(100 * gap) / 100:.2f}$", f"{gap:.4f}"))
+        one_side = bool((((rep.median_lo - 1) * (rep.median_hi - 1)) > 0).all())
+        out.append((f"censoring: every interval on one side of parity {app}",
+                    "the interval lies on one side of parity." if one_side
+                    else "AN INTERVAL STRADDLES PARITY: REWORD APPENDIX B-D", ""))
+        unsep = rep[rep.p_exact_holm >= 0.05]
+        only_3e3 = (len(unsep) == 1 and unsep.kind.iloc[0] == "rmse"
+                    and abs(float(unsep.target.iloc[0]) - 3e-3) < 1e-12)
+        out.append((f"censoring: the one target the paired test does not separate {app}",
+                    "At $3\\times10^{-3}$ the paired test still does not separate" if only_3e3
+                    else "THE UNSEPARATED TARGETS CHANGED: REWORD APPENDIX B-D",
+                    ", ".join(f"{k}:{t:g}" for k, t in zip(unsep.kind, unsep.target))))
+
+    # --- error budget: factors quoted around Table alpha_budget (Appendix C) --
+    rows = [r for r in _table_rows("table_alpha_budget") if len(r) >= 10]
+    if rows:
+        fac = sorted((float(r[5]) / float(r[8]), r[0].lower(), r[8], r[5]) for r in rows)
+        (f_lo, c_lo, lat_lo, own_lo), (f_hi, c_hi, lat_hi, own_hi) = fac[0], fac[-1]
+        name = {"urban": "urban scenes"}
+        out.append((f"kappa, own estimand over latent scene, range of the factor {app}",
+                    f"{words.get(round(f_lo), round(f_lo))} to {words.get(round(f_hi), round(f_hi))} "
+                    f"(${lat_lo}$ against ${own_lo}$ over {name.get(c_lo, c_lo)}, "
+                    f"${lat_hi}$ against ${own_hi}$",
+                    f"{f_lo:.2f} ({c_lo}) to {f_hi:.2f} ({c_hi})"))
+        out.append((f"kappa, class of the largest factor {app}",
+                    f"over {name.get(c_hi, c_hi)}). In general", ""))
+
+        def pair(cell):
+            a, b = cell.split("(")
+            return float(a), float(b.strip(") "))
+
+        infl = sorted(a / b for a, b in (pair(r[9]) for r in rows))
+        out.append((f"latent inflation, measured over orthogonal {app}",
+                    f"${math.floor(10 * infl[0]) / 10:g}$ to ${round(infl[-1]):g}$ times the orthogonal ones",
+                    f"{infl[0]:.2f} to {infl[-1]:.2f}"))
+
+    # --- latitude: which tests pass Holm, and where (Section V-D) ------------
+    w = "[in sections/05c_rd_illustrative.tex]"
+    try:
+        lat = load("self")["latitude"]
+        passing = sorted((k, t) for k, v in lat.items()
+                         for t in ("spearman", "equatorial_vs_cap")
+                         if v.get(t, {}).get("p_holm", 1.0) < 0.05)
+        expected = [("budget:0.02", "equatorial_vs_cap"), ("budget:0.02", "spearman"),
+                    ("budget:0.05", "equatorial_vs_cap")]
+        note = ", ".join(f"{k} {t}" for k, t in passing)
+        out.append((f"latitude: no test passes at an RMSE target, both at 2%, one at 5% {w}",
+                    "neither survives at an" if passing == expected
+                    else "THE SURVIVING LATITUDE TESTS CHANGED: REWORD SECTION V-D", note))
+        b2, b5 = lat["budget:0.02"], lat["budget:0.05"]
+        p5 = b5["equatorial_vs_cap"]["p_holm"]
+        out += [
+            (f"latitude: correlation at the 2% budget {w}",
+             f"and ${b2['spearman']['p_holm']:.3f}$ for the correlation", f"rho = {b2['spearman']['rho']:.2f}"),
+            (f"latitude: Holm p of the correlation at the 2% budget {w}",
+             "belt test alone at the $5\\%$ budget", ""),
+            (f"latitude: belt against caps at the 5% budget, at the threshold {w}",
+             f"at the threshold (${p5:.3f}$)" if 0.045 <= p5 < 0.05
+             else "THE 5% LATITUDE TEST LEFT THE THRESHOLD: REWORD SECTION V-D", f"{p5:.5f}"),
+        ]
+    except (KeyError, SystemExit) as exc:
+        out.append((f"latitude tests  [skipped: {exc}]", "", ""))
+
+    # --- codec ranking: its population and who is evaluable (Section V-E) ----
+    w = "[in sections/05c2_same_codec.tex]"
+    try:
+        doc = load("self")
+        cr = doc["codec_ranking"]
+        n_reg = len({s for t in doc["targets"] for s in t["ratios"]})
+        full = n_reg * (len(cfg.TARGET_RMSE) + len(cfg.BUDGETS))
+        out += [
+            (f"codec ranking: operating points {w}",
+             f"over the {cr['points']} operating points" if cr["points"] == full
+             else "SOME OPERATING POINTS HAVE NO EVALUABLE CODEC: REWORD SECTION V-E",
+             f"{n_reg} regions x ({len(cfg.TARGET_RMSE)} RMSE targets + {len(cfg.BUDGETS)} budgets)"),
+            (f"codec ranking: targets and budgets counted {w}",
+             f"{words[len(cfg.TARGET_RMSE)]} \\term{{RMSE targets}} and {words[len(cfg.BUDGETS)]} budgets", ""),
+            (f"codec ranking: least evaluable codec {w}",
+             f"evaluable at {min(cr['evaluable'].values())}",
+             min(cr["evaluable"], key=cr["evaluable"].get)),
+        ]
+    except (KeyError, SystemExit) as exc:
+        out.append((f"codec ranking population  [skipped: {exc}]", "", ""))
+
+    # --- the oversampling factor before the crop side is rounded (V-A) -------
+    out.append(("alpha of eq. (2) before rounding the crop side [in sections/05a_raw.tex]",
+                f"(${(cfg.NATIVE_PIXEL_M / cfg.DELTA_EQ) ** 2:.3f}$ before)",
+                "(10 m / level-20 cell width)^2"))
+    return out
 
 
 def aggregate_checks():

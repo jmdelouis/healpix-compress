@@ -32,8 +32,8 @@ errors at a budget (Section~\ref{sec:overhead}).
 
 \input{tables/table_error_at_constant_size}
 
-At \term{matched budget} the same regime-dependent pattern holds, and every
-\term{target} survives correction. At the $10\%$ and $5\%$ budgets the
+At \term{matched budget} the same pattern holds, and every
+budget survives correction. At the $10\%$ and $5\%$ budgets the
 reconstruction RMSE of HEALPix is $4.02\times$ and $1.33\times$ that of
 the native product under the illustrative overhead. At the tightest
 budget ($2\%$) the order reverses, and HEALPix reaches $0.82\times$ the
@@ -50,11 +50,12 @@ near-constant water the compressed files fall below \SI{10}{kB}, where
 container overhead and resampling artefacts dominate; this is why
 medians are reported. Latitude matters less than the scene. HEALPix
 cells change shape from the equatorial belt to the polar
-caps~\cite{kmoch2022distortions}, and of the two families of rank tests
-run on the overhead-free ratio (correlation with $|\mathrm{latitude}|$,
-belt against caps, each Holm-corrected), two associations survive, both
-at a \term{matched storage} budget. At the tightest budget the belt reaches a
-median ratio of $0.95$ against $1.19$ in the caps
-($p^{\mathrm{Holm}}=0.008$). The association is exploratory: latitude
+caps~\cite{kmoch2022distortions}. Of the two rank tests run on the
+overhead-free ratio (correlation with $|\mathrm{latitude}|$, belt
+against caps, each Holm-corrected), neither survives at an
+\term{RMSE target}. Both survive at the tightest budget, where the belt
+reaches a median ratio of $0.95$ against $1.19$ in the caps
+($p^{\mathrm{Holm}}=0.008$, and $0.011$ for the correlation), and the
+belt test alone at the $5\%$ budget, at the threshold ($0.050$). The association is exploratory: latitude
 is confounded with scene class, orientation relative to UTM and cell
 anisotropy, and the per-region tests are in the data deposit.

@@ -7,10 +7,10 @@ representations of the same nominal ground area, so their raw byte
 counts are geometric constants. At $\gamma_{\mathrm{tile}}=1$ the HEALPix tile is
 $2.584\times$ larger than the crop, exactly $1024^2/637^2$ on every
 region, the factor $\alpha_{\mathrm{HPX/native}}$ of \eqref{eq:alpha}
-from which the crop side was derived. Under the illustrative
+once the crop side is rounded to $637$ pixels ($2.587$ before). Under the illustrative
 $\gamma_{\mathrm{tile}}=1.30$ scenario the uncompressed tile is still
 $1.99\times$ the size of the crop scaled by $\gamma_{\mathrm{tile}}$: a
-$30\%$ overhead cannot offset a $2.58\times$ oversampling. The three
+$30\%$ overhead cannot offset a $2.58\times$ oversampling. The first three
 rows compare float32 rasters, the form the codecs sweep. The native
 product is distributed as 16-bit integers; stored in that form the crop
 is half the size again, so the tile is $5.17\times$ the product as it

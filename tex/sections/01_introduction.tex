@@ -6,14 +6,15 @@ storage layout with a global spatial reference, fast local access and
 scalable chunking. Discrete Global Grid Systems (DGGS) divide the Earth into
 hierarchically indexed cells that serve as a shared reference for storage,
 aggregation and analysis~\cite{ogc_dggs,iso19170}. H3~\cite{h3},
-S2~\cite{s2geometry} and HEALPix~\cite{gorski2005healpix} differ in cell
+S2 Geometry~\cite{s2geometry} and HEALPix~\cite{gorski2005healpix} differ in cell
 shape, refinement rule and area preservation, and grids built for
 high-resolution Earth observation weigh projection distortion against
 oversampling~\cite{bauermarschallinger2014equi7}. Cloud-native products move
 in this direction: chunked array stores such as Zarr~\cite{moore2023zarr},
 DGGS data-cube tooling such as
 \texttt{xdggs}~\cite{kmoch2024xdggs}, and ESA's Earth Observation
-Processing Framework, which republishes the Sentinel archive as Zarr.
+Processing Framework, which is moving the Sentinel products to
+Zarr~\cite{esa_eopf_zarr}.
 
 HEALPix was designed for astronomical data on the
 sphere~\cite{gorski2005healpix}. Its cells have equal area and refine
@@ -32,8 +33,9 @@ and nominally oversampled). This paper asks whether that oversampling is
 expensive once storage and compression are both counted. Level-20
 samples form an overcomplete representation whose information content
 the sensor response still limits; if this redundancy compresses well,
-level 20 could cost no more than the native UTM grid. The native product
-has a cost of its own: under the MGRS granules of Sentinel-2 it carries
+level 20 could cost no more than the native Universal Transverse
+Mercator (UTM) grid. The native product has a cost of its own: under the
+Military Grid Reference System (MGRS) granules of Sentinel-2 it carries
 padding, overlap and per-tile metadata, which a survey of that grid puts
 at $33\%$ more stored land area, about one petabyte per year of
 products~\cite{bauer2023wasting}.
@@ -51,9 +53,11 @@ resolution of the product, falls from $2.07$ to $0.93$ against its own
 native raster. That bare crossing is statistically marginal, is not
 significant on the ground both grids share, comes from the smoothing of
 the \term{transfer}, and lies at an error where coding alone changes
-the NDVI class of $5$--$6\%$ of samples
-(Sections~\ref{sec:rd_main} and~\ref{sec:support_controls}). A PSF-aware
-\term{transfer}~\cite{delouis2026resample}, which also aims to undo part
+the class of the normalised difference vegetation index (NDVI) on
+$5$--$6\%$ of samples
+(Sections~\ref{sec:rd_main} and~\ref{sec:support_controls}). A
+\term{transfer} aware of the point spread function
+(PSF)~\cite{delouis2026resample}, which also aims to undo part
 of the instrument blur, costs $2.3$--$2.6$ times the native raster at
 every error (Section~\ref{sec:transfer_cost}): the choice of
 \term{transfer} is one of the largest sensitivities in the storage cost
@@ -73,7 +77,7 @@ resampled (Section~\ref{sec:utm_crop}). The contributions are:
     \item an evaluation over 40 Sentinel-2 regions in four land-cover
     classes, from $43.5^\circ$S to $64.1^\circ$N, with five
     general-purpose codecs, three \term{transfers} and two
-    \term{reconstruction references};
+    \term{references};
     \item two controls that explain the result: an analytic field shows
     that sampling geometry alone reproduces the decline of the ratio
     with the tolerated error, and a smoothed-native control shows that

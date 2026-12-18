@@ -96,7 +96,7 @@ Analytic single-frequency waves are placed on the level-20 cell centres
 of three regions, read on the native UTM pixels and regressed against the
 same wave at those pixels; nothing is resampled, so the residual is the
 operator alone. The operator is registered to well under a cell (largest
-fitted displacement \SI{2.1}{\milli\metre} over ten wavelengths and four
+fitted displacement \SI{5.5}{\milli\metre} over ten wavelengths and four
 directions). Its amplitude response is $0.99$ and above beyond
 \SI{100}{m}, $0.94$ at \SI{37}{m}, $0.82$ near the native Nyquist and
 $0.53$ at the level-20 Nyquist, and directional, by up to $2.29\times$
@@ -170,8 +170,9 @@ pair kept as a bound; the qualifying pairs alone, the values reported in
 the paper; and the interval that bounds the median of all 40 regions once
 each censored value moves in the only direction it can. At every
 reported \term{target} the three readings agree in sign, the two medians
-differ by at most $0.01$, and the interval lies on one side of parity
-except at $3\times10^{-3}$, where the paper reports no verdict. The
+differ by at most $0.03$, and the interval lies on one side of parity.
+At $3\times10^{-3}$ the paired test still does not separate the grids,
+and the paper reports no verdict there. The
 \emph{Sure} columns count the regions whose side of parity holds under any
 reading; the sign test in the last column assigns every undetermined
 region to the side least favourable to the verdict and separates the
@@ -240,9 +241,9 @@ $2.36$ to $2.52$ times better with a cell-average \term{reference} than with a
 point-sample one. Averaging four level-21 children instead moves the
 blur by $2\%$ and the recovery fraction by less than a point. White
 noise is added at the level Immerkaer's $3\times3$ estimator reads off
-each region's own imagery, $6.3$--$13.4\%$ of the field's standard
+each region's imagery, $6.3$--$13.4\%$ of the field's standard
 deviation by class, because a deconvolving \term{transfer} amplifies noise as
-it amplifies structure. The damping is $\lambda=10^{-3}$, that of the companion's synthetic
+it amplifies structure. The damping is $\lambda=10^{-3}$, that of the companion's
 recovery experiments and of
 Section~\ref{sec:transfer_cost}; the conversion chain of
 Appendix~\ref{app:large_scale_trial} uses $\lambda=0.1$. In
@@ -250,14 +251,14 @@ Table~\ref{tab:resampling_error}, \emph{Blur} is the RMSE between the
 observed and latent fields; Clough--Tocher is scored against the observed
 field and the PSF-aware \term{transfer} against the latent field; the last two
 columns give the recovery fraction $1 - e_{\mathrm{psf}}/e_{\mathrm{blur}}$
-at the measured noise level and in the noiseless control.
+at the measured noise level and without noise.
 
 \input{tables/table_resampling_error}
 
 Clough--Tocher's error against the observed field is small, $7.5\%$ to
 $14.8\%$ of a scene's standard deviation by class (median
 $2.8\times10^{-3}$ in reflectance), and largely the noise it faithfully
-\term{transfers}: the noiseless control puts the interpolation itself at
+transfers: the noiseless control puts the interpolation itself at
 $3.9\%$ to $10.3\%$. Its error against the \emph{latent} field is
 several times larger, $1.0\times10^{-2}$ in median, because the whole
 instrument blur stays in place: $12.5\%$ of the latent standard
@@ -275,8 +276,8 @@ reported \term{target} where HEALPix is the smaller representation; the
 inflation columns give the \emph{measured} growth of the product's total
 error, with the orthogonal value $\sqrt{1+\kappa^2}-1$ in parentheses.
 The choice of denominator moves $\kappa$ at the crossing by a factor of
-three to four ($0.32$ against $0.88$ over water, $0.30$ against $1.07$
-over agriculture). In general
+two to five ($0.76$ against $1.57$ over forest, $0.23$ against $1.23$
+over urban scenes). In general
 $D_{\mathrm{total}}/D_0=\sqrt{1+\kappa^2+2\rho\kappa}$ with $\rho$ the
 normalised inner product of the two errors, and
 Appendix~\ref{app:cross_term} below finds $\rho$ neither zero nor of one
@@ -287,7 +288,7 @@ water and $0.76$ over forest, where the orthogonal formula puts the
 inflation of the total error at $2.6\%$, $4.3\%$, $5.1\%$ and
 $25.6\%$; the measured values, with the cross term of
 Appendix~\ref{app:cross_term}, are $4.9\%$, $8.5\%$, $9.8\%$ and
-$39.8\%$, about twice the orthogonal ones. Against the own estimand the
+$39.8\%$, $1.5$ to $2$ times the orthogonal ones. Against the own estimand the
 same crossings cost $\kappa=1.23$, $1.07$, $0.88$ and $1.57$: three of
 the four lie above one, so on that yardstick the compression error at the
 crossing exceeds the \term{transfer} error itself, and no crossing is cheap.
@@ -322,11 +323,11 @@ against that amplification; the $\lambda=0.1$ of the conversion chain
 sits at another point of the trade, which is not measured here. On
 matched synthetic scenes the companion finds the preferred damping
 moving to $0.1$--$1$ as white noise grows, and recommends choosing it on
-the \term{target} sensor~\cite{delouis2026resample}. Two differences with the companion's
-protocol remain untested here, its \SI{10}{m} square detector aperture,
-which the scalar Gaussian inverse does not model, and its high-resolution
+the target sensor~\cite{delouis2026resample}. Two differences with the companion's
+protocol are untested, its \SI{10}{m} square detector aperture,
+which the Gaussian inverse does not model, and its high-resolution
 image textures in place of a power-law field; at the nominal width and
-without noise the two harnesses agree without them.
+without noise the harnesses agree without them.
 
 \subsection{Is the Compression Error Orthogonal to the Transfer Error?}
 \label{app:cross_term}\label{sec:cross_term}
@@ -366,7 +367,7 @@ general.
 \section{Detailed Limitations}
 \label{app:limitations}
 \begin{itemize}
-    \item \textbf{The verdict is conditional on the transfer, by about a factor of two} (Section~\ref{sec:transfer_cost}). The argument does not extend to \term{transfers} we have not swept, and a non-deconvolving \term{transfer} as smooth as Clough--Tocher, which would isolate deconvolution from smoothness, has not been tested;
+    \item \textbf{The verdict is conditional on the transfer, by about a factor of two} (Section~\ref{sec:transfer_cost}). The argument does not extend to \term{transfers} not swept, and a non-deconvolving \term{transfer} as smooth as Clough--Tocher, which would isolate deconvolution from smoothness, is untested;
     \item \textbf{The equal-area UTM square matches the tile's nominal projected area}, neither its exact geodesic area (UTM is conformal, and $636.7$ pixels were rounded to $637$) nor its shape (Section~\ref{sec:utm_crop}); the fixed $2.58\times$ oversampling would not change under a footprint-exact crop;
     \item \textbf{The overhead is a parameter because only part of it is measured.}  $\gamma_{\mathrm{tile}}$ has not been measured from complete tiled product files, nor swept over $[1.0,1.5]$ for the \term{matched-budget} protocol, and for compressed storage the overhead is assumed to apply proportionally to the compressed byte count;
     \item \textbf{Neither reconstruction reference is the whole story.} What stays open is the $3\times10^{-3}$ \term{target}, bracketed for $57\%$ of regions under the interpolating \term{read}. The PSF-aware \term{carrier} is not scored against the observation (Section~\ref{sec:operator}); comparing the two \term{transfers} at equal reconstruction error needs a synthetic scene with a known latent field, degraded by the instrument response, transferred by both, compressed, and scored against that field, the first experiment a follow-up should run;
