@@ -19,7 +19,9 @@ Zarr~\cite{esa_eopf_zarr}.
 HEALPix was designed for astronomical data on the
 sphere~\cite{gorski2005healpix}. Its cells have equal area and refine
 dyadically: whatever the ordering, every cell contains exactly four
-cells of the next level. The nested index adds a storage property to
+cells of the next level. Level $\level$ has $12\cdot4^{\level}$ cells, each described
+here by its equivalent width, the side of a square of the same area. The nested
+index adds a storage property to
 this geometry: it places all descendants of a cell in one contiguous
 block, so a tile can be compressed on its own. These properties suit
 Earth observation as well, with one practical limit: in the nested
@@ -47,7 +49,10 @@ requantisation. Coded with loss to the same error, an analytic field
 sampled on both lattices, the one comparison in which both sides hold
 the same content, falls from $2.17$ times the native size at the
 tightest tolerance to $1.16$ at the loosest: oversampling is much
-cheaper once compressed with loss, but not free. A tile filled by
+cheaper once compressed with loss, but not free. The operation that
+fills a tile from the native pixels is called the \emph{transfer}, and
+the grid that receives them the \emph{carrier}
+(Table~\ref{tab:glossary}). A tile filled by
 Clough--Tocher interpolation~\cite{clough1965plate}, which keeps the
 resolution of the product, falls from $2.07$ to $0.93$ against its own
 native raster. That bare crossing is statistically marginal, is not
@@ -64,7 +69,7 @@ every error (Section~\ref{sec:transfer_cost}): the choice of
 of a HEALPix \term{carrier}.
 
 The question is answered empirically, with established compression
-libraries and no HEALPix-specific coding. A nested chunk is
+libraries and no HEALPix-specific coding. A tile is
 de-interleaved in Morton (Z-order) into a plain raster and passed to
 standard codecs as an ordinary image, as HEALPix sky surveys store their
 tiles~\cite{fernique2015hips}. The UTM side is an axis-aligned square of
@@ -73,7 +78,8 @@ resampled (Section~\ref{sec:utm_crop}). The contributions are:
 \begin{itemize}
     \item an equal-area rate--distortion protocol that separates the
     overhead-free \term{size ratio} from the layout overhead of the
-    native product through a \term{critical overhead} $\gamma_\star(e)$;
+    native product through a \term{critical overhead} $\gamma_\star(e)$,
+    the native overhead that equalises the two sizes at error $e$;
     \item an evaluation over 40 Sentinel-2 regions in four land-cover
     classes, from $43.5^\circ$S to $64.1^\circ$N, with five
     general-purpose codecs, three \term{transfers} and two

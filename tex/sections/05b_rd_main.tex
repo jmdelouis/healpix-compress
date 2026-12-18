@@ -13,7 +13,7 @@ At $\gamma=1$, native UTM is the more compressible representation at four
 of the five \term{RMSE targets}. Its margin falls as the \term{target} loosens:
 $+107\%$, $+95\%$, $+58\%$ and $+23\%$ from $10^{-4}$ to
 $3\times10^{-3}$. At $10^{-2}$ the sign changes. There the Clough--Tocher
-tile is $7\%$ smaller than the \term{native square} (median $0.93$ over the 32
+tile is $7\%$ smaller than the \term{native crop} (median $0.93$ over the 32
 regions whose contrast admits the \term{target}; $95\%$ confidence interval
 $0.89$--$0.99$; $p=0.03$ before correction; 10 of the 32 regions lie
 above parity). The advantage is small and statistically marginal: the
@@ -82,7 +82,7 @@ Table~\ref{tab:synthesis} reports $\gamma_\star$ at every \term{target}. Each
 region's value is the overhead at which the two representations reach
 equal compressed size; the table gives the median over the $n$ regions
 that qualify (40, 40, 39, 37 and 32 as the \term{target} loosens). It
-falls from $2.07$ to $0.93$. In absolute terms the native square is
+falls from $2.07$ to $0.93$. In absolute terms the native crop is
 coded at a median of $5.97$ bits per pixel at $10^{-4}$ and $0.32$ at
 $10^{-2}$, the tile at $12.3$ and $0.29$ bits per native pixel of
 ground. On the 32 regions that qualify at every
@@ -94,26 +94,20 @@ three tightest \term{targets} $\gamma_\star$ runs from $1.58$ to $2.07$,
 overheads that no measurement we know of supports. At the tightest \term{target}
 native UTM stays ahead on $72\%$ of the regions even at $\gamma=2$
 (Table~\ref{tab:synthesis}). At $3\times10^{-3}$ a native product organised with less
-than $23\%$ of overhead would restore the advantage of UTM; the
-Sentinel-2 tiling duplicates about $21\%$ of the nominal sample area
-(Section~\ref{sec:overhead}), just below that value. The \emph{Total} column sums the bytes over the
+than $23\%$ of overhead would restore the advantage of UTM, a threshold just above the $21\%$ of sample area the Sentinel-2 tiling duplicates (Section~\ref{sec:overhead}). The \emph{Total} column sums the bytes over the
 same regions, as an archive does. It is $1.71$ at $10^{-3}$ and $1.41$
 at $3\times10^{-3}$, above the medians, because the regions that weigh
 most, the urban scenes above all, are also the least favourable to
 HEALPix at these \term{targets}. For an archive of these regions, the
 illustrative $30\%$ overhead therefore leaves native UTM the smaller at
-$3\times10^{-3}$, and the total at $10^{-2}$ is $0.95$. At $10^{-2}$,
-$\gamma_\star=0.93$ lies below one, by the marginal margin discussed
-above. $\gamma_\star$ has not
+$3\times10^{-3}$, and the total at $10^{-2}$ is $0.95$. $\gamma_\star$ has not
 been recomputed for the \term{matched-budget} protocol
 (Appendix~\ref{app:limitations}). The column
 $f(e)=(2.58-\gamma_\star(e))/(2.58-1)$ is the share of the raw
 oversampling penalty that compression recovers at error $e$: $0.32$ at
 the tightest \term{target} and $1.04$ at the loosest, where the \term{carrier} has
-passed parity. The win columns give the fraction of the $n$ regions for
-which HEALPix is smaller at three illustrative overheads.
-\emph{Inconclusive} is the range of $\gamma$ over which the paired
-signed-rank test does not separate the grids at the $5\%$ level.
+passed parity. The win columns give the fraction of regions where HEALPix is smaller at three overheads.
+\emph{Inconclusive} is the range of $\gamma$ over which the paired test does not separate the grids at the $5\%$ level.
 
 \begin{figure}[t]
 \centering
@@ -131,13 +125,11 @@ $\gamma_{\mathrm{tile}}=1.30$; it carries no privilege.}
 \end{figure}
 
 The verdict therefore depends on the overhead a reader accepts. With
-none ($\gamma=1$), HEALPix is smaller for $2\%$ to $69\%$ of the
-regions, depending on the \term{target}; at the illustrative $1.30$, for
+none ($\gamma=1$), HEALPix is smaller for $2\%$ to $69\%$ of the regions, by \term{target}; at the illustrative $1.30$, for
 $2\%$ to $94\%$; if the native layout costs twice what the
 \term{carrier} does, for $28\%$ to $100\%$. Only at the tightest
 \term{target} is the answer robust over that whole range, in favour of
-UTM. Each \term{target} also has a band of $\gamma$ within which the two
-grids cannot be separated, narrow at the extremes and $1.35$--$1.72$ at
+UTM. Each \term{target} also has a band of $\gamma$ within which the grids cannot be separated, narrow at the extremes and $1.35$--$1.72$ at
 $10^{-3}$. Keeping the eight regions absent at $10^{-2}$ as bounds would
 leave the ratio at the illustrative overhead within $[0.69, 0.74]$
 (Appendix~\ref{app:censoring}).

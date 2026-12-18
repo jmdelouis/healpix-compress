@@ -17,10 +17,9 @@ and the tile then takes $3.42$ times the native bytes. With the same
 content on both sides, an analytic field sampled on both lattices costs
 $2.17$ to $1.16$ times the native size as the tolerated RMSE grows from
 $10^{-4}$ to $10^{-2}$. The coarser level-19 \term{carrier} is smaller,
-at $0.67$ to $0.78$ of the \term{native square}, but its transfer-and-read floor is about $2.25$ times that of level 20,
-and against the observation it shows no saving over level 20.
+at $0.67$ to $0.78$ of the \term{native crop}, but its transfer-and-read floor is about $2.25$ times that of level 20.
 
-\emph{Processing chain.} Against its own unsmoothed \term{native square}, the
+\emph{Processing chain.} Against its own unsmoothed \term{native crop}, the
 Clough--Tocher tile falls from $2.07$ to $0.93$. The crossing comes from
 the smoothing of the \term{transfer}: against a native raster read
 through the same interpolant, the tile stays at $1.10$ to $1.24$ times
@@ -42,24 +41,33 @@ illustrative overhead (Section~\ref{sec:common_reference}).
 
 Whether the \term{carrier} is the smaller archive is therefore a
 comparison between the overhead the native product carries and
-$\gamma_\star(e)$ at the distortion the archive tolerates. At $10^{-2}$
-the threshold has fallen just below one, with a small and marginally
+$\gamma_\star(e)$ at the distortion the archive tolerates. Three cases follow. Where the product must be kept to $10^{-3}$ or
+better, the native raster is the copy to store: the threshold stands at
+$1.58$ to $2.07$, an overhead that no measurement we know of supports.
+The same holds for a PSF-aware \term{transfer} at every \term{target},
+where the arithmetic points to keeping the native pixels, whose
+halo around a tile adds about $2\%$ rather than $30\%$, and running the
+\term{transfer} at read time (Section~\ref{sec:grid_property}). Level 20
+competes as a stored copy only near $10^{-2}$ and with a smoothing
+\term{transfer}. The threshold
+has then fallen just below one, with a small and marginally
 significant margin ($p=0.03$, $95\%$ confidence interval $0.89$--$0.99$)
 on 32 of the 40 regions. On the ground both grids share it is not
 significantly different from parity ($0.97$, $p=0.54$), at an error
-where coding alone changes the NDVI class of $5$--$6\%$ of samples. At
-$10^{-4}$ it stands at $2.07$, an overhead that no measurement we know
-of supports. The evidence is from Sentinel-2 B04
-at \SI{10}{m}, one acquisition and one tile per region. Appendix~\ref{app:large_scale_trial} reports a trial of a conversion
-chain on ten whole products, which does not prejudge a production
+where coding alone changes the NDVI class of $5$--$6\%$ of samples, a
+regime of browsing and coarse mapping. Level 19 is the cheaper
+\term{carrier} for a user who takes the coarser tile as the product,
+and saves nothing once its error against the observation is counted.
+The evidence is from Sentinel-2 B04
+at \SI{10}{m}, one acquisition and one tile per region. The trial of
+Appendix~\ref{app:large_scale_trial}, on ten whole products, puts the
+\SI{10}{m} bands on level 20 and the \SI{20}{m} and \SI{60}{m} bands on
+levels 19 and 17; it does not prejudge a production
 design. Three measurements would sharpen the framework: the
 compressed-byte overhead of a real tiled product; a non-deconvolving
 \term{transfer} as smooth as Clough--Tocher; and the PSF-aware
 \term{transfer} scored against the observation on pixels held out of
-its fit. For the PSF-aware \term{transfer} the storage arithmetic points
-to another design: keep the native pixels, whose halo around a tile adds
-about $2\%$ rather than $30\%$, and run the \term{transfer} at read time
-(Section~\ref{sec:grid_property}). The larger gain lies beyond this
+its fit. The larger gain lies beyond this
 framework. A shared grid puts every date, band and sensor on the same
 cells; coding that coherence, first on global model output, where no
 instrument response enters, starts from the floor measured here.

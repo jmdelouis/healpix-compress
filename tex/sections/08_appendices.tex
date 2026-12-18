@@ -38,11 +38,11 @@ already run a better wavelet on this very quadtree.
 \label{app:container}
 The coverage and datacube model behind a chunked archive sets what a
 container must hold beyond the samples~\cite{baumann2025datacube}. One
-level-20 chunk in a Zarr~v3 store~\cite{moore2023zarr} costs
+level-20 tile in a Zarr~v3 store~\cite{moore2023zarr} costs
 \SI{737}{\byte} of group and array metadata, $0.018\%$ of the raw tile;
 the cell identifiers of a contiguous NESTED block are implicit. A
 single-tile deflate Cloud-Optimized GeoTIFF~\cite{ogc_cog2023} of the
-\term{equal-area crop} costs \SI{8461}{\byte} of header, tag directory and
+\term{native crop} costs \SI{8461}{\byte} of header, tag directory and
 near-empty payload, $0.52\%$ of its raw size. Container format therefore
 costs at most about half a percent of the raw size on either side.
 Against compressed files it weighs more: the GeoTIFF container is
@@ -73,13 +73,10 @@ along the boundary, changes no median by more than $0.01$, and scoring
 the unmodified rasters on the shared ground alone moves the ratio by at
 most $0.7\%$ in median. At $10^{-2}$ the same-ground median is $0.97$
 over 32 regions ($95\%$ confidence interval $0.93$--$1.01$, $p=0.54$,
-21 below parity), against $0.93$ over the full footprints. Over 40 regions, re-cutting the \term{UTM crop}
+21 below parity), against $0.93$ over the full footprints. Over 40 regions, re-cutting the \term{native crop}
 at eight offsets of up to 16 native pixels, with the HEALPix side fixed,
-changes each region's content by about as much as the footprint mismatch
-does. The median spread of the ratio across the nine crops is $0.012$ at
-the tightest \term{target} and $0.057$ at the loosest, $1\%$ of the
-effect at the tightest \term{target} and larger than the effect at the
-loosest, where the median ratio of these crops is $0.97$.
+changes the content about as much as the footprint mismatch. The median spread of the ratio across the nine crops is $0.012$ at
+the tightest \term{target} and $0.057$ at the loosest, $1\%$ of the effect at the tightest and more than the effect at the loosest, where the median of these crops is $0.97$.
 
 The spectral fit of Section~\ref{sec:support_controls} trades slope
 against response width over a band of this length: urban regions return
@@ -128,8 +125,7 @@ points of the extended ladders, lossless ones included, reach a cell-space RMSE 
 Table~\ref{tab:floors}. A \term{read} whose kernel attenuates coding
 error, such as the forward operator of the PSF-aware \term{transfer},
 would let a codec target the product's distortion instead of the
-\term{carrier}'s, for a product consumed through that operator only. The rate such
-a codec would save is not measured here.
+\term{carrier}'s, for a product read through it only. The rate so saved is not measured.
 
 \subsection{Codec Audit}
 \label{app:codec_audit}
@@ -151,10 +147,10 @@ indifferent within $0.3\%$, lossless JPEG~XL is $34\%$ smaller on
 integer digital numbers, and the two absolute-error codecs move by two
 orders of magnitude; both grids are fed identically, so no comparison is
 affected. Converting to integer DN costs the \term{native crop}
-essentially nothing (its values already sit on the DN lattice) and costs
+almost nothing (its values sit on the DN lattice) and costs
 the HEALPix \term{carrier} $2.9\times10^{-5}$, the uniform quantisation
 error of the $10^{-4}$ step, $29\%$ of the tightest \term{target}: an
-archive that stores integer DN must keep the \term{carrier} in floating
+archive of integer DN must keep the \term{carrier} in floating
 point or accept a quantisation the native product never pays.
 
 \subsection{What the Verdict Owes to Censored Sweep Points}
@@ -185,7 +181,7 @@ carries $\gamma_{\mathrm{tile}}=1.3$.
 \label{app:window_radiometry}
 Three measurements re-run a \term{transfer} from the native window, which
 must therefore still be the product its tile came from. Each tile's file
-holds the equal-area \term{UTM crop} written in the same call, which
+holds the \term{native crop} written in the same call, which
 must agree to the bit with the window's pixels over the same ground, and
 all 198 stored tiles do: the
 comparison at the recorded indices reports 0 mismatched tiles, and in
@@ -267,8 +263,7 @@ denominators. The strict reading is the first: Clough--Tocher promised
 the observed field and delivered it to $2.8\times10^{-3}$. The
 operative reading for a DGGS
 archive is often the second: a reader who treats the HEALPix
-cube as ``the data'' compares it to the scene and already carries the
-blur.
+cube as ``the data'' compares it to the scene and carries the blur.
 
 Table~\ref{tab:alpha_budget} reports both readings. $\kappa$ is the
 compression \term{target} as a fraction of the denominator, at the tightest
@@ -368,8 +363,8 @@ general.
 \label{app:limitations}
 \begin{itemize}
     \item \textbf{The verdict is conditional on the transfer, by about a factor of two} (Section~\ref{sec:transfer_cost}). The argument does not extend to \term{transfers} not swept, and a non-deconvolving \term{transfer} as smooth as Clough--Tocher, which would isolate deconvolution from smoothness, is untested;
-    \item \textbf{The equal-area UTM square matches the tile's nominal projected area}, neither its exact geodesic area (UTM is conformal, and $636.7$ pixels were rounded to $637$) nor its shape (Section~\ref{sec:utm_crop}); the fixed $2.58\times$ oversampling would not change under a footprint-exact crop;
-    \item \textbf{The overhead is a parameter because only part of it is measured.}  $\gamma_{\mathrm{tile}}$ has not been measured from complete tiled product files, nor swept over $[1.0,1.5]$ for the \term{matched-budget} protocol, and for compressed storage the overhead is assumed to apply proportionally to the compressed byte count;
+    \item \textbf{The native crop matches the tile's nominal projected area}, neither its exact geodesic area (UTM is conformal, and $636.7$ pixels were rounded to $637$) nor its shape (Section~\ref{sec:utm_crop}); the fixed $2.58\times$ oversampling would not change under a footprint-exact crop;
+    \item \textbf{The overhead is a parameter because only part of it is measured.}  $\gamma_{\mathrm{tile}}$ has not been measured from complete tiled product files, nor swept over $[1.0,1.5]$ for the \term{matched-budget} protocol, and for compressed storage it is assumed to scale the compressed byte count;
     \item \textbf{Neither reconstruction reference is the whole story.} What stays open is the $3\times10^{-3}$ \term{target}, bracketed for $57\%$ of regions under the interpolating \term{read}. The PSF-aware \term{carrier} is not scored against the observation (Section~\ref{sec:operator}); comparing the two \term{transfers} at equal reconstruction error needs a synthetic scene with a known latent field, degraded by the instrument response, transferred by both, compressed, and scored against that field, the first experiment a follow-up should run;
     \item \textbf{The super-resolution surcharge is measured; the recovery it buys is reproduced only without noise.} In our synthetic harness the PSF-aware reconstruction recovers $8\%$ to $20\%$ of the blur on the regions whose fitted response width is at or above \SI{11}{m} (the companion reports $15.4\%$ to $19.6\%$), loses on the narrower ones, and keeps little of it once noise is added at the level measured on the imagery (Appendix~\ref{app:error_budget}). The storage price is reportable; the quality it buys on real tiles is established only by the companion study;
     \item \textbf{The byte and type audit covers two regions.} Over 424 points it found no gap between reported and on-disk sizes and no disagreement with an independent decoder; it tests the adapters, which do not vary by region;
@@ -380,6 +375,6 @@ general.
     \item \textbf{Forty regions, one tile each.} Independent replicate tiles within a region would be needed to separate scene-to-scene from tile-to-tile variability;
     \item \textbf{Ratios over near-constant scenes are fragile.} Over deep water at the loosest \term{targets}, compressed files fall below \SI{10}{kB} and individual ratios range from $0.07$ to $6.1$, though the class medians behave like the others;
     \item \textbf{Learned compression is not evaluated}~\cite{balle2017endtoend,valsesia2019onboard}; Section~\ref{sec:conclusion} says what that comparison needs;
-    \item \textbf{Codec choice was evaluated on compression efficiency alone.} JPEG~2000 and JPEG~XL support partial, range-based reads of a chunk, ZFP at the block level in its fixed-rate mode only (the fixed-accuracy mode swept here writes variable-size blocks and would need an index), SZ3 and the DWT baseline neither; where partial access is required, the strongest compressor may be the wrong choice;
+    \item \textbf{Codec choice was evaluated on compression efficiency alone.} JPEG~2000 and JPEG~XL support range-based reads of a tile, ZFP at the block level in its fixed-rate mode only (the fixed-accuracy mode swept here writes variable-size blocks and would need an index), SZ3 and the DWT baseline neither; where partial access is needed, the strongest compressor may be the wrong one;
     \item \textbf{Global-sphere behaviour is not measured} (Section~\ref{sec:grid_property}).
 \end{itemize}

@@ -7,15 +7,11 @@ The evaluation uses 40 Sentinel-2 L2A \SI{10}{m} regions, ten in each of
 four land-cover classes (urban, water, forest, agriculture), from
 $43.5^\circ$S to $64.1^\circ$N (Fig.~\ref{fig:region_map}; the per-region
 list, with product identifiers and window sizes, is in the data deposit,
-\datadoi). The sites are those of the companion study of
-PSF-aware resampling onto HEALPix~\cite{delouis2026resample}, whose
-$256\times256$-pixel patches are archived under a public dataset
-DOI~\cite{delouis2026resampledata}. A
+\datadoi). The sites are those of the companion study~\cite{delouis2026resample}, whose $256\times256$-pixel patches are archived under a public DOI~\cite{delouis2026resampledata}. A
 level-20 \term{carrier} tile needs a much larger native window. Each region is
 therefore re-extracted here at the same anchor and, wherever the archive
 still serves it, from the same product: one L2A B04 window of about
-\SI{11}{km} ($\approx1100$ native pixels, the exact width recorded per
-region). The two studies thus share sites, acquisitions and radiometric
+\SI{11}{km} ($\approx1100$ native pixels). The two studies thus share sites, acquisitions and radiometric
 conventions.
 
 The native window is centred on the HEALPix tile that contains the
@@ -23,19 +19,19 @@ anchor (bounding box \SI{9.0}{km} across, plus a resampling halo); no
 image content enters this choice.
 A region is admitted only if a complete level-10 parent tile lies inside
 its window with halo, if the native pixels under the footprint are
-valid, and if the \term{equal-area UTM square} is complete. When invalid pixels
+valid, and if the \term{native crop} is complete. When invalid pixels
 exceed $0.1\%$ of the footprint the region is rejected. Below that,
 isolated invalid pixels are removed from the triangulation on the
 HEALPix side and interpolated from finite neighbours on the UTM side,
 symmetrically, and the per-region counts are reported with the data. The red band (B04) is then resampled
 once onto the level-20 tile by Clough--Tocher interpolation
 (Section~\ref{sec:resampler}), and the native B04 raster is cropped to the
-\term{equal-area square} of Section~\ref{sec:utm_crop}.
+\term{native crop} of Section~\ref{sec:utm_crop}.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_region_map}
-\caption{The 40 evaluation regions. Dotted lines mark $|\mathrm{lat}|=41.81^\circ$, the boundary between the equatorial belt and the polar caps of HEALPix, where the local cell-shape anisotropy changes character; both regimes are populated (22 and 18 regions).}
+\caption{The 40 evaluation regions. Dotted lines mark $|\mathrm{lat}|=41.81^\circ$, the boundary between the equatorial belt and the polar caps of HEALPix, where cell-shape anisotropy changes character (22 and 18 regions).}
 \label{fig:region_map}
 \end{figure}
 
@@ -163,23 +159,21 @@ of $1.21$ and the raw tiled-swath factor of $1.66$. It never measures a complete
 overhead-free result.
 
 For \emph{uncompressed} storage (Table~\ref{tab:storage_accounting}),
-$\gamma_{\mathrm{tile}}$ multiplies the raw equal-area UTM byte count
+$\gamma_{\mathrm{tile}}$ multiplies the raw byte count of the \term{native crop}
 once. For \emph{compressed} storage it is applied to the
-\emph{compressed} byte count of the \term{equal-area crop}: applying it
+\emph{compressed} byte count of the \term{native crop}: applying it
 to the raw size alone would assume that the padded $30\%$ of native
 pixels compresses to zero bytes. This is an explicit assumption of the
 decision model, not a measurement, which is why the critical-overhead
 curve of Section~\ref{sec:rd_main} is the general result and $1.30$ one
 point on it. The tile and the crop have different pixel counts, so only
 absolute bytes for the same nominal area are compared, with the raw size
-of the HEALPix tile ($\num{4194304}$ bytes) as the single reference; for
-a budget given as a share of it, the \term{UTM crop} receives the budget
-divided by $\gamma_{\mathrm{tile}}$.
+of the HEALPix tile ($\num{4194304}$ bytes) as the single reference; for a budget given as a share of it, the \term{native crop} receives it divided by $\gamma_{\mathrm{tile}}$.
 
 The two rasters also differ in divisibility, a power of two against an
 odd side that block and wavelet codecs must pad, at no measurable
 penalty: relative to their central $512^2$ blocks, the odd-sided
-\term{UTM crop} and the $637^2$ block of the HEALPix raster differ in
+\term{native crop} and the $637^2$ block of the HEALPix raster differ in
 lossless cost per pixel by $0.0\%$, and padding the crop to $640^2$
 changes its lossless size by $0.2\%$. Larger rasters do cost less per
 pixel at loose \term{targets}, where a file's fixed cost weighs; the

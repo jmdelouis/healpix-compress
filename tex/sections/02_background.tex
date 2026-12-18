@@ -4,17 +4,16 @@
 HEALPix is a hierarchical equal-area pixelization of the
 sphere~\cite{gorski2005healpix}. At each level all cells have the same
 area; each cell splits into four children; and in the nested index a
-parent and all its descendants occupy one contiguous range, called a
-HEALPix chunk here. This locality matters for cloud object storage, where chunk contiguity
-sets I/O performance, and for compression, where every chunk is one
-quadtree rooted at a single parent cell. Equal-area cells avoid the
+parent and all its descendants occupy one contiguous range, the tile of
+this paper. This locality matters for cloud object storage, where the
+contiguity of a chunk sets I/O performance, and for compression, where
+every tile is one quadtree rooted at a single parent cell. Equal-area cells avoid the
 latitude bias of plate-carr\'ee-like grids, and one spherical index eases
 the fusion of products with different map projections. Earth observation
 data sit on the WGS84 ellipsoid, and feeding geodetic latitude into
 spherical HEALPix breaks the equal-area property by up to about $0.9\%$;
 the \texttt{healpix-geo} package used here restores it through an
-authalic-latitude mapping~\cite{odaka2026grid4earth}. Sensor ground
-sampling distances, however, fall between the dyadic levels
+authalic-latitude mapping~\cite{odaka2026grid4earth}. Sensor sampling distances fall between the dyadic levels
 (Table~\ref{tab:levels}).
 
 \begin{table}[t]
@@ -52,6 +51,19 @@ relative to a \SI{10}{m} native pixel is a different quantity,
 Neither factor says whether the extra samples cost more to store once
 compressed, the question of Section~\ref{sec:results}.
 
+Compressing HEALPix maps as such is established in astronomy, where
+maps of the cosmic microwave background are coded with a Haar wavelet
+built on the pixel hierarchy~\cite{mcewen2011compression} and sky
+surveys distribute their tiles as ordinary
+images~\cite{fernique2015hips}. In Earth observation, compression is
+standardised on the mission side, for the
+downlink~\cite{blanes2014tutorial,abrardo2010onboard}, from the wavelet
+coder of CCSDS~122.0~\cite{yeh2005ccsds} to CCSDS~123.0 for
+multispectral and hyperspectral
+images~\cite{hernandez2021ccsds123}; the question here is archive-side.
+For gridded atmospheric output, the precision to keep has been set
+from the information the fields hold~\cite{klower2021compressing}. We know of no study that compares, at equal error, the compressed size of imagery on a DGGS with that of its native raster.
+
 \subsection{Terms Used in This Paper}
 \label{sec:glossary}
 Table~\ref{tab:glossary} gives the terms used here. Two of them decide the result. The
@@ -71,14 +83,14 @@ charged to HEALPix.
 Term & Meaning in this paper \\
 \midrule
 \term{Carrier grid, tile} & The HEALPix level-20 grid on which the imagery is stored, and the unit of storage on it: the $1024\times1024$ cells descending from one level-10 cell, about \SI{6.4}{km} across. \\
-\term{Native UTM square} & The $637\times637$-pixel square of the original Sentinel-2 raster with the same nominal projected area as one tile (Section~\ref{sec:utm_crop}); the native side is never resampled. \\
+\term{Native crop} & The $637\times637$-pixel square cut from the original Sentinel-2 raster, in its UTM projection, with the same nominal projected area as one tile (Section~\ref{sec:utm_crop}); the native side is never resampled. \\
 \term{Transfer} & The operation that fills the tile from the native pixels. Three are compared (Section~\ref{sec:resampler}). \emph{Clough--Tocher} passes a smooth surface through the observed pixels and reads it at the cell centres; it keeps the resolution of the product, though it smooths it, and is the carrier used throughout. \emph{PSF-aware} aims to undo part of the instrument blur, so its tile aims at a sharper field than the product. \emph{Inverse-distance} averages the four nearest pixels with distance weights, as a control. \\
 \term{Read} & The operation that returns a value on a native pixel from a decoded tile, needed only when the tile is compared with the observation; nearest cell, interpolation within the tile, or, for a PSF-aware tile, the forward operator of its transfer. \\
-\term{Size ratio} & Compressed bytes of the HEALPix tile divided by compressed bytes of the native square, at the same reconstruction error. Above one, the HEALPix representation is larger. Uncompressed, the ratio is $2.58$ by geometry. \\
+\term{Size ratio} & Compressed bytes of the HEALPix tile divided by compressed bytes of the native crop, at the same reconstruction error. Above one, the HEALPix representation is larger. Uncompressed, the ratio is $2.58$ by geometry. \\
 \term{Target RMSE} & The tolerated root-mean-square error (RMSE) of the reconstruction, in reflectance units. Sentinel-2 reflectances are of order $0.1$ and a typical tile has a standard deviation, its contrast, of $0.04$; an RMSE of $10^{-4}$ is a quarter of a percent of that contrast and $10^{-2}$ a quarter of it. Five targets from $10^{-4}$ to $10^{-2}$ are used. \\
 \term{Overhead $\gamma$, critical overhead $\gamma_\star$} & $\gamma$ is the factor by which the native product's tiling layout (padding, overlap, metadata) inflates its stored size; $1.30$ is used as an illustrative value, at the level of the published spatial overhead of the Sentinel-2 grid~\cite{bauer2023wasting}, never as a measured byte count. $\gamma_\star(e)$ is the value of $\gamma$ at which the two representations are the same size at error $e$; it equals the size ratio with no overhead, so a reader with a known $\gamma$ divides every ratio by it. \\
 \term{Reference} & The field against which the reconstruction error is measured. \emph{Within-representation}: each grid against its own uncompressed raster, so the transfer costs HEALPix nothing. \emph{Common}: both grids against the same native observation, so the transfer and the read are charged to HEALPix. \\
-\term{Matched error, matched budget} & Two ways of comparing rate--distortion curves: at the same error, compare sizes; at the same size (a fraction of the raw tile), compare errors. \\
+\term{Matched error, matched budget} & Two ways to compare rate--distortion curves: sizes at equal error, or errors at equal size (a share of the raw tile). \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -105,7 +117,7 @@ window the \term{carrier} is a deterministic function of the native
 samples, a known \term{transfer} applied to that window, so its
 information content cannot exceed theirs by more than the description
 of the \term{transfer}. This gives no unit upper bound on the
-HEALPix/native-crop ratio measured here: the \term{equal-area crop} and
+HEALPix/native-crop ratio measured here: the \term{native crop} and
 the \term{carrier} do not cover identical supports, and the
 \term{transfer} reads native samples from outside the crop
 (Section~\ref{sec:utm_crop}). What the bound says is that the ratios

@@ -94,6 +94,12 @@ RETIRED = (
     "quadrature understates, latent scene, points [in sections/05i_common_reference.tex]",
     "variance discarded by level 19 [in sections/08_appendices.tex]",                  # Section V-I
     "compressed / raw at the loosest target [in sections/05h_level_choice.tex]",
+    # 2026-12-18, colleague review, lot 2: the abstract was rewritten with
+    # fewer numbers and V-B points to V-F for the smoothed-native control.
+    "tile / smoothed native, loosest target, two phases [in tgrs_healpix_compress.tex]",  # V-C, V-F, VII
+    "NDVI class change at the loosest target [in tgrs_healpix_compress.tex]",             # I, V-C, VII
+    "tile / smoothed native, half pixel [in sections/05a2_headline.tex]",                 # V-F, Table VIII
+    "tile / smoothed native, quarter pixel [in sections/05a2_headline.tex]",              # V-F, Table VIII
 )
 
 
@@ -239,6 +245,7 @@ def checks(tex: str):
     out += ndvi_checks()
     out += cold_read_checks()
     out += colleague_review_checks()
+    out += writing_review_checks()
     out += consistency_checks(tex)
     out += wording_checks(tex)
     # Revision 7: the PSF-aware carrier is no longer scored against the
@@ -405,6 +412,80 @@ def colleague_review_checks():
     out.append(("alpha of eq. (2) before rounding the crop side [in sections/05a_raw.tex]",
                 f"(${(cfg.NATIVE_PIXEL_M / cfg.DELTA_EQ) ** 2:.3f}$ before)",
                 "(10 m / level-20 cell width)^2"))
+    return out
+
+
+def writing_review_checks():
+    """Text rewritten for the colleague review of 2026-12-18, lot 2.
+
+    The abstract now quotes six results in plain words, the conclusion gives
+    three practical cases, and one name is kept per object. The figures the
+    new sentences carry are asserted where they stand; two rules of form are
+    asserted as well, since nothing else would see them drift: the abstract
+    stays within the 250 words IEEE allows, and no earlier name of the native
+    crop comes back.
+    """
+    out = []
+    main = "[in tgrs_healpix_compress.tex]"
+    concl = "[in sections/07_conclusion.tex]"
+    doc = load("self")
+    rm = sorted((t for t in doc["targets"] if t["kind"] == "rmse"),
+                key=lambda t: float(t["target"]))
+    if len(rm) == 5:
+        g = [t["test_gamma1"]["median"] for t in rm]
+        out += [
+            (f"abstract: overhead-free ratio, tightest to loosest {main}",
+             f"from ${g[0]:.2f}$ to ${g[-1]:.2f}$ times", "median, gamma=1"),
+            (f"abstract: regions at the loosest target {main}",
+             f"on {rm[-1]['test_gamma1']['n']} regions", "n at 1e-2"),
+            (f"abstract: regions {main}", f"over {rm[0]['test_gamma1']['n']} regions", "n at 1e-4"),
+            (f"conclusion: critical overhead at the three tightest targets {concl}",
+             f"${min(g[:3]):.2f}$ to ${max(g[:3]):.2f}$, an overhead", "median, gamma=1"),
+            (f"conclusion: regions at the loosest target {concl}",
+             f"on {rm[-1]['test_gamma1']['n']} of the {rm[0]['test_gamma1']['n']} regions", ""),
+        ]
+    try:
+        import headline as hl
+        per_target, raw, transfers, std, gamma = hl.load()
+    except Exception as exc:                              # noqa: BLE001
+        out.append((f"abstract: PSF-aware range  [skipped: {type(exc).__name__}]", "", ""))
+    else:
+        if transfers:
+            v = [transfers[t]["psf"] for t in sorted(transfers)]
+            out.append((f"abstract: PSF-aware tile over the native crop {main}",
+                        f"${min(v):.1f}$ to ${max(v):.1f}$ times", "gamma=1, range over targets"))
+        out.append((f"abstract: assumed overhead {main}",
+                    f"an assumed ${100 * (gamma - 1):.0f}\\%$ overhead", "cfg.GAMMA_UTM"))
+    syn = _csv("support_controls_synthetic.csv")
+    spec = _csv("support_controls_spectrum.csv")
+    if syn is not None and spec is not None and "beta" in syn.columns:
+        syn = syn[syn.beta.sub(round(float(spec.beta_fit.median()), 1)).abs() <= 0.15]
+        if "transfer" in syn.columns:
+            syn = syn[syn.transfer.fillna("none").astype(str) == "none"]
+        med = syn[syn.both_bracketed].groupby("target").ratio.median()
+        if len(med):
+            ts = sorted(med.index)
+            out.append((f"abstract: analytic field, tightest to loosest {main}",
+                        f"from ${med[ts[0]]:.2f}$ to ${med[ts[-1]]:.2f}$",
+                        "direct rows at the fitted slope"))
+
+    # --- form: length of the abstract, one name per object ----------------------
+    src = TEX.read_text(encoding="utf-8")
+    a = src[src.index("\\begin{abstract}") + len("\\begin{abstract}"):src.index("\\end{abstract}")]
+    a = re.sub(r"\\SI\{([^}]*)\}\{[^}]*\}", r"\1 m", a)
+    a = re.sub(r"\$[^$]*\$", "X", a)
+    n_words = len([w for w in a.split() if re.search(r"[A-Za-z0-9]", w)])
+    out.append((f"abstract: {n_words} words, IEEE allows 250 {main}",
+                "\\begin{abstract}" if n_words <= 250 else "ABSTRACT OVER 250 WORDS",
+                "a formula or a quantity counts as one word"))
+    old_names = re.compile(r"(?i)\b(native UTM|equal-area UTM|equal-area|UTM)[ ~\n]+(squares?|crops?)\b"
+                           r"|\bnative[ ~\n]+squares?\b")
+    hits = []
+    for f in sorted((TEX.parent / "sections").glob("*.tex")):
+        hits += [f"{f.name}: {m.group(0)}" for m in old_names.finditer(f.read_text(encoding="utf-8"))]
+    out.append(("one name for the native crop [in sections/02_background.tex]",
+                "\\term{Native crop} &" if not hits else "EARLIER NAME OF THE NATIVE CROP: " + hits[0],
+                f"{len(hits)} earlier name(s) in the sections"))
     return out
 
 

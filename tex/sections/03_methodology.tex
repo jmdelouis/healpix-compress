@@ -4,8 +4,8 @@
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_workflow}
-\caption{The chain the paper measures. Each native window yields an
-equal-area UTM square (Section~\ref{sec:utm_crop}) and a HEALPix level-20
+\caption{The chain the paper measures. Each native window yields a
+native crop (Section~\ref{sec:utm_crop}) and a HEALPix level-20
 tile filled by a transfer (Section~\ref{sec:resampler}); both go through
 the same codec sweep (Section~\ref{sec:codecs}) and are compared at equal
 error under two references (Sections~\ref{sec:rd_protocol}
@@ -19,19 +19,19 @@ and~\ref{sec:same_codec} test what drives it.}
 Fig.~\ref{fig:workflow} shows the chain from the native product to the
 verdict; the subsections below describe each step.
 
-\subsection{From a Nested Chunk to a 2-D Raster}
+\subsection{From a Nested Tile to a 2-D Raster}
 \label{sec:morton}
 Every codec used here is a generic 2-D array or image compressor with no
-knowledge of HEALPix. A chunk must therefore first become an ordinary
+knowledge of HEALPix. A tile must therefore first become an ordinary
 raster in which horizontal and vertical neighbours are spatial
-neighbours. A nested chunk of $4^{\delta}$ cells (all descendants,
+neighbours. A tile of $4^{\delta}$ cells (all descendants,
 $\delta$ levels down, of one parent) is a 1-D array indexed by a Morton
 (Z-order) code. Bit $b$ of the local $x$ coordinate sits at bit $2b$ of
 the index, and bit $b$ of $y$ at bit $2b+1$. De-interleaving the bits
 recovers $(x,y)$ for every cell and scatters the array into a
 $2^{\delta}\times2^{\delta}$ raster, exactly invertibly. We use $\delta=10$: the $1024\times1024$ level-20 descendants
 of one level-10 parent form one \term{carrier} tile, large enough to amortise
-per-chunk codec overhead and small enough to stay a practical storage
+per-tile codec overhead and small enough to stay a practical storage
 unit. This reshaping is the only HEALPix-specific step; all later steps
 work on a plain float32 raster. That raster still carries three marks of
 its origin: the kernel that filled it from the sensor grid; the shape
@@ -83,7 +83,7 @@ Section~\ref{sec:common_reference} keeps to the intersection.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_utm_crop_footprints}
-\caption{HEALPix tile footprint (blue, the convex hull of its level-20 cell centres) and the axis-aligned, equal-area $637\times637$ native UTM square compressed on the UTM side (red outline), for a sample of regions, in a local metric frame at a common scale. Each panel states the intersection as a fraction of the crop and the intersection over union.}
+\caption{HEALPix tile footprint (blue, the convex hull of its level-20 cell centres) and the native crop compressed on the UTM side, an axis-aligned $637\times637$-pixel square of equal area (red outline), for a sample of regions, in a local metric frame at a common scale. Each panel states the intersection as a fraction of the crop and the intersection over union.}
 \label{fig:utm_crop_footprints}
 \end{figure}
 
@@ -122,23 +122,22 @@ looks cheaper once compressed.
 The PSF-aware \term{transfer}~\cite{delouis2026resample} models each
 native pixel as a Gaussian-weighted sum of the latent field at the
 level-20 cell centres, with the instrument's response as the weight
-(nominal B04 full width at half maximum, FWHM, of \SI{12.5}{m}). It assembles that forward operator
+(nominal B04 full width at half maximum, FWHM, of \SI{12.5}{m}; the
+modulation transfer function is validated in orbit
+in~\cite{gascon2017copernicus}). It assembles that forward operator
 as a sparse matrix and estimates the cell values by damped least
 squares, solved by conjugate gradients on the normal equations. Its
 estimand is therefore the latent field before the instrument blur; the
 companion study measures that it recovers $15.4\%$ to $19.6\%$ of the
 blur on noise-free synthetic fields, and Section~\ref{sec:transfer_cost}
-prices the bytes this sharper estimand costs. Every PSF-aware figure in
-the body of this paper uses the damping of those experiments,
+prices the bytes this sharper estimand costs. Every PSF-aware figure in the body uses the damping of those experiments,
 $\lambda=10^{-3}$. The companion selects $\lambda$ by cross-validation
 when it compares methods and recommends choosing it on the target
 sensor; the conversion chain of Appendix~\ref{app:large_scale_trial}
 uses $\lambda=0.1$, at which nothing here is measured
 (Section~\ref{sec:limitations}). The \term{transfer} comes from
 \texttt{healpix-resample} at its tag \texttt{jstars-submission}; its
-revision (tag \texttt{jstars-revision-1.1}) leaves the figures quoted
-here unchanged, and the environment record written with every sweep
-names the checkout it ran against.
+revision (tag \texttt{jstars-revision-1.1}) leaves these figures unchanged.
 
 \subsection{Codecs Compared}
 \label{sec:codecs}
@@ -148,11 +147,7 @@ compression can be exploited with tools a practitioner can already
 install. Learned
 codecs~\cite{balle2017endtoend,valsesia2019onboard} are absent by
 design: their performance depends on the training distribution, and no
-pair of models trained symmetrically on the two grids exists. The
-mission-side
-standards~\cite{blanes2014tutorial,hernandez2021ccsds123,abrardo2010onboard}
-target the on-board bandwidth problem; the question here is
-archive-side. Five general-purpose compressors are applied identically
+pair of models trained symmetrically on the two grids exists. Five general-purpose compressors are applied identically
 on both grids:
 \begin{itemize}
     \item \textbf{ZFP}~\cite{lindstrom2014zfp}: a fixed-accuracy compressed floating-point array codec based on a near-orthogonal block transform;

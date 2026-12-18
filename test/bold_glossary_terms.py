@@ -11,7 +11,7 @@ import re, sys, pathlib
 
 TERMS = [
     # (regex, replacement) applied in this order; longer phrases first
-    (r"\b(native UTM squares?|equal-area UTM squares?|equal-area squares?|native squares?|UTM squares?|equal-area crops?|native crops?|UTM crops?)\b(?!-)", r"\\term{\1}"),
+    (r"\b(native crops?)\b(?!-)", r"\\term{\1}"),
     (r"\b(carrier grids?)\b", r"\\term{\1}"),
     (r"\b(critical overheads?)\b", r"\\term{\1}"),
     (r"\b(size ratios?)\b", r"\\term{\1}"),
@@ -19,7 +19,7 @@ TERMS = [
     (r"\b(matched(?:-| )errors?|matched(?:-| )budgets?|matched(?:-| )storage|matched(?:-| )RMSE)\b", r"\\term{\1}"),
     (r"\b(common(?:-| )references?|reconstruction references?)\b", r"\\term{\1}"),
     (r"\b(carriers?)\b(?!-)", r"\\term{\1}"),
-    (r"(?<!faithfully\s)\b(transfers?)\b(?!-and-read)(?!-induced)(?!-side)", r"\\term{\1}"),
+    (r"(?<!faithfully\s)(?<!modulation )\b(transfers?)\b(?!-and-read)(?!-induced)(?!-side)", r"\\term{\1}"),
     (r"\b(nearest|bilinear|interpolating|containing-cell|matched|same|the|The|a|A|each|Each|that|this|either|every|both|one|its|whose|which|two|per|mismatched) (reads?)\b(?!\s+(?:through|back|on|it|them|at|by|as|the|a|each|all|in|is|are|was|were|and|only|directly|identically|with|from|patterns?|pixel)\b)",
      r"\1 \\term{\2}"),
     (r"(?<!nearest-cell )(?<!nearest )(?<!bilinear )\b(reading operator)\b", r"\\term{\1}"),

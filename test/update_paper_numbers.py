@@ -197,15 +197,15 @@ def table_storage_accounting(utm, scenes):
     body = [
         f"HEALPix tile (level {cfg.LEVEL}, ${cfg.TILE_SIDE}^2$ cells) & "
         f"{cfg.SHARED_RAW/1e6:.3f} & 1.000 \\\\",
-        f"Equal-area UTM crop (${cfg.UTM_SIDE_PX}^2$ px) & "
+        f"Native crop (${cfg.UTM_SIDE_PX}^2$ px) & "
         f"{np.mean(list(raw.values()))/1e6:.3f} & {t_1['median']:.3f} \\\\",
-        f"UTM crop $\\times\\gamma_{{\\mathrm{{tile}}}}={cfg.GAMMA_UTM}$ & "
+        f"Native crop $\\times\\gamma_{{\\mathrm{{tile}}}}={cfg.GAMMA_UTM}$ & "
         f"{np.mean(list(raw.values()))*cfg.GAMMA_UTM/1e6:.3f} & {t_g['median']:.3f} \\\\",
         # The native product is distributed as 16-bit integers; both sides
         # above are float32, the form the codecs sweep. Stored as distributed,
         # the crop is half the size again (revision 5, review point on
         # Table IV).
-        f"UTM crop as distributed (uint16) & "
+        f"Native crop as distributed (uint16) & "
         f"{np.mean(list(raw.values()))*0.5/1e6:.3f} & {2*t_1['median']:.3f} \\\\",
     ]
     tex = _table(

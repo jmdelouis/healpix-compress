@@ -4,14 +4,13 @@
 The dyadic hierarchy of HEALPix has a real cost. After compression,
 native UTM stays the more compressible representation at every quality
 tested except the loosest, and compression
-narrows the gap steadily, from $+107\%$ to $-7\%$. The operational
-verdict is therefore decided by whether the residual gap exceeds the
-overhead a given native layout carries, the \term{critical overhead}
-$\gamma_\star$ of Table~\ref{tab:synthesis}: far above the overheads
-examined here at high fidelity, $1.23$ at
-$3\times10^{-3}$, where the verdict depends on the layout, and $0.93$ at
-$10^{-2}$, where the \term{carrier} is smaller at equal layout overhead,
-though not significantly on the ground both grids share. A
+narrows the gap steadily, from $+107\%$ to $-7\%$. The verdict is
+therefore decided by whether the residual gap, the
+\term{critical overhead} $\gamma_\star$ of Table~\ref{tab:synthesis}, exceeds the
+overhead a given native layout carries. It is far above the overheads
+examined here at high fidelity, $1.23$ at $3\times10^{-3}$, where the
+layout decides, and below one only at $10^{-2}$
+(Section~\ref{sec:rd_main}). A
 HEALPix \term{carrier} pays less for its oversampling than raw byte counts
 suggest, and compression does not make it free.
 
@@ -47,7 +46,7 @@ in HEALPix as such should keep the first two; a product designer
 should keep all five, because a product is the complete chain.
 Full-sphere behaviour has not been measured: every result is on one
 level-10 parent tile per scene, and a global product would need a
-multi-chunk hierarchy and boundary handling across the 12 base faces of
+hierarchy of tiles and boundary handling across the 12 base faces of
 level 0.
 
 One architectural option follows from Section~\ref{sec:redundancy} and is
@@ -57,7 +56,7 @@ native product and applies the \term{transfer} at read time carries no
 storage penalty: the HEALPix index becomes a view over native chunks
 rather than a second copy of the data. The storage arithmetic favours
 this design most for the PSF-aware \term{transfer}, whose tile costs
-$2.3$--$2.6$ times the \term{native square} at every \term{target}
+$2.3$--$2.6$ times the \term{native crop} at every \term{target}
 (Section~\ref{sec:transfer_cost}). The native pixels that build one
 tile are those under its footprint plus a halo of a few pixels for the
 support of the kernel: a halo of four cells enlarges the footprint by
@@ -68,7 +67,7 @@ pays. A native product compressed to a given \term{target} must still
 carry the small scales the deconvolution restores, without the
 deconvolution amplifying the coding error more than it restores; and
 the \term{transfer}, the expensive step of the chain, then runs at every
-\term{read} instead of once. Both are future work. Every ratio in this
+\term{read} instead of once. Every ratio in this
 paper is about the other choice, a \term{carrier} materialised on disk,
 which is what a DGGS archive buys latency and simplicity with; a hybrid
 that materialises the \term{carrier} only for the levels and regions
@@ -120,7 +119,14 @@ The main limits are stated with each result. The crossover holds for a
 \term{carrier} filled by Clough--Tocher and scored against its own
 smooth tile. The PSF-aware \term{transfer} is priced at
 $\lambda=10^{-3}$, not at the $\lambda=0.1$ of the conversion chain of
-Appendix~\ref{app:large_scale_trial}. The evidence is Sentinel-2 B04 at
-\SI{10}{m}, one acquisition and one tile per region, and the overhead of
-the native product is a parameter, not a measurement.
+Appendix~\ref{app:large_scale_trial}, and its tile is not scored against
+the observation, which its forward operator reproduces on the pixels it
+was fitted to. The ratio of sizes of that trial sets a lossy HEALPix copy
+against lossless native tiles, so it is no \term{matched-error} ratio and no
+measure of the cost of level 20. Only bytes are counted here: neither
+coding time nor partial reads of a tile are measured, although fast
+local access is among the reasons for a DGGS. The evidence
+is Sentinel-2 B04 at \SI{10}{m}, one acquisition and one tile per
+region, and the overhead of the native product is a parameter, not a
+measurement.
 Appendix~\ref{app:limitations} lists every limit with its section.

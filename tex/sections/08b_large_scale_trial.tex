@@ -3,8 +3,7 @@
 The study above compresses one band of one tile per region. This
 appendix reports one trial, in October 2026, of a HEALPix conversion
 chain under development, run end to end on ten whole Sentinel-2 L2A
-products, every band and group. It is a snapshot: a future production
-may change any of the settings below.
+products, every band and group. It is a snapshot: production may change any setting.
 
 \paragraph{Chain}
 The products are EOPF Zarr products of the 2026 sample service, chosen
@@ -49,12 +48,11 @@ UTM tile ($1.48$ in median, $1.36$ to $1.90$ by tile) and $1.16$ times
 the EOPF reflectance; the whole product grows from 10.7 to 12.4~GB, by
 $16\%$. These are not the \term{matched-error} ratios of
 Section~\ref{sec:results}: the HEALPix reflectance is lossy, while the
-JPEG~2000 tile and the EOPF product are lossless on the digital numbers.
+JPEG~2000 tile and the EOPF product are lossless.
 They say what the HEALPix copy costs next to the product as distributed;
 a UTM product compressed to the same error would be smaller than its
 lossless form, and the ratio larger. The \term{matched-error} ratio of
-this chain is not measured, and the trial did not write the derived
-levels of a multiresolution pyramid. The ratio is highest where the UTM
+this chain is not measured, and the trial wrote no derived levels of a multiresolution pyramid. The ratio is highest where the UTM
 tile is cheapest, the arid tile ($1.90$) and the coastal tile with open
 sea ($1.70$).
 
@@ -90,5 +88,4 @@ notebook that draws them are in the repository
 This trial lies outside the deposited chain. Its scripts
 (\texttt{test/s2\_full\_products.py}, \texttt{test/s2\_ten\_tiles\_tables.py})
 are in the repository, its inputs are not in the data deposit, and the
-checker of Section~\ref{sec:reproducibility} does not assert its
-figures. It is reported as the outcome of one run.
+checker of Section~\ref{sec:reproducibility} does not assert its figures.
