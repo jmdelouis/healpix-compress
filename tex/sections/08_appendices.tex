@@ -311,9 +311,18 @@ measured noise added, recovery is positive on 18 of the 40 regions
 against 31 of the 40 without it, and the class medians fall to between
 $-54.8\%$ over forest and $+3.5\%$ over urban scenes: a deconvolution
 amplifies noise at the frequencies it restores, and the companion's
-headline figure is a noise-free one. A stronger damping trades recovery
-against that amplification; the $\lambda=0.1$ of the conversion chain
-sits at another point of the trade, which is not measured here. On
+headline figure is a noise-free one. Two further realisations of each field
+give the same counts,
+29 to 31 regions recovering without noise and 15 to 18 with it,
+and a region's noise-free recovery moves between realisations
+by $3.9$ points in median.
+A stronger damping trades recovery against the amplification. On eight regions, two per class,
+$\lambda=0.01$ recovers
+most on 7 without noise and $0.1$ on 5 at the measured noise,
+where
+5 of the 8 then recover against 3 at $10^{-3}$;
+at twice that noise at most one does, at any damping. The $\lambda=0.1$ of the
+conversion chain thus suits the noise of the imagery better than the $10^{-3}$ priced here. On
 matched synthetic scenes the companion finds the preferred damping
 moving to $0.1$--$1$ as white noise grows, and recommends choosing it on
 the target sensor~\cite{delouis2026resample}. Two differences with the companion's

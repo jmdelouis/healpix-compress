@@ -98,6 +98,10 @@ step "bench: common ref, psf operator" python run_codec_bench.py --grid hpx --re
 
 step "resampling_error"        python resampling_error.py "${R[@]}"
 step "resampling_error noise0" python resampling_error.py --noise 0 "${R[@]}"
+# The same control over three realisations on every region, and over the
+# slope, the noise and the damping on two regions per class. About sixty CPU
+# hours for 40 regions, and 10 GB per worker: size JOBS to the memory.
+step "recovery_sweep"          python recovery_sweep.py --jobs "$JOBS" "${F[@]}" "${R[@]}"
 step "superres_cost"           python superres_cost.py --kernel psf --control linear --tex
 step "kernel_ablation"         python kernel_ablation.py --rd --limit 0 "${F[@]}" "${R[@]}"
 

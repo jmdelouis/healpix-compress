@@ -240,6 +240,7 @@ def checks(tex: str):
     out += level19_common_checks()
     out += psf_matched_floor_checks()
     out += psf_operator_read_checks()
+    out += recovery_sweep_checks()
     out += review_v2_checks()
     out += external_review_checks()
     out += variance_share_checks()
@@ -694,6 +695,54 @@ def psf_operator_read_checks():
         out.append((f"PSF/operator crossing between 1e-3 and 3e-3 {i}",
                     "<the crossing moved: PROSE MUST BE REWRITTEN>", str(under)))
     # every within-representation ratio of the same tile sits above these
+    return out
+
+
+def recovery_sweep_checks():
+    """The recovery control over realisations, noise and damping (Appendix C).
+
+    Review of 18 December 2026, experiment C4: recovery_sweep.py repeats the
+    control of resampling_error.py on three realisations of the field (40
+    regions) and, on two regions per class, over the slope, the noise and the
+    damping. Refused if the published point is not measured again.
+    """
+    w = "[in sections/08_appendices.tex]"
+    p = cfg.RESULTS_DIR / "recovery_sweep_summary.json"
+    if not p.exists():
+        return [(f"recovery sweep {w}", "<recovery_sweep_summary.json missing>", "")]
+    s = json.loads(p.read_text(encoding="utf-8"))
+    for e in s["published"].values():
+        for k in ("clough_tocher", "psf"):
+            d = e[k]
+            if d["regions"] != d["regions_published"] or s["regions"] != 40 \
+                    or not d["error_max_relative_difference"] < 1e-5 \
+                    or not (d["slope_identical"] and d["width_identical"]):
+                return [(f"recovery sweep: published point {w}",
+                         f"<not reproduced: {e['file']}, {k}>", "")]
+    lam = "lam_0.001"
+    a0, a1 = s["seeds_table"]["noise_0"][lam], s["seeds_table"]["noise_1"][lam]
+    b = s["best_damping"]
+    nt = s["noise_table"]
+    n8 = len(s["sensitivity_regions"])
+    words = {8: "eight"}
+    worst2 = max(nt[k]["2"]["positive"] for k in nt)
+    out = [
+        (f"recovery, regions recovering over {len(s['seeds'])} seeds {w}",
+         f"{a0['positive_range'][0]} to {a0['positive_range'][1]} regions recovering "
+         f"without noise and {a1['positive_range'][0]} to {a1['positive_range'][1]} with it", ""),
+        (f"recovery, spread between realisations {w}",
+         f"by ${100 * a0['spread_over_seeds']['median']:.1f}$ points in median", "noise-free"),
+        (f"recovery, best damping {w}",
+         f"most on {b['0']['counts']['0.01']} without noise and $0.1$ on "
+         f"{b['1']['counts']['0.1']} at the measured noise", f"{n8} regions"),
+        (f"recovery at the measured noise, damping 0.1 against 1e-3 {w}",
+         f"{nt['lam_0.1']['1']['positive']} of the {n8} then recover against "
+         f"{nt['lam_0.001']['1']['positive']} at $10^{{-3}}$", ""),
+        (f"recovery, sensitivity regions {w}",
+         f"On {words.get(n8, n8)} regions, two per class", ""),
+    ]
+    if worst2 > 1 or len(s["seeds"]) != 3:
+        out.append((f"recovery at twice the noise {w}", "<PROSE MUST BE REWRITTEN>", str(worst2)))
     return out
 
 

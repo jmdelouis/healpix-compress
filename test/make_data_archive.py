@@ -106,6 +106,10 @@ FEEDS = {
                                "latitude and codec-ranking figures quoted in "
                                "the text",
     "paper_numbers_common*.json": "tab:common_two_readers (common reference)",
+    "recovery_sweep*": "the synthetic recovery control over three "
+                       "realisations, and over slope, noise and damping on "
+                       "two regions per class (app:error_budget; "
+                       "recovery_sweep.py)",
     "psf_matched_floor.json": "the PSF-aware tiles read through their own "
                               "forward operator on four regions (Section on "
                               "the reading operator, trial appendix)",
@@ -209,7 +213,11 @@ CHANGES = [
     "on the mask of the other common-reference sweeps. New: "
     "`psf_operator_read.json`, `.md` and `psf_operator_read_regions.csv` set "
     "that chain beside the Clough-Tocher tile and the native crop "
-    "(`psf_operator_read.py`). The psf rows of `reader_floor.csv` are still "
+    "(`psf_operator_read.py`). New: `recovery_sweep.csv` and "
+    "`recovery_sweep_summary.json`, `.md`, the recovery control of "
+    "`resampling_error.py` over three realisations of the field on the 40 "
+    "regions and, on two regions per class, over the spectral slope, the "
+    "noise and the damping (`recovery_sweep.py`). The psf rows of `reader_floor.csv` are still "
     "those of the withdrawn reader.",
     "New: `results/same_domain.csv`, `same_domain.json` and "
     "`same_domain_sweeps.csv`, the same-ground control: both grids restricted "

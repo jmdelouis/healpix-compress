@@ -378,6 +378,8 @@ The error budget of the transfers (Appendix D) and its decomposition:
 python reader_floor.py                      # nearest, bilinear and PSF reads of the same uncompressed carrier
 python resampling_error.py                  # C--T and PSF error against the observed and latent fields, at the measured noise
 python resampling_error.py --noise 0        # the noiseless control -> resampling_error_noise0.csv
+python recovery_sweep.py --jobs 6           # the same control over three realisations (40 regions) and over slope, noise and damping (two regions per class); about sixty CPU hours, 10 GB per worker -> recovery_sweep.csv, recovery_sweep_summary.md
+python -m pytest -q test_recovery_sweep.py test_psf_operator_read.py
 python alpha_budget.py --no-publish         # the targets in units of the transfer error
 python cross_term.py                        # the cross term between transfer and coding errors
 python diag_bicubic.py --all                # why the bicubic row of Table XIII(c) is marked invalid
