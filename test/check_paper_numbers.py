@@ -239,6 +239,7 @@ def checks(tex: str):
     out += noise_checks()
     out += level19_common_checks()
     out += psf_matched_floor_checks()
+    out += psf_operator_read_checks()
     out += review_v2_checks()
     out += external_review_checks()
     out += variance_share_checks()
@@ -250,6 +251,7 @@ def checks(tex: str):
     out += cold_read_checks()
     out += colleague_review_checks()
     out += writing_review_checks()
+    out += reread_checks()
     out += consistency_checks(tex)
     out += wording_checks(tex)
     # Revision 7: the PSF-aware carrier is no longer scored against the
@@ -589,8 +591,10 @@ def psf_matched_floor_checks():
     lo1, hi1, n1 = rng("rebuilt_lam0.1", 1e-3)
     same = [abs(r["rms_diff_vs_deposit"]) for r in rows if r["variant"] == "rebuilt_lam0.001"]
     out = [
-        ("PSF matched floor at lambda 1e-3 [in sections/05g_operator.tex]",
-         f"${lo3:.1f}$--${hi3:.1f}\\times10^{{-5}}$", f"{n3} regions"),
+        # 2026-12-19: Section V-G quotes the 40 regions of the full sweep
+        # (psf_operator_read_checks) in place of these four.
+        ("PSF matched floor at lambda 1e-3, four regions  [count, not asserted]",
+         "", f"{lo3:.1f} to {hi3:.1f} e-5, {n3} regions"),
         ("PSF matched floor at lambda 0.1 [in sections/05g_operator.tex]",
          f"${lo1:.2f}$--${hi1:.1f}\\times10^{{-3}}$", f"{n1} regions"),
         ("PSF matched floor at lambda 0.1 [in sections/08b_large_scale_trial.tex]",
@@ -601,6 +605,95 @@ def psf_matched_floor_checks():
     if max(same) > 1e-4:
         out.append(("PSF tiles rebuilt at lambda 1e-3 do not match the deposit",
                     "MUST BE INVESTIGATED", f"{max(same):.1e}"))
+    return out
+
+
+def psf_operator_read_checks():
+    """The PSF-aware tile read through its own operator, 40 regions (V-G, V-H).
+
+    Review of 18 December 2026, experiment C3. The sweep of the PSF-aware
+    tiles scored against the observation was withdrawn in November 2026 (its
+    reader used a kernel half as wide as the transfer's); it was run again
+    with the corrected reader, and psf_operator_read.py sets it beside the
+    Clough--Tocher tile and the native crop. The figures are refused if the
+    sweep is not the published PSF sweep read differently, if the operator
+    fell back to another read anywhere, or if a target the prose calls
+    admitted is not.
+    """
+    import math
+    p = cfg.RESULTS_DIR / "psf_operator_read.json"
+    g = "[in sections/05g_operator.tex]"
+    i = "[in sections/05i_common_reference.tex]"
+    if not p.exists():
+        return [(f"PSF tile read through its operator {i}",
+                 "<psf_operator_read.json missing: run psf_operator_read.py>", "")]
+    s = json.loads(p.read_text(encoding="utf-8"))
+    c = s["checks"]
+    a, o = c["published_sweep"], c["operator"]
+    nov = c.get("four_regions_of_november", {})
+    bad = []
+    if a["unmatched"] or a["bytes_identical"] != a["rows"] \
+            or not a["rmse_max_relative_difference"] < 1e-9:
+        bad.append("not the published PSF sweep")
+    if c["regions_on_the_native_mask"] != s["n"] or o["regions"] != s["n"]:
+        bad.append("mask or operator not on every region")
+    if o["modes"] != ["psf"] or abs(o["fwhm_m"] - 12.5) > 0.01:
+        bad.append("operator not the 12.5 m forward model everywhere")
+    if nov and nov["max_relative_difference"] > 0.05:
+        bad.append("floors of November 2026 not reproduced")
+    pp = s["paper_protocol"]["rows"]
+    rm = [pp[f"rmse {t:g}"] for t in sorted(cfg.TARGET_RMSE)]
+    bu = {f: pp[f"budget {f:g}"] for f in (0.02, 0.05, 0.1)}
+    if not all(r["reported"] for r in rm) or not all(r["reported"] for r in bu.values()):
+        bad.append("a target or budget quoted as admitted is not")
+    if bad:
+        return [(f"PSF tile read through its operator {i}",
+                 f"<{'; '.join(bad)}>", "")]
+    f = s["floors"]
+    fo = f["chains"]["psf/operator"]
+    mant, expo = f"{fo['median']:.1e}".split("e")
+    tr = s["transmission"]
+    b2 = s["comparison"]["budgets"]["0.02"]
+    worst = max(r["p_holm"] for r in rm)
+    gam = s["paper_protocol"]["gamma"]
+    out = [
+        (f"PSF/operator floor, median of {s['n']} regions {g}",
+         f"${mant}\\times10^{{{int(expo)}}}$ in median over the {s['n']} regions", ""),
+        (f"PSF/operator floor as a share of the scene's std {g}",
+         f"${100 * fo['share_of_std_median']:.2f}\\%$ of a scene's standard deviation", ""),
+        (f"PSF/operator floor over the bilinear floor {g}",
+         f"${100 * f['psf/operator over ct/bilinear']['median']:.1f}\\%$ of the bilinear floor",
+         "median of per-region ratios"),
+        (f"PSF/operator size ratio with no overhead, tightest target {i}",
+         f"from ${rm[0]['median_gamma1']:.2f}$ times the native size at $10^{{-4}}$ "
+         f"to ${rm[-1]['median_gamma1']:.2f}$ at $10^{{-2}}$", ""),
+        (f"PSF/operator size ratio under the illustrative overhead {i}",
+         f"from ${rm[0]['median']:.2f}$ to ${rm[-1]['median']:.2f}$", f"gamma {gam:g}"),
+        (f"PSF/operator, largest Holm p over the five targets {i}",
+         f"$p^{{\\mathrm{{Holm}}}}\\le{math.ceil(worst * 1000) / 1000:.3f}$", "rounded up"),
+        (f"coding error passed on by the operator {i}",
+         f"only ${tr['median']:.2f}$ of the tile's coding error in median",
+         f"{tr['settings']} settings"),
+        (f"PSF/operator error at the 2% budget against native {i}",
+         f"${bu[0.02]['median']:.2f}$ times that of native UTM under that overhead "
+         f"(${bu[0.02]['median_gamma1']:.2f}$ with none)", f"n = {bu[0.02]['n']}"),
+        (f"PSF/operator error at the 2% budget against C-T bilinear {i}",
+         f"${b2['psf/operator over ct/bilinear']['median']:.2f}$ times that of the "
+         "Clough--Tocher tile read bilinearly", f"n = {b2['psf/operator over ct/bilinear']['n']}"),
+        ("PSF/operator size ratios in the conclusion [in sections/07_conclusion.tex]",
+         f"${rm[0]['median']:.2f}$ to ${rm[-1]['median']:.2f}$ times the native size under "
+         f"that overhead, ${rm[0]['median_gamma1']:.2f}$ to ${rm[-1]['median_gamma1']:.2f}$ "
+         "with none", ""),
+        ("PSF/operator size ratios in the abstract [in tgrs_healpix_compress.tex]",
+         f"${rm[0]['median_gamma1']:.2f}$ to ${rm[-1]['median_gamma1']:.2f}$ times against "
+         "the observation", ""),
+    ]
+    # the crossing sits where the prose puts it
+    under = [r["median"] < 1 for r in rm]
+    if under != [False, False, False, True, True]:
+        out.append((f"PSF/operator crossing between 1e-3 and 3e-3 {i}",
+                    "<the crossing moved: PROSE MUST BE REWRITTEN>", str(under)))
+    # every within-representation ratio of the same tile sits above these
     return out
 
 
@@ -873,7 +966,7 @@ def common_mask_checks():
          f"${g1['median']:.2f}$ ($95\\%$ confidence interval ${g1['ci_lo']:.2f}$--"
          f"${g1['ci_hi']:.2f}$)", "test_gamma1"),
         (f"interpolating read at the loosest target, ratio of total bytes {w}",
-         f"In total bytes over the same regions the ratio is ${wt['total']:.2f}$",
+         f"In total bytes over the same regions the ratio is higher, ${wt['total']:.2f}$",
          "weighting"),
         (f"its interval {w}",
          f"(${wt['total_ci'][0]:.2f}$--${wt['total_ci'][1]:.2f}$), since it grows", "paired bootstrap"),
@@ -1269,7 +1362,7 @@ def ndvi_checks():
     c2 = [100 * r2["utm_class_change_full"][1], 100 * r2["hpx_class_change_full"][1]]
     cls = f"${math.floor(min(c2)):.0f}$--${math.ceil(max(c2)):.0f}\\%$"
     out = [(f"NDVI at the loosest target, regions and RMSE {w}",
-            f"over the {r2['n']} regions, its RMSE is ${u2:.2f}$", f"{u2:.4f} / {h2:.4f}")]
+            f"over the {r2['n']} regions, the NDVI RMSE is ${u2:.2f}$", f"{u2:.4f} / {h2:.4f}")]
     for f in ("sections/05b_rd_main.tex", "sections/01_introduction.tex",
               "sections/07_conclusion.tex", "tgrs_healpix_compress.tex"):
         out.append((f"NDVI class change at the loosest target [in {f}]", cls,
@@ -1289,7 +1382,7 @@ def ndvi_checks():
     out.append((f"NDVI check: band RMSE achieved at the loosest target, range of medians {w}",
                 f"${1e3 * min(ach):.1f}$--${1e3 * max(ach):.1f}\\times10^{{-3}}$", ""))
     out.append((f"NDVI check: samples kept where B04 + B08 exceeds {w}",
-                f"B04 + B08 exceeds ${d['valid_sum']:g}$", "ndvi_validation.VALID_SUM"))
+                f"the sum of B04 and B08 exceeds ${d['valid_sum']:g}$", "ndvi_validation.VALID_SUM"))
     b8 = r2["size_ratio_b08"]
     out.append((f"B08 size ratio at the loosest target {w}",
                 f"(${b8['median']:.2f}$ over {b8['n']}", f"p = {b8['p']:.3f}"))
@@ -1776,7 +1869,7 @@ def psf_recovery_checks():
         (f"measured-noise recovery, positive regions {where}",
          f"{int((nm.rec > 0).sum())} of the {len(nm)}", ""),
         (f"noiseless recovery vs FWHM, Spearman rho {where}",
-         f"$\\rho={n0[['psf_fwhm_m', 'rec']].corr(method='spearman').iloc[0, 1]:.2f}$", ""),
+         f"Spearman rank correlation ${n0[['psf_fwhm_m', 'rec']].corr(method='spearman').iloc[0, 1]:.2f}$", ""),
         (f"narrowest fitted FWHM {where}", f"\\SI{{{n0.psf_fwhm_m.min():.1f}}}{{m}}", ""),
     ]
     return out
@@ -2951,6 +3044,110 @@ def level_and_reader_checks():
                      _fmt(100 * h.gain_parent.median(), 1) + "\\%", ""),
                     ("neighbour context saves, %",
                      _fmt(100 * h.gain_neighbour.median(), 1) + "\\%", "")]
+    return out
+
+
+def reread_checks():
+    """Figures the reread of 19 December 2026 found unguarded.
+
+    The cross-term paragraph of Appendix C and the size of the codec audit
+    still carried the values of September 2026, which the deposited run of
+    October replaced; nothing asserted them. The same pass counts the coded
+    operating points of a sweep and the blur of the narrow-response regions
+    of the recovery control. All are read from the result files.
+    """
+    import math
+    import pandas as pd
+    out = []
+    app = "[in sections/08_appendices.tex]"
+
+    # --- cross term (cross_term.py: grouping within a factor 1.5 of kappa) --
+    p = cfg.RESULTS_DIR / "cross_term.csv"
+    if p.exists():
+        d = pd.read_csv(p)
+
+        def near(g, kap):
+            return g[(g.kappa > kap / 1.5) & (g.kappa < kap * 1.5)]
+
+        def rho(g, kap):
+            return float(near(g, kap).rho.median())
+
+        def gap(g, kap):                       # measured minus quadrature, points
+            w = near(g, kap)
+            return 100.0 * float(w.inflation_measured.median()
+                                 - w.inflation_quadrature.median())
+
+        obs, lat = d[d.reference == "observed"], d[d.reference == "latent"]
+        j = {r: g[g.codec == "jpeg2000_lossy"] for r, g in (("o", obs), ("l", lat))}
+        z = {r: g[g.codec == "zfp"] for r, g in (("o", obs), ("l", lat))}
+        zmax = max(abs(rho(z[r], k)) for r in "ol" for k in (0.1, 0.2, 0.5))
+        out += [
+            (f"cross term, observed field, rho at kappa 1 {app}",
+             f"${rho(obs, 1.0):+.2f}$ in median at $\\kappa=1$", "both codecs"),
+            (f"cross term, quadrature overstates, observed field {app}",
+             f"by ${-gap(obs, 0.5):.1f}$ percentage points at $\\kappa=0.5$ "
+             f"and ${-gap(obs, 1.0):.1f}$ at $\\kappa=1$", "measured minus quadrature"),
+            (f"cross term, latent scene, rho at kappa 0.5 {app}",
+             f"${rho(lat, 0.5):+.2f}$ in median at $\\kappa=0.5$", "both codecs"),
+            (f"cross term, quadrature understates, latent scene {app}",
+             f"by ${gap(lat, 0.2):.1f}$ percentage points at $\\kappa=0.2$ and "
+             f"${gap(lat, 0.5):.1f}$ at $\\kappa=0.5$", "measured minus quadrature"),
+            (f"cross term, JPEG 2000 against the observed field {app}",
+             f"$\\rho={rho(j['o'], 1.0):+.2f}$ against the observed field at $\\kappa=1$", ""),
+            (f"cross term, JPEG 2000 against the latent scene {app}",
+             f"${rho(j['l'], 0.2):+.2f}$ to ${rho(j['l'], 1.0):+.2f}$ against the latent scene",
+             "kappa 0.2 to 1"),
+            (f"cross term, ZFP up to kappa 0.5 {app}",
+             f"$|\\rho|\\le{math.ceil(zmax * 100) / 100:.2f}$", f"largest median {zmax:.3f}"),
+            (f"cross term, ZFP against the latent scene at kappa 1 {app}",
+             f"${rho(z['l'], 1.0):+.2f}$ against the latent scene at $\\kappa=1$", ""),
+        ]
+    else:
+        out.append(("cross term  [skipped: cross_term.csv absent]", "", "run cross_term.py"))
+
+    # --- codec audit: every row is a file written and read back -------------
+    p = cfg.RESULTS_DIR / "codec_audit.csv"
+    if p.exists():
+        a = pd.read_csv(p)
+        out += [(f"codec audit, points {app}", f"Over {len(a)} audited points", ""),
+                (f"codec audit, points, limitations list {app}", f"Over {len(a)} points", ""),
+                ("codec audit, regions  [count, not asserted]", "", f"{a.region.nunique()}")]
+        if a.region.nunique() != 2:
+            out.append(("codec audit no longer covers two regions",
+                        "MUST BE INVESTIGATED", f"{a.region.nunique()}"))
+    else:
+        out.append(("codec audit  [skipped: codec_audit.csv absent]", "", "run codec_audit.py"))
+
+    # --- coded operating points of one sweep --------------------------------
+    p = cfg.RESULTS_DIR / "hpx_codec_bench.csv"
+    if p.exists():
+        b = pd.read_csv(p, usecols=["scene", "codec"])
+        n = b[b.codec != "uncompressed"].groupby("scene").size()
+        if n.min() != n.max():
+            out.append(("sweeps of unequal length across regions",
+                        "MUST BE INVESTIGATED", f"{n.min()} to {n.max()}"))
+        out.append((f"coded operating points per region and grid [in sections/03_methodology.tex]",
+                    f"This gives {int(n.max())} coded operating points per region and grid", ""))
+
+    # --- blur of the narrow-response regions, noise-free control ------------
+    p = cfg.RESULTS_DIR / "resampling_error_noise0.csv"
+    if p.exists():
+        r = pd.read_csv(p)
+        r = r[r.kernel == "psf"].dropna(subset=["e_resample", "blur_error"]).copy()
+        r["rec"] = 1.0 - r.e_resample / r.blur_error
+        narrow, wide = r[r.psf_fwhm_m < 11.0], r[r.psf_fwhm_m >= 11.0]
+
+        def sci(x):
+            e = math.floor(math.log10(x))
+            return f"${x / 10 ** e:.1f}\\times10^{{{e}}}$"
+
+        out += [
+            (f"blur of the narrow- and wide-response regions, medians {app}",
+             f"{sci(float(narrow.blur_error.median()))} in median against "
+             f"{sci(float(wide.blur_error.median()))}", ""),
+            (f"narrow-response regions that lose {app}",
+             f"and {int((narrow.rec < 0).sum())} lose", f"of {len(narrow)}"),
+        ]
     return out
 
 

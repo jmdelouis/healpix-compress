@@ -12,9 +12,9 @@ $2.584\times$ relative to the native \SI{10}{m} raster, which $30\%$ of
 native-layout overhead reduces to $1.99\times$.
 
 \emph{Compression.} Lossy coding removes part of that penalty at tight
-tolerances and most of it at loose ones; lossless coding, after 16-bit requantisation, removes none,
-and the tile then takes $3.42$ times the native bytes. With the same
-content on both sides, an analytic field sampled on both lattices costs
+tolerances and most at loose ones; lossless coding, after 16-bit requantisation, removes none,
+and the tile then takes $3.42$ times the native bytes. The same
+analytic field sampled on both lattices costs
 $2.17$ to $1.16$ times the native size as the tolerated RMSE grows from
 $10^{-4}$ to $10^{-2}$. The coarser level-19 \term{carrier} is smaller,
 at $0.67$ to $0.78$ of the \term{native crop}, but its transfer-and-read floor is at least $2.2$ times that of level 20.
@@ -28,23 +28,23 @@ parity with no overhead; under the illustrative $30\%$ four of the five
 do, and ZFP never (Section~\ref{sec:same_codec}). A PSF-aware or an
 inverse-distance \term{transfer} costs $1.2$ to $2.5$ times the bytes of
 the Clough--Tocher tile at the same coding RMSE and leaves HEALPix ahead at no \term{target}
-(Section~\ref{sec:transfer_cost}). The PSF/IDW differential is only
-$3$--$14\%$, so deconvolution alone is unlikely to explain it.
+(Section~\ref{sec:transfer_cost}). The two differ by only
+$3$--$14\%$, so deconvolution alone is unlikely to explain the surcharge.
 
 \emph{Reference.} Against the Sentinel-2 observation, native UTM leads
-at all three reportable \term{matched-storage} budgets for the
-Clough--Tocher tile, under both \term{reads}; the PSF-aware tile is not
-scored, since its forward operator reproduces the pixels it was
-fitted to. Only the size advantage at
+at all three reportable budgets for the
+Clough--Tocher tile, under both \term{reads}. Only the size advantage at
 $10^{-2}$ survives, in median and not in total bytes, under the
-interpolating read and the illustrative overhead
+interpolating read and the illustrative overhead. The PSF-aware tile, read
+through its own forward operator, keeps the pixels it was fitted to and goes from
+$1.46$ to $0.81$ times the native size under that overhead, $1.90$ to $1.05$ with none
 (Section~\ref{sec:common_reference}).
 
-Whether the \term{carrier} is the smaller archive is therefore a
+Whether the \term{carrier} is the smaller archive is a
 comparison between the overhead the native product carries and
-$\gamma_\star(e)$ at the distortion the archive tolerates. Three cases follow. Where the product must be kept to $10^{-3}$ or
+$\gamma_\star(e)$ at the distortion the archive tolerates. Where the product must be kept to $10^{-3}$ or
 better, the native raster is the copy to store: the threshold stands at
-$1.58$ to $2.07$, an overhead that no measurement we know of supports.
+$1.58$ to $2.07$, an overhead no measurement we know of supports.
 The same holds for a PSF-aware \term{transfer} at every \term{target},
 where the arithmetic points to keeping the native pixels, whose
 halo around a tile adds about $2\%$ rather than $30\%$, and running the
@@ -60,32 +60,32 @@ regime of browsing and coarse mapping. Level 19 is the cheaper
 \term{carrier} for a user who takes the coarser tile as the product,
 and saves nothing once its error against the observation is counted,
 under either \term{read}.
-The evidence is from Sentinel-2 B04
+The evidence is Sentinel-2 B04
 at \SI{10}{m}, one acquisition and one tile per region. The trial of
 Appendix~\ref{app:large_scale_trial}, on ten whole products, puts the
 \SI{10}{m} bands on level 20 and the \SI{20}{m} and \SI{60}{m} bands on
 levels 19 and 17; it does not prejudge a production
 design. Three measurements would sharpen the framework: the
 compressed-byte overhead of a real tiled product; a non-deconvolving
-\term{transfer} as smooth as Clough--Tocher; and the PSF-aware
-\term{transfer} scored against the observation on pixels held out of
-its fit. The larger gain lies beyond this
+\term{transfer} as smooth as Clough--Tocher; and both
+\term{transfers} scored under coding against a known latent
+scene. The larger gain lies beyond this
 framework. A shared grid puts every date, band and sensor on the same
 cells; coding that coherence, first on global model output, where no
-instrument response enters, starts from the floor measured here.
+instrument response enters, starts from the single-tile cost measured here.
 
 A second direction is learned compression. The level-20 samples are
 predictable from coarser ones: the tile is a function of the native
 window, a parent cell is the mean of its four children, and conditioning
-on the parent already saves bits with a simple context model
-(Appendix~\ref{app:quadtree}). A learned codec can exploit that
-hierarchy directly, predicting each level from the one above and coding
+on the parent saves bits with a simple context model
+(Appendix~\ref{app:quadtree}). A learned codec can use that
+hierarchy, predicting each level from the one above and coding
 only the residual, the learned counterpart of the multiresolution
 prediction of JPEG~2000 and JPEG~XL~\cite{cao2020srec,ma2022iwave}.
 Neural codecs already run on HEALPix for atmospheric
 fields~\cite{mirowski2024neural} and are reviewed for geospatial data
 in~\cite{gomes2025lossy}. Whether such a predictor removes the cost of
-oversampling is an open measurement. It needs models trained
+oversampling is open. Measuring it needs models trained
 symmetrically on both grids and, for a scientific archive, a coded
-residual that keeps the error bounded: detail that is generated instead
-of coded is not observed~\cite{aybar2024opensr}.
+residual that bounds the error, since generated detail is not
+an observation~\cite{aybar2024opensr}.

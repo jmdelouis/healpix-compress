@@ -201,12 +201,12 @@ def table_synthesis():
         "\\begin{tabular}{@{}lrrrrrrrrlrrl@{}}\n\\toprule\n"
         " & & \\multicolumn{4}{c}{$\\gamma=1$} & "
         "\\multicolumn{3}{c}{HPX smaller (\\% of $n$)} & & "
-        f"\\multicolumn{{3}}{{c}}{{$\\gamma_{{\\mathrm{{tile}}}}={gamma_utm:g}$}} \\\\\n"
+        f"\\multicolumn{{3}}{{c}}{{$\\gamma={gamma_utm:g}$}} \\\\\n"
         "\\cmidrule(lr){3-6}\\cmidrule(lr){7-9}\\cmidrule(lr){11-13}\n"
         "Target RMSE & $n$ & $\\gamma_\\star$ & Total & $f(e)$ &  "
         "HPX/sm. & "
         "$\\gamma{=}1$ & $\\gamma{=}1.3$ & $\\gamma{=}2$ & Inconclusive $\\gamma$ & "
-        "Ratio & $p_{\\mathrm{Holm}}$ & Verdict \\\\\n\\midrule\n"
+        "Ratio & $p^{\\mathrm{Holm}}$ & Verdict \\\\\n\\midrule\n"
         + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n"
         + "\n".join(cfg.tex_note(
             "$^{*}$The verdict is within-representation: each grid is scored "
@@ -309,7 +309,7 @@ def table_floors():
         + "\n\\footnotesize\n\\setlength{\\tabcolsep}{4pt}\n"
         "\\begin{tabular}{@{}llllrrrll@{}}\n\\toprule\n"
         "Carrier & Transfer & Read & Class & $n$ & Floor (RMSE) & \\% of std & "
-        "Range & Cells read, and against the nearest read \\\\\n\\midrule\n"
+        "Range & Notes \\\\\n\\midrule\n"
         + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n")
 
 

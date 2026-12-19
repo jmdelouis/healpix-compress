@@ -10,24 +10,24 @@ the intersection is $74$--$83\%$ of the crop ($81\%$ median), and the
 comparison is made on the $73$--$81\%$ that survives a three-pixel
 erosion of its boundary. Projecting a constant field returns exactly one
 everywhere on this area, the check required before any region is
-accepted. Everything here depends on how the decoded \term{carrier} is read.
-Section~\ref{sec:operator} shows that changing the \term{read} alone removes
-two thirds of the mean squared error of the floor defined below. The
-sweep was therefore scored twice: through the nearest-cell read used
+accepted. Since changing the \term{read} alone removes
+two thirds of the mean squared error of the floor defined below
+(Section~\ref{sec:operator}), the
+sweep was scored twice: through the nearest-cell read used
 throughout, and through the interpolating \term{read} of that section,
 bilinear over the four bracketing cells. The native side is scored
 over the same area.
 
 The first consequence is a floor, which belongs to the transfer-and-read
 pair. The first block of Table~\ref{tab:floors} reports the RMSE of the
-\emph{uncompressed} level-20 \term{carrier} against the observation, read on
-the native pixels of the intersection with the nearest \term{read}. It is
+\emph{uncompressed} level-20 \term{carrier} against the observation under
+the nearest \term{read}. It is
 $4.0\times10^{-3}$ in median, about $10\%$ of the standard deviation of
 the scene. It rises to $7.9\times10^{-3}$ over urban scenes and falls to
 $8.1\times10^{-4}$ over water, following the high-frequency content as a
 \term{transfer} step should. In the sweeps no codec setting on the HEALPix side
 went more than $0.4\%$ below it under either \term{read}; it is the
-error of the uncompressed chain, not a bound, since a coding error that
+error of the uncompressed chain, not a lower bound on the coded error, since a coding error that
 partly cancels the \term{transfer} error could go lower
 (Appendix~\ref{app:cross_term}). The \term{read} alone accounts for an error of that size
 (Section~\ref{sec:operator}), so the floor is an upper bound on what
@@ -44,17 +44,17 @@ median ratio is $1.09$ under the illustrative overhead ($1.41$
 overhead-free) and the paired test does not separate the grids
 ($p^{\mathrm{Holm}}=0.11$). Under the interpolating read the median
 floor falls to $2.0\times10^{-3}$, and $10^{-2}$ is reported on $80\%$
-of the regions. (The $66\%$ of Section~\ref{sec:operator} is a
-paired per-region figure, a median RMSE ratio of $0.584$; the ratio of
-the two medians, $0.49$, is a different statistic.) $3\times10^{-3}$ and $10^{-3}$ rise to $57\%$ and $25\%$ and
+of the regions. $3\times10^{-3}$ and $10^{-3}$ rise to $57\%$ and $25\%$ and
 stay withheld, since the regions that would remain are the smoothest.
+(The two thirds quoted above are a
+paired per-region figure, a median RMSE ratio of $0.584$; the ratio of
+the two medians, $0.49$, is a different statistic.)
 Table~\ref{tab:common_two_readers} puts the two \term{reads} side by side. Each
 cell is the median per-region ratio of the HEALPix side to the native
 side under the illustrative $30\%$ overhead, errors at a budget and sizes
 at an \term{RMSE target}, with the paired signed-rank $p$ Holm-corrected over
-the \term{targets} this \term{reference} admits. A \term{target} appears only where the sweep
-brackets it for at least three quarters of the regions under that
-reader. The last column is the same ratio at $\gamma=1$ under the
+the \term{targets} this \term{reference} admits. A \term{target} appears only where it
+qualifies under that \term{read}. The last column is the same ratio at $\gamma=1$ under the
 interpolating \term{read}, which for an \term{RMSE target} is $\gamma_\star$, and the
 floor row is the uncompressed \term{carrier}'s RMSE against the observation.
 
@@ -68,7 +68,7 @@ median RMSE ratios are $1.50$, $4.05$ and $32.4$ at the $2\%$, $5\%$ and
 $10\%$ budgets, over the 40, 39 and 38 regions that qualify
 (Holm-adjusted $p<10^{-4}$ throughout), against $0.82$, $1.33$ and $4.02$
 under the within-representation measure. The one HEALPix advantage at a budget, which
-Section~\ref{sec:rd_illustrative} already owes to the illustrative
+Section~\ref{sec:rd_illustrative} already attributes to the illustrative
 overhead, reverses under the change
 of \term{reference} for an arithmetic reason. At a $2\%$ budget the compression
 error and the \term{transfer} error are of the same order, so a measure that
@@ -82,15 +82,15 @@ HEALPix becomes the smaller in median under the illustrative overhead, with a ra
 (Holm-adjusted $p=2\times10^{-3}$), where the nearest \term{read} gave $1.09$
 and no separation. With no overhead it is
 $1.16$ ($95\%$ confidence interval $1.11$--$1.24$), a \term{critical overhead} below the illustrative $1.30$.
-In total bytes over the same regions the ratio is $1.32$
+In total bytes over the same regions the ratio is higher, $1.32$
 ($1.24$--$1.40$), since it grows with the size of the native
 file (Spearman $\rho=0.73$); on the denser ladders of Section~\ref{sec:rd_main}
 it is $1.29$ ($1.22$--$1.37$), and by volume
 the grids meet near the illustrative overhead. The within-representation ratio at this
-\term{target} ($0.72$) is never recovered, and the three budgets stay with
+\term{target} ($0.72$ under the same overhead) is never recovered, and the three budgets stay with
 native UTM. Of the gap between the two \term{references} at the $2\%$ budget
 ($1.50$ against $0.82$ under the nearest \term{read}, $1.11$ against $0.82$
-under the interpolating one), about half was the reader.
+under the interpolating one), about half was the \term{read}.
 
 This \term{reference} is one-sided by construction. The observation is
 the native raster itself, noise included, so the native side has no
@@ -100,9 +100,9 @@ the ratios there measure the floor more than the codecs; the $2\%$
 budget and the $10^{-2}$ \term{target} are where coding
 limits both.
 
-Two results survive the switch of \term{reference}. JPEG~2000 leads by a wide
-margin under both \term{references} and both \term{reads}. Behind it JPEG~XL,
-a clear second against each grid's own raster
+Two results survive the switch of \term{reference}. JPEG~2000 is the codec most often
+selected under both \term{references} and both \term{reads}. JPEG~XL,
+which leads with it against each grid's own raster
 (Section~\ref{sec:same_codec}), is caught by SZ3. The latitude effect keeps its
 direction: the equatorial belt stays more favourable to HEALPix than the
 caps at the tightest budget (overhead-free ratios:
@@ -124,12 +124,23 @@ exclude is the unconditional claim that a HEALPix \term{carrier} is cheaper.
 The Clough--Tocher \term{transfer} keeps the observation's own
 resolution, so the observation is the field it aims at. The PSF-aware
 \term{carrier} of Section~\ref{sec:transfer_cost} aims at the latent
-field before the instrument blur and is not scored here
-(Section~\ref{sec:operator}); ranking the two \term{transfers} against that field needs a synthetic scene in which it is known (future work).
+field before the instrument blur, and its forward operator returns the
+product from it (Section~\ref{sec:operator}). Read that way its floor
+lies below every \term{target}, and all five are admitted. With no overhead the tile goes
+from $1.90$ times the native size at $10^{-4}$ to $1.05$ at $10^{-2}$; under the
+illustrative overhead it goes from $1.46$ to $0.81$, and the crossing
+returns between $10^{-3}$ and $3\times10^{-3}$
+($p^{\mathrm{Holm}}\le0.036$ at every \term{target}). These sizes are below the
+$2.3$--$2.6$ the same tile costs against its own raster, because the operator passes on
+only $0.59$ of the tile's coding error in median. At the $2\%$ budget its error is
+$0.87$ times that of native UTM under that overhead ($1.15$ with none) and
+$0.77$ times that of the Clough--Tocher tile read bilinearly.
+The floor of this section thus belongs to the pair of \term{transfer} and
+\term{read}, not to the grid. The score is taken on the pixels the
+\term{transfer} was fitted to; ranking the two \term{transfers} under coding against the latent field needs a synthetic scene in which it is known.
 
-Two further questions about this \term{reference} are answered in
-Appendix~\ref{app:error_budget}: how large the compression error is at
+Appendix~\ref{app:error_budget} expresses the compression error at
 the crossings of Section~\ref{sec:rd_illustrative} as a fraction
 $\kappa$ of the \term{transfer} error ($\kappa=0.23$ to $0.76$ against
-the latent scene), and why the two errors do not
+the latent scene) and explains why the two errors do not
 add in quadrature (Appendix~\ref{app:cross_term}).

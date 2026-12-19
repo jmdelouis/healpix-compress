@@ -462,7 +462,7 @@ def latex_table(df, e_res, e_other, denominator, provenance, other_prov,
         "\\multicolumn{3}{c}{Latent scene} \\\\\n"
         "\\cmidrule(lr){2-4}\\cmidrule(lr){5-7}\\cmidrule(lr){8-10}\n"
         "Class & Target & HPX/UTM at "
-        f"$\\gamma_{{\\mathrm{{tile}}}}{{=}}{cfg.GAMMA_UTM}$ & crosses parity & "
+        f"$\\gamma{{=}}{cfg.GAMMA_UTM}$ & crosses parity & "
         "$e_{\\mathrm{resample}}$ & $\\kappa$ & Infl.\\ \\% meas.\\ (orth.) & "
         "$e_{\\mathrm{resample}}$ & $\\kappa$ & Infl.\\ \\% meas.\\ (orth.) \\\\\n"
         "\\midrule\n"

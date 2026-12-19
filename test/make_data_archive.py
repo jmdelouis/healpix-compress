@@ -72,8 +72,11 @@ import paper_config as cfg
 import region_sites
 
 # What each results file feeds, by glob. The value is the paper element, named
-WITHDRAWN = ("withdrawn: scored with a psf read whose kernel was half as wide "
-             "as the transfer's (see README); no longer used by the paper")
+PSF_OPERATOR = ("the PSF-aware tiles read through their own forward operator "
+                "and scored against the observation, 40 regions (Section on "
+                "the common reference); run again on 19 December 2026 with "
+                "the corrected reader, it replaces the file of the same name "
+                "that version 2 marked as withdrawn")
 
 # by its LaTeX label so the mapping survives a renumbering of the tables.
 FEEDS = {
@@ -88,10 +91,14 @@ FEEDS = {
     "hpx_codec_bench.csv": "the HEALPix-side rate-distortion sweep behind "
                            "every ratio (tab:synthesis, tab:error_at_size)",
     "utm_codec_bench.csv": "the native-UTM sweep behind every ratio",
-    "hpx_codec_bench__psf__psf.csv": WITHDRAWN,
-    "paper_numbers_common_psf_psf.json": WITHDRAWN,
-    "paper_numbers_common_psf_psf.md": WITHDRAWN,
-    "common_reference_floor__psf__psf.csv": WITHDRAWN,
+    "hpx_codec_bench__psf__psf.csv": PSF_OPERATOR,
+    "paper_numbers_common_psf_psf.json": PSF_OPERATOR,
+    "paper_numbers_common_psf_psf.md": PSF_OPERATOR,
+    "common_reference_floor__psf__psf.csv": PSF_OPERATOR,
+    "psf_operator_read*": "that chain beside the Clough-Tocher tile read "
+                          "bilinearly and the native crop, at each target "
+                          "and budget, and the share of the tile's coding "
+                          "error the operator passes on (psf_operator_read.py)",
     "hpx_codec_bench__*.csv": "the same sweep on another transfer or reader "
                               "(suffix = transfer, then reader)",
     "paper_numbers_self.json": "tab:synthesis, tab:error_at_size, "
@@ -192,6 +199,18 @@ NDVI_B08_ARCHIVED = (
     "reads them again.")
 CHANGES = [
     LAYOUT_REUSE,
+    "Replaced: `hpx_codec_bench__psf__psf.csv`, "
+    "`paper_numbers_common_psf_psf.*` and "
+    "`common_reference_floor__psf__psf.csv`. Version 2 marked them as "
+    "withdrawn (their reader used a Gaussian half as wide as the transfer's). "
+    "They now hold the same sweep run again on 19 December 2026 with the "
+    "corrected reader: the PSF-aware tiles of the 40 regions, coded, read "
+    "through their own forward operator and scored against the observation "
+    "on the mask of the other common-reference sweeps. New: "
+    "`psf_operator_read.json`, `.md` and `psf_operator_read_regions.csv` set "
+    "that chain beside the Clough-Tocher tile and the native crop "
+    "(`psf_operator_read.py`). The psf rows of `reader_floor.csv` are still "
+    "those of the withdrawn reader.",
     "New: `results/same_domain.csv`, `same_domain.json` and "
     "`same_domain_sweeps.csv`, the same-ground control: both grids restricted "
     "to the ground they share, filled outside it and scored on it "

@@ -238,7 +238,7 @@ def table_storage_accounting(utm, scenes):
         f"{cfg.SHARED_RAW/1e6:.3f} & 1.000 \\\\",
         f"Native crop (${cfg.UTM_SIDE_PX}^2$ px) & "
         f"{np.mean(list(raw.values()))/1e6:.3f} & {t_1['median']:.3f} \\\\",
-        f"Native crop $\\times\\gamma_{{\\mathrm{{tile}}}}={cfg.GAMMA_UTM}$ & "
+        f"Native crop $\\times\\gamma={cfg.GAMMA_UTM}$ & "
         f"{np.mean(list(raw.values()))*cfg.GAMMA_UTM/1e6:.3f} & {t_g['median']:.3f} \\\\",
         # The native product is distributed as 16-bit integers; both sides
         # above are float32, the form the codecs sweep. Stored as distributed,
@@ -254,7 +254,7 @@ def table_storage_accounting(utm, scenes):
         note=(f"Over the {len(ratios_g)} regions. Both representations are "
               f"fixed-size, so the ratio is a geometric constant (measured "
               f"range {t_1['lo']:.3f}--{t_1['hi']:.3f} at "
-              f"$\\gamma_{{\\mathrm{{tile}}}}=1$). The first three rows are "
+              f"$\\gamma=1$). The first three rows are "
               f"float32, the form the codecs sweep; the last is the native "
               f"product as distributed, 16-bit integers."))
     return tex, dict(n=int(t_g["n"]), ratio_gamma1=t_1, ratio_gamma=t_g,
@@ -454,11 +454,11 @@ def table_iv_v(rows, family_size, n_regions, metric="self"):
         return out
 
     note = (f"Exact/asymptotic two-sided Wilcoxon on $\\log$(ratio); "
-            f"$p_{{\\mathrm{{Holm}}}}$ corrects across the whole family of "
+            f"$p^{{\\mathrm{{Holm}}}}$ corrects across the whole family of "
             f"{family_size} targets reported in Tables~\\ref{{tab:storage_at_rmse}} "
             f"and~\\ref{{tab:error_at_size}}.")
-    header = (r"Target & $n$ & Median ratio & Range & $p$ & $p_{\mathrm{Holm}}$ "
-              r"& Favors \\")
+    header = (r"Target & $n$ & Median ratio & Range & $p$ & $p^{\mathrm{Holm}}$ "
+              r"& Favours \\")
     ref = ("" if metric == "self"
            else ", scored against the native observation")
     tex_iv = _table(
@@ -467,20 +467,20 @@ def table_iv_v(rows, family_size, n_regions, metric="self"):
         lines("rmse", lambda t: RMSE_LABEL.get(t, f"${t:g}$")),
         note=(f"Per-region HPX/UTM ratio, oracle-best codec chosen "
               f"independently per region and grid; the UTM side already "
-              f"includes $\\gamma_{{\\mathrm{{tile}}}}={cfg.GAMMA_UTM}$. A ratio "
+              f"includes $\\gamma={cfg.GAMMA_UTM}$. A ratio "
               f"below one favours HEALPix; a target the corrected paired test "
               f"does not separate at the $5\\%$ level is marked inconclusive. "
               f"Median and [min, max] over the $n$ "
               f"evaluable regions of {n_regions}. " + note))
     tex_v = _table(
         "Reconstruction-error ratio at a constant storage budget, "
-        f"$\\gamma_{{\\mathrm{{tile}}}}={cfg.GAMMA_UTM}$" + ref,
+        f"$\\gamma={cfg.GAMMA_UTM}$" + ref,
         "tab:error_at_size", "lrrrrrl", header,
         lines("budget", lambda t: f"${100*t:g}\\%$"),
         note=(f"Per-region HPX/UTM RMSE ratio at a budget expressed as a "
               f"fraction of the shared raw HEALPix tile size "
               f"({cfg.SHARED_RAW} B); the UTM side receives that budget "
-              f"divided by $\\gamma_{{\\mathrm{{tile}}}}={cfg.GAMMA_UTM}$. A ratio "
+              f"divided by $\\gamma={cfg.GAMMA_UTM}$. A ratio "
               f"below one favours HEALPix. " + note))
     return tex_iv, tex_v
 
@@ -493,19 +493,19 @@ def table_gamma_star(rows):
             continue
         g = r["test_gamma1"]["median"]
         gammas[r["target"]] = g
-        cmp_ = (r"$\gamma_\star > \gamma_{\mathrm{tile}}$" if g > cfg.GAMMA_UTM
-                else r"$\gamma_\star < \gamma_{\mathrm{tile}}$")
+        cmp_ = (r"$\gamma_\star > \gamma$" if g > cfg.GAMMA_UTM
+                else r"$\gamma_\star < \gamma$")
         label = RMSE_LABEL.get(r["target"], f"${r['target']:g}$")
         body.append(f"{label} & {_fmt(g)} & {cmp_} & "
                     f"{'UTM' if g > cfg.GAMMA_UTM else 'HPX'} \\\\")
     tex = _table(
         r"Critical overhead $\gamma_\star$ by RMSE target",
         "tab:gamma_star", "lrrr",
-        r"Target RMSE & $\gamma_\star$ & vs.\ $\gamma_{\mathrm{tile}}$ & Favors \\",
+        r"Target RMSE & $\gamma_\star$ & vs.\ $\gamma$ & Favours \\",
         body,
         note=(r"The overhead at which HEALPix and native UTM reach equal "
               r"compressed size: median across regions, oracle-best codec per "
-              r"side, $\gamma_{\mathrm{tile}}=1$. HEALPix is the smaller "
+              r"side, $\gamma=1$. HEALPix is the smaller "
               r"representation only where the real overhead of the native "
               r"product exceeds $\gamma_\star$."))
     return tex, gammas
@@ -623,7 +623,7 @@ def table_latitude(rows, index):
         r"Target & $n$ & $\rho$ & $p_\rho$ & $p_\rho^{\mathrm{Holm}}$ & "
         r"Median (belt) & Median (cap) & $p$ & $p^{\mathrm{Holm}}$ \\",
         body, wide=True,
-        note=(r"Ratios are overhead-free, i.e.\ $\gamma_{\mathrm{tile}}=1$. HEALPix "
+        note=(r"Ratios are overhead-free, i.e.\ $\gamma=1$. HEALPix "
               r"cells are equal in area but not in shape, and their local "
               r"elongation differs between the equatorial belt "
               r"($|\mathrm{lat}| < 41.81^\circ$) and the polar caps. Spearman "
@@ -675,7 +675,7 @@ def table_fixed_codec(hpx, utm, scenes, rmse_col, codecs):
     n_t = len(cfg.TARGET_RMSE)
     # Two header rows: the overhead above, the target below. One row with
     # both ran 26 pt past the column.
-    header = (f" & \\multicolumn{{{n_t}}}{{c}}{{$\\gamma_{{\\mathrm{{tile}}}}={cfg.GAMMA_UTM}$}}"
+    header = (f" & \\multicolumn{{{n_t}}}{{c}}{{$\\gamma={cfg.GAMMA_UTM}$}}"
               " & $\\gamma{=}1$ \\\\\n"
               f"\\cmidrule(lr){{2-{n_t + 1}}}\\cmidrule(l){{{n_t + 2}-{n_t + 2}}}\n"
               "Codec & " + " & ".join(RMSE_LABEL.get(t, f"${t:g}$")
@@ -688,7 +688,7 @@ def table_fixed_codec(hpx, utm, scenes, rmse_col, codecs):
         note=(r"Median per-region HPX/UTM compressed-size ratio at each target "
               r"RMSE when the \emph{same} codec is used on both grids, with "
               r"the number of regions in parentheses; the UTM side includes "
-              r"$\gamma_{\mathrm{tile}}$. A region enters a cell only if that "
+              r"$\gamma$. A region enters a cell only if that "
               r"codec brackets the target with two measured points on both "
               r"grids (Section~\ref{sec:rd_protocol}). Complements the "
               r"oracle-best comparison of Table~\ref{tab:storage_at_rmse}, "

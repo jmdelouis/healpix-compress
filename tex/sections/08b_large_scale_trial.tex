@@ -3,7 +3,7 @@
 The study above compresses one band of one tile per region. This
 appendix reports one trial, in October 2026, of a HEALPix conversion
 chain under development, run end to end on ten whole Sentinel-2 L2A
-products, every band and group. It is a snapshot: production may change any setting.
+products, every band and group. It is a snapshot, and production may change any setting.
 
 \paragraph{Chain}
 The products are EOPF Zarr products of the 2026 sample service, chosen
@@ -60,7 +60,7 @@ sea ($1.70$).
 
 \paragraph{Quality}
 The error is measured on the native UTM pixels of 12 random interior
-level-11 chunks per tile and resolution, read back with the observation
+level-11 chunks per tile and resolution, read back with the forward
 operator of the \term{transfer}, each band's no-data pixels excluded.
 The \term{transfer} alone leaves $5$ to $6$~DN RMS at \SI{10}{m}, under
 $1\%$ of the scene's standard deviation (on four regions of the body, the same read at
@@ -73,7 +73,7 @@ $1.63$ per tile and band at \SI{10}{m} and $1.42$ to $1.65$ at
 \SI{20}{m}, except B01, whose \term{transfer} error is below 1~DN. At
 \SI{60}{m} the ratio falls to $0.65$, because the \term{transfer} error
 at level 17 is three to eight times its value at \SI{20}{m}. Converting
-the \SI{60}{m} bands straight to level 17 is a sample-to-cell spacing
+the \SI{60}{m} bands straight to level 17 works at a sample-to-cell spacing
 ratio of $1.2$, below the $1.6$ under which the companion finds that a
 direct solve loses its advantage; it recommends solving at level 18 and
 aggregating~\cite{delouis2026resample}. The radial
@@ -87,4 +87,4 @@ patches by tile and band. The per-band table and the spectra are in
 This trial lies outside the deposited chain. Its scripts
 (\texttt{test/s2\_full\_products.py}, \texttt{test/s2\_ten\_tiles\_tables.py})
 are in the repository, its inputs are not in the data deposit, and the
-checker of Section~\ref{sec:reproducibility} does not assert its figures.
+harness of Section~\ref{sec:reproducibility} does not assert its figures.

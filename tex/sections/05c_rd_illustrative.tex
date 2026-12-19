@@ -2,21 +2,21 @@
 \label{sec:rd_illustrative}
 
 The last block of Table~\ref{tab:synthesis} and Table~\ref{tab:error_at_size}
-evaluate the comparison at $\gamma_{\mathrm{tile}}=1.30$, the
-illustrative overhead scenario of Section~\ref{sec:overhead}. Every
-verdict in them is the curve of Section~\ref{sec:rd_main} read at one
-abscissa: HEALPix is the smaller representation exactly where $1.30$
+evaluate the comparison at $\gamma=1.30$, the
+illustrative overhead of Section~\ref{sec:overhead}. Every
+verdict in the first is the curve of Section~\ref{sec:rd_main} read at one
+abscissa: HEALPix is smaller exactly where $1.30$
 exceeds that \term{target}'s $\gamma_\star$, which is why the sign changes
 between $10^{-3}$ and $3\times10^{-3}$ and nowhere else. Each entry is a median per-region ratio with the oracle-best codec
 chosen per region and per grid, the UTM side
-carrying $\gamma_{\mathrm{tile}}=1.3$, so a value below one favours
+carrying $\gamma=1.30$, so a value below one favours
 HEALPix.
-$p^{\mathrm{Holm}}$ is a two-sided Wilcoxon test on the log ratio,
+$p^{\mathrm{Holm}}$ is the $p$-value of the paired test,
 corrected by Holm's procedure~\cite{holm1979simple} over the family of eight \term{targets} the two tables report
 together. A \term{target} the corrected test does not separate at the $5\%$
-level is marked inconclusive whatever its median.
+level is marked inconclusive.
 
-At \term{matched RMSE} (Table~\ref{tab:synthesis}), native UTM is ahead at
+At \term{matched error} (Table~\ref{tab:synthesis}), native UTM is ahead at
 the three tightest \term{targets}: HEALPix needs $1.21$--$1.59\times$ the size of
 the native product under the illustrative overhead from $10^{-3}$ to
 $10^{-4}$, with Holm-adjusted $p\le0.016$. The order reverses at
@@ -37,18 +37,18 @@ UTM RMSE over all 40 regions (Holm-adjusted $p<10^{-4}$). The reversal
 is the overhead's: with none, the HEALPix error is $1.12$ times that of
 UTM ($p=5\times10^{-4}$).
 
-The region-to-region spread behind each median follows the scene class.
+The spread behind each median follows the scene class.
 Urban regions are the most favourable to UTM at tight \term{targets} (median
-$1.67$ at $10^{-4}$) and, with agriculture, the most favourable to
+$1.67$ at $10^{-4}$ under the illustrative overhead) and, with agriculture, the most favourable to
 HEALPix at the loosest one ($0.70$ and $0.69$ at $10^{-2}$). Water
-regions produce nearly all the extreme ratios in either direction. Over
+regions produce nearly all the extreme ratios. Over
 near-constant water the compressed files fall below \SI{10}{kB}, where
-container overhead and resampling artefacts dominate; this is why
+the fixed header of each stream and \term{transfer} artefacts dominate, so
 medians are reported. Latitude matters less than the scene. HEALPix
 cells change shape from the equatorial belt to the polar
 caps~\cite{kmoch2022distortions}. Of the two rank tests run on the
 overhead-free ratio (correlation with $|\mathrm{latitude}|$, belt
-against caps, each Holm-corrected), neither survives at an
+against caps, each Holm-corrected), neither survives at any
 \term{RMSE target}. Both survive at the tightest budget, where the belt
 reaches a median ratio of $0.95$ against $1.19$ in the caps
 ($p^{\mathrm{Holm}}=0.008$, and $0.011$ for the correlation), and the

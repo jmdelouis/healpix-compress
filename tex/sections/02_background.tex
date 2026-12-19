@@ -1,13 +1,12 @@
 \section{Background and Motivation}
 
 \subsection{HEALPix as an Earth Observation Grid}
-HEALPix is a hierarchical equal-area pixelization of the
-sphere~\cite{gorski2005healpix}. At each level all cells have the same
-area; each cell splits into four children; and in the nested index a
+HEALPix is a hierarchical equal-area pixelisation of the
+sphere~\cite{gorski2005healpix}. Each cell splits into four children, and in the nested index a
 parent and all its descendants occupy one contiguous range, the tile of
 this paper. This locality matters for cloud object storage, where the
 contiguity of a chunk sets I/O performance, and for compression, where
-every tile is one quadtree rooted at a single parent cell. Equal-area cells avoid the
+every tile is one quadtree. Equal-area cells avoid the
 latitude bias of plate-carr\'ee-like grids, and one spherical index eases
 the fusion of products with different map projections. Earth observation
 data sit on the WGS84 ellipsoid, and feeding geodetic latitude into
@@ -33,12 +32,12 @@ HEALPix level $\level$ & Equivalent width $\Delta_{\mathrm{eq}}$ & Relation to S
 \end{table}
 
 On a sphere of radius $\Rearth$, level $\level$ has
-$N_{\mathrm{pix}}(\level) = 12\,4^{\level}$ cells (in the notation
+$N_{\mathrm{pix}}(\level) = 12\cdot4^{\level}$ cells (in the notation
 of~\cite{gorski2005healpix}, $N_{\mathrm{side}}=2^{\level}$ and
 $N_{\mathrm{pix}}=12N_{\mathrm{side}}^2$), and the equal-area
 equivalent cell width is
 \begin{equation}
-\Delta_{\mathrm{eq}}(\level) = \sqrt{\frac{4\pi \Rearth^2}{12\,4^{\level}}},
+\Delta_{\mathrm{eq}}(\level) = \sqrt{\frac{4\pi \Rearth^2}{12\cdot4^{\level}}},
 \label{eq:healpix_width}
 \end{equation}
 with $\Rearth=\SI{6371008.8}{m}$ in Table~\ref{tab:levels}. Level 20 has
@@ -84,7 +83,7 @@ Term & Meaning in this paper \\
 \midrule
 \term{Carrier grid, tile} & The HEALPix level-20 grid on which the imagery is stored, and the unit of storage on it: the $1024\times1024$ cells descending from one level-10 cell, about \SI{6.4}{km} across. \\
 \term{Native crop} & The $637\times637$-pixel square cut from the original Sentinel-2 raster, in its UTM projection, with the same nominal projected area as one tile (Section~\ref{sec:utm_crop}); the native side is never resampled. \\
-\term{Transfer} & The operation that fills the tile from the native pixels. Three are compared (Section~\ref{sec:resampler}). \emph{Clough--Tocher} passes a smooth surface through the observed pixels and reads it at the cell centres; it keeps the resolution of the product, though it smooths it, and is the carrier used throughout. \emph{PSF-aware} aims to undo part of the instrument blur, so its tile aims at a sharper field than the product. \emph{Inverse-distance} averages the four nearest pixels with distance weights, as a control. \\
+\term{Transfer} & The operation that fills the tile from the native pixels. Three are compared (Section~\ref{sec:resampler}). \emph{Clough--Tocher} passes a smooth surface through the observed pixels and reads it at the cell centres; it keeps the resolution of the product, though it smooths it, and fills the carrier used throughout. \emph{PSF-aware} aims to undo part of the instrument blur, so its tile aims at a sharper field than the product. \emph{Inverse-distance} averages the four nearest pixels with distance weights, as a control. \\
 \term{Read} & The operation that returns a value on a native pixel from a decoded tile, needed only when the tile is compared with the observation; nearest cell, interpolation within the tile, or, for a PSF-aware tile, the forward operator of its transfer. \\
 \term{Size ratio} & Compressed bytes of the HEALPix tile divided by compressed bytes of the native crop, at the same reconstruction error. Above one, the HEALPix representation is larger. Uncompressed, the ratio is $2.58$ by geometry. \\
 \term{Target RMSE} & The tolerated root-mean-square error (RMSE) of the reconstruction, in reflectance units. Sentinel-2 reflectances are of order $0.1$ and a typical tile has a standard deviation, its contrast, of $0.04$; an RMSE of $10^{-4}$ is a quarter of a percent of that contrast and $10^{-2}$ a quarter of it. Five targets from $10^{-4}$ to $10^{-2}$ are used. \\
@@ -102,14 +101,13 @@ cells are coarser than the \SI{10}{m} product (what level 19 loses is
 measured in Section~\ref{sec:level_choice}), at the nominal storage cost
 of \eqref{eq:alpha}. The question is whether this cost survives
 compression and a realistic accounting of native-grid overhead, or
-whether it is redundant, and therefore compressible, structure. We do not
+whether the extra samples are redundant and therefore compressible. We do not
 claim that the sensor carries no information at the finer scale, or that
 the signal is strictly band-limited; neither is needed. The level-20
-samples are a redundant representation of a coarser physical signal, and
-redundancy suggests compressibility without guaranteeing it. How much
-survives depends on the noise, on the interpolator that produced the
-samples and on the codec. Approximation theory and the cross-scale
-persistence used by zerotree coders make this expectation precise
+samples are a redundant representation of a coarser signal, which
+suggests compressibility without guaranteeing it. How much
+survives depends on the noise, the interpolator and the codec. Approximation theory and the cross-scale
+persistence used by zerotree coders make this precise
 (Appendix~\ref{app:literatures}).
 
 One bound follows from information alone. For a fixed complete source
@@ -117,15 +115,13 @@ window the \term{carrier} is a deterministic function of the native
 samples, a known \term{transfer} applied to that window, so its
 information content cannot exceed theirs by more than the description
 of the \term{transfer}. This gives no unit upper bound on the
-HEALPix/native-crop ratio measured here: the \term{native crop} and
+HEALPix/native-crop ratio: the \term{native crop} and
 the \term{carrier} do not cover identical supports, and the
 \term{transfer} reads native samples from outside the crop
-(Section~\ref{sec:utm_crop}). What the bound says is that the ratios
+(Section~\ref{sec:utm_crop}). The bound says only that the ratios
 measured in Section~\ref{sec:results} are a property of
 general-purpose codecs applied to an oversampled representation. Oversampled
 analogue-to-digital
 conversion~\cite{thao1994oversampled,christensen2016frames} and
 generalised sampling~\cite{unser2000sampling} describe the same
-situation: redundant samples add no degrees of freedom. How much of that
-redundancy a practical codec removes is the empirical question of this
-paper.
+situation: redundant samples add no degrees of freedom.

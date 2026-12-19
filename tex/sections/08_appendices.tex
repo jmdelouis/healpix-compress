@@ -3,36 +3,36 @@
 
 \subsection{Two Literatures Behind the Expectation}
 \label{app:literatures}
-Approximation theory says the following. The $L_2$ error of
+In approximation theory, the $L_2$ error of
 representing a continuous field by samples on a grid of step $T$ is
 set, to leading order, by an error kernel whose decay follows the
-representation's approximation order. Refining the step therefore buys
+representation's approximation order. Refining the step buys
 a predictable and bounded amount of
 accuracy~\cite{blu1999fourier,blu1999approximation,unser2000sampling}.
-On a field the instrument has already band-limited, the added samples
-are almost determined by their neighbours. Coding theory adds the
-second half. Wavelet coefficient magnitudes persist across scales, and
+On a field the instrument has band-limited, the added samples
+are almost determined by their neighbours. In coding theory,
+wavelet coefficient magnitudes persist across scales, and
 zerotree coders~\cite{shapiro1993ezw,said1996spiht}, hidden Markov
 trees~\cite{crouse1998hmt} and parent-conditioned
 coding~\cite{buccigrossi1999joint} turn that persistence into bits
-saved. An added octave that carries almost no variance is the case
-those models handle best, which is why the oversampling penalty is
+saved. An added octave carrying almost no variance is the case
+those models handle best, so the oversampling penalty is
 expected to be much smaller than the factor of~\eqref{eq:alpha}. Section~\ref{sec:level_choice} measures what that octave holds on the
 \term{carrier}.
 
 \subsection{A Direct Test of a Quadtree-Native Coder}
 \label{app:quadtree}
-A pyramid was built on the quadtree itself and coded with a
-parent-conditioned context model in the spirit
-of~\cite{buccigrossi1999joint}. Its ideal-entropy rate is $1.29\times$
-the bytes the best generic codec spends at equal distortion on the same
-40 tiles with the exact quadtree Haar, and $0.93\times$ with a
-quadtree-native CDF~5/3 lifting.
-Both are bounds that charge nothing for coding, and both lie within what
+A quadtree pyramid was coded with a
+parent-conditioned context model
+after~\cite{buccigrossi1999joint}. With the exact quadtree Haar its
+ideal-entropy rate is $1.29\times$ the bytes the best generic codec
+spends at equal distortion on the same 40 tiles; with a
+quadtree-native CDF~5/3 lifting, $0.93\times$.
+Both bounds charge nothing for coding and lie within what
 an implementation loses to its own bound. The link between scales is real
 (conditioning on the parent saves $7.0\%$ of an order-0 rate, twice the
 $3.2\%$ an intra-band neighbour saves) and small, and the generic codecs
-already run a better wavelet on this very quadtree.
+run a better wavelet on this quadtree.
 
 \subsection{What the Container Costs}
 \label{app:container}
@@ -40,17 +40,16 @@ The coverage and datacube model behind a chunked archive sets what a
 container must hold beyond the samples~\cite{baumann2025datacube}. One
 level-20 tile in a Zarr~v3 store~\cite{moore2023zarr} costs
 \SI{737}{\byte} of group and array metadata, $0.018\%$ of the raw tile;
-the cell identifiers of a contiguous NESTED block are implicit. A
+the cell identifiers of a contiguous nested block are implicit. A
 single-tile deflate Cloud-Optimized GeoTIFF~\cite{ogc_cog2023} of the
 \term{native crop} costs \SI{8461}{\byte} of header, tag directory and
-near-empty payload, $0.52\%$ of its raw size. Container format therefore
-costs at most about half a percent of the raw size on either side.
-Against compressed files it weighs more: the GeoTIFF container is
+near-empty payload, $0.52\%$ of its raw size.
+Against compressed files a container weighs more: the GeoTIFF container is
 $10\%$ of the $2\%$ shared budget and the Zarr metadata $0.9\%$.
-The sizes compared in this paper are those of the codec streams, without
+The sizes compared here are codec streams without
 container, so at loose targets a fixed container cost would move
-the ratio towards the lighter container. A major remaining
-contribution to a layout overhead is granule geometry, whose sample-area
+the ratio towards the lighter one. A major remaining
+part of a layout overhead is granule geometry, whose sample-area
 effect Section~\ref{sec:overhead} constrains.
 
 \section{Supplementary Controls}
@@ -78,8 +77,8 @@ at eight offsets of up to 16 native pixels, with the HEALPix side fixed,
 changes the content about as much as the footprint mismatch. The median spread of the ratio across the nine crops is $0.012$ at
 the tightest \term{target} and $0.057$ at the loosest, $1\%$ of the effect at the tightest and more than the effect at the loosest, where the median of these crops is $0.97$.
 
-The spectral fit of Section~\ref{sec:support_controls} trades slope
-against response width over so short a band: urban regions return
+The spectral fit of Section~\ref{sec:support_controls} covers a short
+band and trades slope against response width: urban regions return
 the flattest spectra and widest responses ($\beta\approx1.2$, FWHM
 $\approx\SI{13.7}{m}$), forest regions the steepest and narrowest
 ($2.35$, \SI{10.1}{m}), so the control uses the joint median. Over the
@@ -92,25 +91,25 @@ noise-dominated.
 Analytic single-frequency waves are placed on the level-20 cell centres
 of three regions, read on the native UTM pixels and regressed against the
 same wave at those pixels; nothing is resampled, so the residual is the
-operator alone. The operator is registered to well under a cell (largest
+operator alone. It is registered to well under a cell (largest
 fitted displacement \SI{5.5}{\milli\metre} over ten wavelengths and four
 directions). Its amplitude response is $0.99$ and above beyond
 \SI{100}{m}, $0.94$ at \SI{37}{m}, $0.82$ near the native Nyquist and
 $0.53$ at the level-20 Nyquist, and directional, by up to $2.29\times$
-between the $45^\circ$ and $135^\circ$ directions at the finest
-wavelength. The residual that the amplitude-and-phase model does not
+between $45^\circ$ and $135^\circ$ at the finest
+wavelength. The residual the amplitude-and-phase model does not
 describe is almost the whole error, $95\%$ of the RMSE at \SI{21}{m} and
 essentially $100\%$ above \SI{60}{m}: reading the containing cell acts as
 a sub-pixel position jitter, reproducing a linear field with an RMS error
 of $0.34$ cells of gradient (against $0.289$ for a uniform read within
 $\pm$ half a cell), about \SI{2.1}{m} on a \SI{10}{m} native pixel. A
 \SI{6.2}{m} cell need not contain any \SI{10}{m} pixel centre, so this
-operator can drop a stored cell entirely. On a band-limited field with
+operator can drop a stored cell. On a band-limited field with
 the spectrum of the imagery ($4.5\%$ of its variance above half the
-native Nyquist frequency, against the $5.1\%$ measured on the crops),
+native Nyquist, against the $5.1\%$ measured on the crops),
 the \term{read} alone produces an RMSE of $14.0$--$14.4\%$ of the field's
 standard deviation, against a floor of about $10\%$ on the real tiles,
-where the Clough--Tocher smoothing removes the gradients a jitter turns
+whose Clough--Tocher smoothing removes the gradients a jitter turns
 into error.
 
 The kernel of that \term{read} has a cost in rate. With a uniform
@@ -118,7 +117,7 @@ dead-zone quantiser in an orthonormal wavelet domain as error source,
 $68.8\%$ of the error energy lies in cells the product never reads. The
 product error is no smaller for it: the RMS of the transmitted error is
 $1.00$ times its RMS over all cells, so a coarser step gains nothing
-($0.1\%$ of the rate). The kernel reveals allocation, bits spent on cells
+($0.1\%$ of the rate). The kernel reveals a misallocation, bits spent on cells
 nothing depends on, with a bound of $1/0.308\approx3.2\times$ that a
 uniform quantiser cannot reach; $54.3\%$ of the $2\,800$ coded operating
 points of the extended ladders, lossless ones included, reach a cell-space RMSE below the floor of
@@ -132,22 +131,22 @@ would let a codec target the product's distortion instead of the
 The JPEG~XL sweep extends beyond its quality-level ladder, which
 saturates near RMSE $10^{-3}$ on Sentinel-2 B04, with Butteraugli-distance
 operating points. Every operating point was written to a file, closed,
-re-opened and decoded by a reader written independently of the encoder.
-Over 424 audited points (two regions, both grids, both input scenarios)
+re-opened and decoded by an independently written reader.
+Over 568 audited points (two regions, both grids, both input types)
 the re-read bytes were identical to those written, and the decoded array
-was identical to the encoder's to the last bit. Only ZFP writes a
+matched the encoder's to the last bit. Only ZFP writes a
 self-contained file: the image codecs need a float32 minimum and span
 carried out of band, eight bytes the reported sizes do not charge, at
 most $0.17\%$ of the smallest size reported here, and the DWT baseline
 charges four bytes for a scale it never writes. ``Lossless'' JPEG~2000
-and JPEG~XL are bit-identical to the 16-bit renormalization they are
+and JPEG~XL are bit-identical to the 16-bit requantisation they are
 handed, which imposes a floor of $5.7\times10^{-6}$ in median on both
-grids. Byte counts depend on the input type: the image codecs are
-indifferent within $0.3\%$, lossless JPEG~XL is $34\%$ smaller on
-integer digital numbers, and the two absolute-error codecs move by two
+grids. Byte counts depend on the input type: apart from lossless JPEG~XL,
+which is $34\%$ smaller on integer digital numbers (DN), the image
+codecs are indifferent within $0.3\%$, and the two absolute-error codecs move by two
 orders of magnitude; both grids are fed identically, so no comparison is
 affected. Converting to integer DN costs the \term{native crop}
-almost nothing (its values sit on the DN lattice) and costs
+almost nothing (its values sit on the DN lattice) and
 the HEALPix \term{carrier} $2.9\times10^{-5}$, the uniform quantisation
 error of the $10^{-4}$ step, $29\%$ of the tightest \term{target}: an
 archive of integer DN must keep the \term{carrier} in floating
@@ -173,44 +172,44 @@ and the paper reports no verdict there. The
 reading; the sign test in the last column assigns every undetermined
 region to the side least favourable to the verdict and separates the
 grids at every reported \term{target} but $3\times10^{-3}$. The UTM side
-carries $\gamma_{\mathrm{tile}}=1.3$.
+carries $\gamma=1.3$.
 
 \input{tables/table_censoring}
 
 \subsection{Is Each Window Still the Product Its Tile Came From?}
 \label{app:window_radiometry}
 Three measurements re-run a \term{transfer} from the native window, which
-must therefore still be the product its tile came from. Each tile's file
+must still be the product its tile came from. Each tile's file
 holds the \term{native crop} written in the same call, which
 must agree to the bit with the window's pixels over the same ground, and
 all 198 stored tiles do: the
 comparison at the recorded indices reports 0 mismatched tiles, and in
 the deposited run no window was re-acquired after its tile was built
-(0 of the 40 windows). As a second check, each
-stored tile is regressed against its own window sampled at the tile's
-cell centres by nearest pixel. If the difference between the two
-samplings is noise uncorrelated with the signal,
-$\mathrm{slope}/\mathrm{corr}^2$ is one whatever the noise and the
-contrast, while a different acquisition carries a gain and an offset of
-its own. Across the 40 regions the ratio has median
+(0 of the 40 windows). Second, each
+stored tile is regressed against its window sampled at the tile's
+cell centres by nearest pixel. If the two
+samplings differ by noise uncorrelated with the signal,
+$\mathrm{slope}/\mathrm{corr}^2$ is one whatever the noise and
+contrast, while a different acquisition carries its own gain and
+offset. Across the 40 regions the ratio has median
 $1.0032$, all in $[0.982, 1.011]$, over correlations from $0.910$ to
 $0.999$.
 
 \subsection{The Two Level-19 Carriers}
 \label{app:level19_direct}
 A \term{carrier} built by Clough--Tocher at level 19 holds the
-interpolant at the level-19 cell centres; the aggregate holds its mean at
-the four level-20 centres inside each cell. The two coincide only for a
+interpolant at its cell centres; the aggregate holds its mean at
+the four level-20 centres of each cell. The two coincide only for a
 function affine over a cell, so their gap is the curvature of the
 interpolant at the \SI{12.4}{m} scale. They differ by $6.3\%$ of a
-scene's standard deviation in RMS, $0.27$ times the level-19 floor
-itself, yet their floors against the observation are the same,
+scene's standard deviation in RMS, $0.27$ times the level-19 floor,
+yet their floors against the observation agree,
 $8.59\times10^{-3}$ for the direct \term{carrier} against
 $8.56\times10^{-3}$ for the aggregate, a median ratio of $1.002$, within
 $5\%$ on 38 of the 40 regions, with the direct \term{carrier} lower on 15
 of them and a widest departure of $1.059$. Against the level-20 floor the
-two coarser \term{carriers} cost $2.25$ and $2.24$. Rebuilding from the
-window makes this measurement depend on the window still holding the
+two coarser \term{carriers} cost $2.25$ and $2.24$. The rebuild
+depends on the window still holding the
 product its tile was built from (Appendix~\ref{app:window_radiometry}).
 
 \section{Reading a Target Against the Error the Product Already Carries}
@@ -226,10 +225,10 @@ content to pay for. This appendix measures each \term{transfer} against the
 Section~\ref{sec:results} in units of that error.
 
 The measurement is synthetic, because the latent field is not
-observable. For each region an analytic random field is built from that
-region's own fitted spectral slope and response width
+observable. For each region an analytic random field is built from its
+own fitted spectral slope and response width
 (Section~\ref{sec:support_controls}), convolved exactly with that
-response and sampled at the native pixel positions to give the
+response and sampled at the native pixels to give the
 observation. The truth at each \term{carrier} cell is the average of the field
 over that cell's sixteen level-22 children, the cell-average estimand
 the companion study reconstructs; in that study a reconstruction agrees
@@ -259,11 +258,10 @@ $3.9\%$ to $10.3\%$. Its error against the \emph{latent} field is
 several times larger, $1.0\times10^{-2}$ in median, because the whole
 instrument blur stays in place: $12.5\%$ of the latent standard
 deviation over forest and $53.8\%$ over urban scenes. These are the two
-denominators. The strict reading is the first: Clough--Tocher promised
-the observed field and delivered it to $2.8\times10^{-3}$. The
-operative reading for a DGGS
-archive is often the second: a reader who treats the HEALPix
-cube as ``the data'' compares it to the scene and carries the blur.
+denominators. Under the strict reading, the first, Clough--Tocher
+reproduces the observed field to $2.8\times10^{-3}$. For a DGGS archive
+the second often applies, because a user who takes the HEALPix
+cube as the data compares it with the scene and carries the blur.
 
 Table~\ref{tab:alpha_budget} reports both readings. $\kappa$ is the
 compression \term{target} as a fraction of the denominator, at the tightest
@@ -274,22 +272,20 @@ JPEG~2000 curve read at $\kappa$, with the orthogonal value
 $\sqrt{1+\kappa^2}-1$ in parentheses.
 The choice of denominator moves $\kappa$ at the crossing by a factor of
 two to five ($0.76$ against $1.57$ over forest, $0.23$ against $1.23$
-over urban scenes). In general
-$D_{\mathrm{total}}/D_0=\sqrt{1+\kappa^2+2\rho\kappa}$ with $\rho$ the
-normalised inner product of the two errors, and
-Appendix~\ref{app:cross_term} below finds $\rho$ neither zero nor of one
+over urban scenes). In general the exact
+relation~\eqref{eq:cross_term} adds a cross term, whose coefficient
+$\rho$ Appendix~\ref{app:cross_term} finds neither zero nor of one
 sign.
 Against the latent scene, HEALPix becomes the smaller representation at
 $\kappa=0.23$ over urban scenes, $0.30$ over agriculture, $0.32$ over
 water and $0.76$ over forest, where the orthogonal formula puts the
-inflation of the total error at $2.6\%$, $4.3\%$, $5.1\%$ and
+inflation at $2.6\%$, $4.3\%$, $5.1\%$ and
 $25.6\%$; the measured values, with the cross term of
 Appendix~\ref{app:cross_term}, are $7.5\%$, $9.4\%$, $9.3\%$ and
-$33.3\%$, $1.3$ to $3$ times the orthogonal ones. Against the own estimand the
+$33.3\%$, $1.3$ to $3$ times the orthogonal ones. Against its own estimand the
 same crossings cost $\kappa=1.23$, $1.07$, $0.88$ and $1.57$: three of
-the four lie above one, so on that yardstick the compression error at the
-crossing exceeds the \term{transfer} error itself, and no crossing is cheap.
-Which reading applies depends on the intended use of the archive.
+the four lie above one, so the compression error at the
+crossing exceeds the \term{transfer} error, and no crossing is cheap.
 
 \input{tables/table_alpha_budget}
 
@@ -305,9 +301,10 @@ carries the width fitted to that region's imagery, and the fit returns
 narrow responses over the smoothest scenes, down to \SI{7.4}{m} FWHM.
 On the 29 regions whose fitted width is \SI{11}{m} or more, every
 reconstruction recovers, by $8\%$ to $20\%$; on the 11 regions below
-\SI{11}{m}, where the blur is a few $10^{-4}$ and the inversion's own
-error exceeds it, the best recovers $+3\%$ and the rest lose
-(Spearman $\rho=0.88$ between fitted width and recovery). The companion
+\SI{11}{m}, where the blur is smaller,
+$2.0\times10^{-3}$ in median against $2.0\times10^{-2}$, and the inversion's own
+error reaches it, the best recovers $+3\%$ and 9 lose
+(Spearman rank correlation $0.88$ between fitted width and recovery). The companion
 fixes the width at the nominal \SI{12.5}{m} on every scene, which is
 why its figure is uniform across classes and ours is not. With the
 measured noise added, recovery is positive on 18 of the 40 regions
@@ -327,9 +324,10 @@ without noise the harnesses agree without them.
 
 \subsection{Is the Compression Error Orthogonal to the Transfer Error?}
 \label{app:cross_term}\label{sec:cross_term}
-Writing $e_0 = x - \text{truth}$ for the \term{transfer} error on the
-\term{carrier} cells and $e_c = \tilde{x} - x$ for the compression error,
-the exact relation is
+With $e_0 = x - \text{truth}$ the \term{transfer} error on the
+\term{carrier} cells, $e_c = \tilde{x} - x$ the compression error,
+$D_0$, $D_c$ and $D_{\mathrm{total}}$ the RMS of $e_0$, $e_c$ and
+$e_0+e_c$, and $\kappa=D_c/D_0$, the exact relation is
 \begin{equation}
 \frac{D_{\mathrm{total}}}{D_0} = \sqrt{1 + \kappa^2 + 2\rho\kappa},
 \qquad \rho = \frac{\langle e_0, e_c\rangle}{D_0 D_c},
@@ -340,22 +338,25 @@ synthetic scene above, where both errors are available exactly, grouping
 operating points (region, codec and setting) around each reported
 $\kappa$ within a factor of $1.5$; the grouped values are in the data
 deposit. The sign depends on the \term{reference}. Against the
-\emph{observed} field, $\rho$ is negative and reaches $-0.33$ at
-$\kappa=1$: the \term{transfer} error is dominated by the sensor noise the
+\emph{observed} field, $\rho$ is negative,
+$-0.15$ in median at $\kappa=1$: the \term{transfer} error is dominated by the sensor noise the
 \term{transfer} carried (what takes Clough--Tocher from $3.9$--$10.3\%$ of
 a scene's standard deviation without noise to $7.5$--$14.8\%$ with it),
 and a lossy coder discards part of that noise. Quadrature then
-\emph{overstates} the damage, by $11$ percentage points at $\kappa=0.5$
-and $24$ at $\kappa=1$. Against the \emph{latent} scene $\rho$ rises to
-$+0.17$ at $\kappa=0.2$: the \term{transfer} error is a deficit of
+\emph{overstates} the damage,
+by $5.6$ percentage points at $\kappa=0.5$ and $14.5$ at $\kappa=1$.
+Against the \emph{latent} scene $\rho$ is positive,
+$+0.21$ in median at $\kappa=0.5$: the \term{transfer} error is a deficit of
 high-frequency content, and a wavelet coder's error is another, so the
-orthogonal formula \emph{understates} the inflation, by $2.5$ percentage
-points at $\kappa=0.2$ and $6.6$ at $\kappa=0.5$. The wavelet coder
-carries the entire effect ($\rho = -0.18$ against the observed field and
-$+0.16$ to $+0.29$ against the latent scene at the crossing values of
-$\kappa$), while ZFP, whose block-floating-point quantisation does not
-sort by spatial frequency, stays orthogonal under both \term{references}
-($|\rho| \le 0.03$); two codecs do not establish a rule for coders in
+orthogonal formula \emph{understates} the inflation,
+by $1.1$ percentage points at $\kappa=0.2$ and $7.5$ at $\kappa=0.5$.
+The wavelet coder carries most of the effect
+($\rho=-0.18$ against the observed field at $\kappa=1$,
+$+0.10$ to $+0.30$ against the latent scene from $\kappa=0.2$ to $1$).
+ZFP, whose block-floating-point quantisation does not
+sort by spatial frequency, stays near orthogonal up to $\kappa=0.5$
+under both \term{references} ($|\rho|\le0.05$) and reaches
+$+0.14$ against the latent scene at $\kappa=1$; two codecs do not establish a rule for coders in
 general.
 
 \input{sections/08b_large_scale_trial}
@@ -365,17 +366,17 @@ general.
 \begin{itemize}
     \item \textbf{The verdict is conditional on the transfer, by about a factor of two} (Section~\ref{sec:transfer_cost}). The argument does not extend to \term{transfers} not swept, and a non-deconvolving \term{transfer} as smooth as Clough--Tocher, which would isolate deconvolution from smoothness, is untested;
     \item \textbf{The native crop matches the tile's nominal projected area}, neither its exact geodesic area (UTM is conformal, and $636.7$ pixels were rounded to $637$) nor its shape (Section~\ref{sec:utm_crop}); the fixed $2.58\times$ oversampling would not change under a footprint-exact crop;
-    \item \textbf{The overhead is a parameter because only part of it is measured.}  $\gamma_{\mathrm{tile}}$ has not been measured from complete tiled product files, nor swept over $[1.0,1.5]$ for the \term{matched-budget} protocol, and for compressed storage it is assumed to scale the compressed byte count;
-    \item \textbf{Neither reconstruction reference is the whole story.} What stays open is the $3\times10^{-3}$ \term{target}, bracketed for $57\%$ of regions under the interpolating \term{read}. The PSF-aware \term{carrier} is not scored against the observation (Section~\ref{sec:operator}); comparing the two \term{transfers} at equal reconstruction error needs a synthetic scene with a known latent field, degraded by the instrument response, transferred by both, compressed, and scored against that field, the first experiment a follow-up should run;
+    \item \textbf{The overhead is a parameter, measured only in part.}  $\gamma$ is not measured on complete tiled product files, nor swept over $[1.0,1.5]$ for the \term{matched-budget} protocol, and is assumed to scale the compressed byte count;
+    \item \textbf{Neither reconstruction reference is the whole story.} What stays open is the $3\times10^{-3}$ \term{target}, bracketed for $57\%$ of regions under the interpolating \term{read}. The PSF-aware \term{carrier} is scored against the observation only through its own operator, on the pixels it was fitted to (Section~\ref{sec:common_reference}); comparing the two \term{transfers} at equal reconstruction error needs a synthetic scene with a known latent field, degraded by the instrument response, transferred by both, compressed, and scored against that field, the first experiment a follow-up should run;
     \item \textbf{The super-resolution surcharge is measured; the recovery it buys is reproduced only without noise.} In our harness the PSF-aware reconstruction recovers $8\%$ to $20\%$ of the blur where the fitted response is \SI{11}{m} or wider (the companion reports $15.4\%$ to $19.6\%$), loses on the narrower ones, and keeps little of it under the measured noise (Appendix~\ref{app:error_budget}). The price is reportable; the quality it buys on real tiles rests on the companion study;
-    \item \textbf{The byte and type audit covers two regions.} Over 424 points it found no gap between reported and on-disk sizes and no disagreement with an independent decoder; it tests the adapters, which do not vary by region;
-    \item \textbf{The footprints are compared through convex hulls.} The intersection fractions come from the convex hull of the cell centres, and geodesic areas have not been computed. The tile's raster axes run at about $45^\circ$ to the native ones, and what that orientation costs row-and-column codecs is not measured;
+    \item \textbf{The byte and type audit covers two regions.} Over 568 points it found no gap between reported and on-disk sizes and no disagreement with an independent decoder; it tests the adapters, which do not vary by region;
+    \item \textbf{The footprints are compared through convex hulls.} The intersection fractions use the convex hull of the cell centres, not geodesic areas. The tile's raster axes run at about $45^\circ$ to the native ones, at a cost to row-and-column codecs that is not measured;
     \item \textbf{Codecs are swept over their own quality parameter}, so residual convention effects cannot be excluded;
     \item \textbf{Single sensor, one epoch.} Sentinel-2 B04 at \SI{10}{m} carries the comparison and B08 only the NDVI check of Section~\ref{sec:rd_main}, whose classes are thresholds, not a trained classifier; lossy compression changes land-cover classification at ratios in the range studied here~\cite{zabala2011lossy}. Gridded model output is another problem (Section~\ref{sec:shared_grid});
-    \item \textbf{The HEALPix side uses a deliberately simple resampling.} Clough--Tocher is PSF-agnostic, so the \term{carrier} holds no more than the product. Low power in the observed field bounds nothing about the latent one: the fitted spectra put $2.3\%$ (forest) to $31.1\%$ (urban) of the latent variance above the native Nyquist (Appendix~\ref{app:error_budget});
+    \item \textbf{The transfer used throughout is PSF-agnostic.} Its \term{carrier} holds no more than the product. Low power in the observed field does not bound the latent one: the spectra fitted for Appendix~\ref{app:error_budget} put $2.3\%$ (forest) to $31.1\%$ (urban) of the latent variance above the native Nyquist;
     \item \textbf{Forty regions, one tile each.} Independent replicate tiles within a region would be needed to separate scene-to-scene from tile-to-tile variability;
     \item \textbf{Ratios over near-constant scenes are fragile.} Over deep water at the loosest \term{targets}, compressed files fall below \SI{10}{kB} and individual ratios range from $0.07$ to $6.1$, though the class medians behave like the others;
     \item \textbf{Learned compression is not evaluated}~\cite{balle2017endtoend,valsesia2019onboard}; Section~\ref{sec:conclusion} says what that comparison needs;
-    \item \textbf{Codec choice was evaluated on compression efficiency alone.} JPEG~2000 and JPEG~XL support range-based reads of a tile, ZFP at the block level in its fixed-rate mode only (the fixed-accuracy mode swept here writes variable-size blocks and would need an index), SZ3 and the DWT baseline neither; where partial access is needed, the strongest compressor may be the wrong one;
+    \item \textbf{Codec choice was evaluated on compression efficiency alone.} JPEG~2000 and JPEG~XL support range-based reads of a tile, ZFP at the block level in its fixed-rate mode only (the fixed-accuracy mode swept here writes variable-size blocks and would need an index), SZ3 and the DWT baseline not at all; where partial access is needed, the strongest compressor may be the wrong one;
     \item \textbf{Global-sphere behaviour is not measured} (Section~\ref{sec:grid_property}).
 \end{itemize}

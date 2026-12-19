@@ -67,7 +67,7 @@ CNRS--IFREMER--IRD--Univ. Brest--IUEM, Plouzané, France.
 Email: Tina.Odaka@ifremer.fr. ORCID: 0000-0002-1500-0156.}%
 \thanks{\textsuperscript{3}GEORODE, Liège, Belgium.
 Email: bbovy@georode.com. ORCID: 0009-0001-4011-3574.}%
-\thanks{\textsuperscript{4}European Space Agency (ESA)---ESRIN, Frascati, Italy.
+\thanks{\textsuperscript{4}European Space Agency (ESA)--ESRIN, Frascati, Italy.
 Email: Thomas.Davison@esa.int. ORCID: 0000-0002-0917-4256.}%
 \thanks{\textsuperscript{5}LifeWatch ERIC, Seville, Spain.
 Email: anne.fouilloux@lifewatch.eu. ORCID: 0000-0002-1784-2920.}%
@@ -82,14 +82,14 @@ Email: pablorichard@hotmail.fr. ORCID: 0000-0002-5441-8213.}%
 }
 
 \markboth{IEEE Transactions on Geoscience and Remote Sensing,~Vol.~XX, No.~X, Month~2026}%
-{Author \MakeLowercase{\textit{et al.}}: When Does an Oversampled HEALPix Carrier Cost Less Than Native UTM?}
+{Delouis \MakeLowercase{\textit{et al.}}: When Does an Oversampled HEALPix Carrier Cost Less Than Native UTM?}
 
 \maketitle
 
 \begin{abstract}
 Storing Sentinel-2 imagery on HEALPix forces a choice between level 19,
-whose cells are coarser than the \SI{10}{m} product, and level 20, whose
-cells hold $2.58$ times as many samples per unit area. We measure what
+whose cells are coarser than the \SI{10}{m} product, and level 20, which
+holds $2.58$ times as many samples as the product. We measure what
 the finer level costs after compression. Level-20 tiles, filled by
 interpolating the \SI{10}{m} pixels, are compared at equal
 reconstruction error with equal-area squares of the native raster,
@@ -105,16 +105,17 @@ significant on the ground both grids share, $0.97$ ($p=0.54$), and
 comes from the smoothing of the interpolation, since an analytic field
 sampled directly on both grids falls only from $2.17$ to $1.16$. A tile
 filled with a model of the instrument's point spread function costs
-$2.3$ to $2.6$ times the native size at every tolerance. Scored instead
-against the native observation, the native raster has the lower error
-at every storage budget, and the tile stays smaller only in median at the
+$2.3$ to $2.6$ times the native size at every tolerance, and
+$1.90$ to $1.05$ times against the observation, read through that model. Against
+the observation the interpolated tile has the higher error
+at every storage budget and stays smaller only in median at the
 loosest tolerance, read by interpolation, under an assumed $30\%$ overhead
 of the native layout. Level 20 competes only at
-aggressive compression and with a smoothing interpolation.
+aggressive compression.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Earth observation, HEALPix, discrete global grid systems, data compression, rate-distortion evaluation, JPEG~2000, JPEG~XL, ZFP, SZ, Sentinel-2, cloud-native geospatial data, remote sensing data management.
+Cloud-native geospatial data, data compression, discrete global grid systems, Earth observation, HEALPix, JPEG~2000, JPEG~XL, rate--distortion evaluation, remote sensing data management, Sentinel-2, SZ3, ZFP.
 \end{IEEEkeywords}
 
 \input{sections/01_introduction}

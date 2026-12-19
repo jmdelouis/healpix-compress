@@ -92,6 +92,9 @@ step "bench: common ref, bilinear" python run_codec_bench.py --grid hpx --common
 step "bench: dense settings"   python dense_settings.py --jobs "$JOBS" "${F[@]}" "${R[@]}"
 step "bench: psf transfer"     python run_codec_bench.py --grid hpx --resampler psf "${F[@]}" "${R[@]}"
 step "bench: linear transfer"  python run_codec_bench.py --grid hpx --resampler linear "${F[@]}" "${R[@]}"
+# The PSF-aware tiles scored against the observation, read through the
+# forward operator that built them (-> hpx_codec_bench__psf__psf.csv).
+step "bench: common ref, psf operator" python run_codec_bench.py --grid hpx --resampler psf --common-reference --cr-mode psf --force "${R[@]}"
 
 step "resampling_error"        python resampling_error.py "${R[@]}"
 step "resampling_error noise0" python resampling_error.py --noise 0 "${R[@]}"
@@ -129,10 +132,12 @@ step "interscale"              python interscale.py "${R[@]}"
 step "paper_numbers self"      python update_paper_numbers.py
 step "paper_numbers common"    python update_paper_numbers.py --metric common
 step "paper_numbers common/bilinear" python update_paper_numbers.py --metric common --cr-mode bilinear
+step "paper_numbers common/psf operator" python update_paper_numbers.py --metric common --resampler psf --cr-mode psf
 step "censoring_sensitivity"   python censoring_sensitivity.py
 step "gamma_analysis"          python gamma_analysis.py
 step "headline"                python headline.py
 step "reader_rescore"          python reader_rescore.py
+step "psf_operator_read"       python psf_operator_read.py
 
 # ---- 5. tables and figures ------------------------------------------------
 step "tables: synthesis"       python merged_tables.py --only synthesis

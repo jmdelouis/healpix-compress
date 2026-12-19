@@ -21,59 +21,58 @@ sphere~\cite{gorski2005healpix}. Its cells have equal area and refine
 dyadically: whatever the ordering, every cell contains exactly four
 cells of the next level. Level $\level$ has $12\cdot4^{\level}$ cells, each described
 here by its equivalent width, the side of a square of the same area. The nested
-index adds a storage property to
-this geometry: it places all descendants of a cell in one contiguous
+index places all descendants of a cell in one contiguous
 block, so a tile can be compressed on its own. These properties suit
 Earth observation as well, with one practical limit: in the nested
-scheme, which carries that hierarchy, resolution changes only by powers
+scheme, resolution changes only by powers
 of two, so the native sampling of an instrument almost never matches a
-level (the ring scheme accepts any $N_{\mathrm{side}}$, without the
+level (the ring scheme accepts other resolutions, without the
 parent--child index this study relies on). The \SI{10}{m} bands of
 Sentinel-2~\cite{drusch2012sentinel2} fall between level 19
 (\SI{12.4}{m}, coarser than the product) and level 20 (\SI{6.2}{m}, geometrically safe
 and nominally oversampled). This paper asks whether that oversampling is
-expensive once storage and compression are both counted. Level-20
+expensive once compression and the native layout are both counted. Level-20
 samples form an overcomplete representation whose information content
 the sensor response still limits; if this redundancy compresses well,
 level 20 could cost no more than the native Universal Transverse
-Mercator (UTM) grid. The native product has a cost of its own: under the
-Military Grid Reference System (MGRS) granules of Sentinel-2 it carries
-padding, overlap and per-tile metadata, which a survey of that grid puts
-at $33\%$ more stored land area, about one petabyte per year of
-products~\cite{bauer2023wasting}.
+Mercator (UTM) grid. The native product has a cost of its own: its
+Military Grid Reference System (MGRS) granules carry
+padding, overlap and per-granule metadata, and a survey of that grid
+puts the overlap at $33\%$ more stored land area, about one petabyte per
+year of products~\cite{bauer2023wasting}.
 
 Section~\ref{sec:headline} gives the answer. Before compression a
 level-20 tile takes $2.58$ times the bytes of the area-matched native
 raster, and $3.4$ times when both are coded losslessly after a 16-bit
-requantisation. Coded with loss to the same error, an analytic field
-sampled on both lattices, the one comparison in which both sides hold
-the same content, falls from $2.17$ times the native size at the
-tightest tolerance to $1.16$ at the loosest: oversampling is much
-cheaper once compressed with loss, but not free. The operation that
-fills a tile from the native pixels is called the \emph{transfer}, and
+requantisation. For an analytic field sampled on both lattices, the one
+comparison in which both sides hold the same content, the tile coded
+with loss to the same error falls from $2.17$ times the native size at
+the tightest tolerance to $1.16$ at the loosest. Lossy coding removes
+most of the cost of oversampling, not all of it. The operation that
+fills a tile from the native pixels is the \emph{transfer}, and
 the grid that receives them the \emph{carrier}
-(Table~\ref{tab:glossary}). A tile filled by
+(Section~\ref{sec:glossary}). A tile filled by
 Clough--Tocher interpolation~\cite{clough1965plate}, which keeps the
 resolution of the product, falls from $2.07$ to $0.93$ against its own
-native raster. That bare crossing is statistically marginal, is not
+native raster. That crossing is statistically marginal, is not
 significant on the ground both grids share, comes from the smoothing of
 the \term{transfer}, and lies at an error where coding alone changes
 the class of the normalised difference vegetation index (NDVI) on
 $5$--$6\%$ of samples
 (Sections~\ref{sec:rd_main} and~\ref{sec:support_controls}). A
 \term{transfer} aware of the point spread function
-(PSF)~\cite{delouis2026resample}, which also aims to undo part
+(PSF)~\cite{delouis2026resample}, which aims to undo part
 of the instrument blur, costs $2.3$--$2.6$ times the native raster at
-every error (Section~\ref{sec:transfer_cost}): the choice of
+every error (Section~\ref{sec:transfer_cost}), so the
 \term{transfer} is one of the largest sensitivities in the storage cost
 of a HEALPix \term{carrier}.
 
 The question is answered empirically, with established compression
 libraries and no HEALPix-specific coding. A tile is
-de-interleaved in Morton (Z-order) into a plain raster and passed to
-standard codecs as an ordinary image, as HEALPix sky surveys store their
+de-interleaved from its Morton (Z-order) index into a raster and coded
+as an ordinary image, as HEALPix sky surveys store their
 tiles~\cite{fernique2015hips}. The UTM side is an axis-aligned square of
-the same nominal area cut from the native product, which is never
+the same nominal area cut from the native product, never
 resampled (Section~\ref{sec:utm_crop}). The contributions are:
 \begin{itemize}
     \item an equal-area rate--distortion protocol that separates the
@@ -89,15 +88,15 @@ resampled (Section~\ref{sec:utm_crop}). The contributions are:
     with the tolerated error, and a smoothed-native control shows that
     the smoothing of the \term{transfer} accounts for the crossing
     (Section~\ref{sec:support_controls});
-    \item an assertion-guarded pipeline sharing sites, products
-    and resampling operator with its companion~\cite{delouis2026resample}.
+    \item an assertion-guarded pipeline sharing sites and resampling
+    operator with its companion~\cite{delouis2026resample}.
 \end{itemize}
 
-A statement of the form ``HEALPix is smaller'' therefore holds only
-with four conditions: the overhead of the native product, carried as
+A statement that ``HEALPix is smaller'' therefore depends on
+four things: the overhead of the native product, compared with
 $\gamma_\star(e)$; the \term{transfer}; the codec
-(Section~\ref{sec:same_codec}); and the \term{reconstruction reference}.
+(Section~\ref{sec:same_codec}); and the \term{reference}.
 Each tile, band and date is compressed alone, as the native product is
 stored. What a shared grid adds, coding across sensors, zones and overlapping
-tiles on the same cells, is discussed in Section~\ref{sec:shared_grid}; the
-ratios here are the floor it starts from.
+tiles on the same cells, builds on these
+ratios (Section~\ref{sec:shared_grid}).

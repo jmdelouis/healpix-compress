@@ -1216,7 +1216,7 @@ def latex_table_long(frames: dict) -> str:
                 "resampler, as in the real chain; the difference from the "
                 "direct rows is the transfer's own contribution.")
         parts.append(
-            "Ratios are intrinsic ($\\gamma_{\\mathrm{tile}}=1$); $n$ counts "
+            "Ratios are intrinsic ($\\gamma=1$); $n$ counts "
             "the regions where the target is bracketed on both grids.")
     if "smoothed" in frames and len(frames["smoothed"]):
         d = frames["smoothed"]

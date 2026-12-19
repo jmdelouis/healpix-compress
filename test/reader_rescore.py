@@ -36,8 +36,16 @@ READERS = (("nearest", "paper_numbers_common.json"),
 PSF_CHAIN = ("psf_psf", "paper_numbers_common_psf_psf.json",
              "common_reference_floor__psf__psf.csv")
 MIN_BRACKETED = getattr(cfg, "MIN_BRACKETED", 0.75)
-# The PSF-chain block was scored with a mis-scaled read (see main()).
-WITHDRAW_PSF_BLOCK = True
+# The PSF-chain sweep of September 2026 was scored with a mis-scaled read and
+# withdrawn on 2026-11-22; it was run again with the corrected reader on
+# 2026-12-19 (review of 18 December 2026, experiment C3). Its rows are written
+# to reader_rescore.csv and to the summary. The table of the paper keeps the
+# two readers of the Clough--Tocher tile: the text quotes the chain from
+# psf_operator_read.json, which also sets it against that tile.
+PSF_BLOCK_IN_TABLE = False
+# Operator scale of a 12.5 m FWHM response in the convention of
+# healpix-resample (FWHM / sqrt(2 ln 2)); the withdrawn sweep carried half.
+PSF_SCALE_M = 12.5 / float(np.sqrt(2.0 * np.log(2.0)))
 
 
 def load(name):
@@ -80,9 +88,9 @@ def latex_table(df, floors):
     targets = sorted(set(zip(keep.kind, keep.target)),
                      key=lambda kt: (kt[0] != "rmse", -kt[1] if kt[0] == "rmse" else kt[1]))
     note = ("Median per-region ratio of the HEALPix side to the operational "
-            "UTM side ($\\gamma_{\\mathrm{tile}}=1.30$) at each target the sweep "
+            "UTM side ($\\gamma=1.30$) at each target the sweep "
             f"brackets for at least {100*MIN_BRACKETED:.0f}\\% of the regions "
-            "under that reader, with the Holm-adjusted paired signed-rank $p$; "
+            "under that read, with the Holm-adjusted paired signed-rank $p$; "
             "the last column is the same ratio at $\\gamma=1$ under the "
             "interpolating read, which for an RMSE target is the critical "
             "overhead $\\gamma_\\star$. \\emph{nearest} is the read the paper's "
@@ -96,7 +104,7 @@ def latex_table(df, floors):
              # last column at gamma=1; a reader who meets the table before the
              # prose has no other way to know which.
              *cfg.tex_caption("The common-reference verdict under the two "
-                              f"readers, at $\\gamma_{{\\mathrm{{tile}}}}"
+                              f"reads, at $\\gamma"
                               f"={cfg.GAMMA_UTM}$",
                               "tab:common_two_readers"),
              # Eight columns, two of them $p$-values, do not fit a column at
@@ -110,8 +118,8 @@ def latex_table(df, floors):
              # for an RMSE row is the ratio at gamma = 1 the critical
              # overhead; the header names the quantity, and the prose says
              # when it coincides with gamma_star.
-             "Target & $n$ & median & $p_{\\mathrm{Holm}}$ & $n$ & median & "
-             "$p_{\\mathrm{Holm}}$ & ratio \\\\",
+             "Target & $n$ & median & $p^{\\mathrm{Holm}}$ & $n$ & median & "
+             "$p^{\\mathrm{Holm}}$ & ratio \\\\",
              " & & \\multicolumn{2}{c}{} & & \\multicolumn{2}{c}{} & "
              "at $\\gamma{=}1$ \\\\", "\\midrule"]
     for kind, t in targets:
@@ -141,7 +149,7 @@ def latex_table(df, floors):
         lines += ["\\vspace{4pt}", "\\begin{tabular}{@{}lrrlr@{}}", "\\toprule",
                   "\\multicolumn{5}{l}{PSF carrier, read through its matched "
                   "operator (psf)} \\\\", "\\midrule",
-                  "Target & $n$ & median & $p_{\\mathrm{Holm}}$ & ratio at "
+                  "Target & $n$ & median & $p^{\\mathrm{Holm}}$ & ratio at "
                   "$\\gamma{=}1$ \\\\", "\\midrule"]
         for kind, t in targets:
             g = df[(df.reader == PSF_CHAIN[0]) & (df.kind == kind) & (df.target == t)]
@@ -184,6 +192,19 @@ def summarize(df, floors):
         gs = f"{b.intrinsic:.2f}" if b is not None and b.reported else "---"
         out.append(f"| {kind} {t:g} | {cell(a)} | {cell(b)} | {gs} |")
     out.append("")
+    if (df.reader == PSF_CHAIN[0]).any():
+        out += [f"## PSF-aware tile read through its own forward operator "
+                f"(floor {floors.get(PSF_CHAIN[0], float('nan')):.3e})", "",
+                "| target | n | median | p_Holm | ratio at gamma = 1 |",
+                "|---|---|---|---|---|"]
+        for kind, t in sorted(set(zip(df.kind, df.target))):
+            r = piv.get((PSF_CHAIN[0], kind, t))
+            if r is not None:
+                tag = "" if r.reported else " (censored)"
+                ph = r.p_holm if r.p_holm is not None else float("nan")
+                out.append(f"| {kind} {t:g} | {r.n} | {r.median:.3f}{tag} | "
+                           f"{ph:.2g} | {r.intrinsic:.3f} |")
+        out.append("")
     b2 = piv.get(("bilinear", "budget", 0.02)); a2 = piv.get(("nearest", "budget", 0.02))
     r1 = piv.get(("bilinear", "rmse", 0.01))
     if a2 and b2:
@@ -205,15 +226,11 @@ def main() -> int:
         p = cfg.RESULTS_DIR / f"common_reference_floor{tag}.csv"
         floors[r] = float(pd.read_csv(p).representation_floor_rmse.median()) if p.exists() else np.nan
     name, doc_file, floor_file = PSF_CHAIN
-    # 2026-11-22: the PSF-chain sweep was scored with a "psf" read whose kernel
+    # The sweep of September 2026 was scored with a "psf" read whose kernel
     # was half as wide as the transfer's (common_reference.py passed the
-    # standard deviation where healpix-resample expects twice it). The block
-    # is withdrawn until that sweep is rerun with the corrected reader;
-    # psf_matched_floor.py measures the difference on four regions.
-    if WITHDRAW_PSF_BLOCK:
-        print(f"PSF chain withdrawn ({doc_file} was scored with a mis-scaled "
-              "read); table written with the two C--T readers only")
-    elif (cfg.RESULTS_DIR / doc_file).exists():
+    # standard deviation where healpix-resample expects twice it). A floor
+    # file that still carries that scale is the withdrawn sweep and is refused.
+    if (cfg.RESULTS_DIR / doc_file).exists():
         docs[name] = json.loads((cfg.RESULTS_DIR / doc_file).read_text(encoding="utf-8"))
         p = cfg.RESULTS_DIR / floor_file
         if p.exists():
@@ -225,9 +242,18 @@ def main() -> int:
                                  "not be the operational chain. Fix the environment "
                                  "and rerun run_codec_bench.py --resampler psf "
                                  "--common-reference --cr-mode psf --force")
+            scale = fl.scale_m.astype(float)
+            if not np.allclose(scale, PSF_SCALE_M, rtol=1e-3):
+                raise SystemExit(
+                    f"{p}: operator scale {scale.min():.2f} to {scale.max():.2f} m, "
+                    f"expected {PSF_SCALE_M:.2f} m: this is the withdrawn sweep, "
+                    "scored with a kernel half as wide as the transfer's. Rerun "
+                    "run_codec_bench.py --grid hpx --resampler psf "
+                    "--common-reference --cr-mode psf --force")
             floors[name] = float(fl.representation_floor_rmse.median())
         else:
-            floors[name] = np.nan
+            raise SystemExit(f"{p} is missing: the PSF chain has a summary "
+                             "and no floors; rerun the sweep")
         print(f"PSF chain found: {doc_file}")
     else:
         print(f"PSF chain absent ({doc_file}); table written with the two "
@@ -238,7 +264,8 @@ def main() -> int:
     (cfg.RESULTS_DIR / "reader_rescore.md").write_text(md, encoding="utf-8")
     cfg.TEX_TABLES.mkdir(parents=True, exist_ok=True)
     out = cfg.TEX_TABLES / "table_common_two_readers.tex"
-    out.write_text(latex_table(df, floors), encoding="utf-8")
+    in_table = df if PSF_BLOCK_IN_TABLE else df[df.reader != PSF_CHAIN[0]]
+    out.write_text(latex_table(in_table, floors), encoding="utf-8")
     print(md)
     print(f"\nwrote {out}")
     return 0

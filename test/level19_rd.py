@@ -330,7 +330,7 @@ def latex_table(digest, targets):
         other = None
     c = digest["carriers"][main]
     cols = "lrrlrr" + ("r" if other else "")
-    head = ("Target & $n$ & L19/UTM & Range & $p_{\\mathrm{Holm}}$ & L19/L20"
+    head = ("Target & $n$ & L19/UTM & Range & $p^{\\mathrm{Holm}}$ & L19/L20"
             + (" & agg./UTM" if other else "") + " \\\\")
     rows = []
     for t in targets:
@@ -356,7 +356,7 @@ def latex_table(digest, targets):
         "oracle-best codec, log--log interpolation, within-representation "
         "RMSE, $n$ the regions where the oracle's codec brackets the target "
         "on both sides. L19/UTM is the compressed-size ratio to the native "
-        "crop at $\\gamma_{\\mathrm{tile}}=1$; L19/L20 the ratio to the "
+        "crop at $\\gamma=1$; L19/L20 the ratio to the "
         "level-20 tile. The main columns use the carrier evaluated directly "
         "at the level-19 centres by the Clough--Tocher transfer"
         + ("; the last column uses the mean of the four level-20 children "

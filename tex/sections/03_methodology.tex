@@ -11,18 +11,18 @@ the same codec sweep (Section~\ref{sec:codecs}) and are compared at equal
 error under two references (Sections~\ref{sec:rd_protocol}
 and~\ref{sec:common_reference}); the outcome is the size ratio and the
 critical overhead of Section~\ref{sec:headline}, and the controls of
-Sections~\ref{sec:support_controls}, \ref{sec:level_choice}
-and~\ref{sec:same_codec} test what drives it.}
+Sections~\ref{sec:same_codec}, \ref{sec:support_controls}
+and~\ref{sec:level_choice} test what drives it.}
 \label{fig:workflow}
 \end{figure}
 
 Fig.~\ref{fig:workflow} shows the chain from the native product to the
-verdict; the subsections below describe each step.
+verdict.
 
 \subsection{From a Nested Tile to a 2-D Raster}
 \label{sec:morton}
-Every codec used here is a generic 2-D array or image compressor with no
-knowledge of HEALPix. A tile must therefore first become an ordinary
+Every codec used here is a generic 2-D array or image compressor, so
+a tile must first become a
 raster in which horizontal and vertical neighbours are spatial
 neighbours. A tile of $4^{\delta}$ cells (all descendants,
 $\delta$ levels down, of one parent) is a 1-D array indexed by a Morton
@@ -33,48 +33,48 @@ $2^{\delta}\times2^{\delta}$ raster, exactly invertibly. We use $\delta=10$: the
 of one level-10 parent form one \term{carrier} tile, large enough to amortise
 per-tile codec overhead and small enough to stay a practical storage
 unit. This reshaping is the only HEALPix-specific step; all later steps
-work on a plain float32 raster. That raster still carries three marks of
-its origin: the kernel that filled it from the sensor grid; the shape
-anisotropy of equal-area HEALPix cells, a local axis-length ratio of up
-to $\sim\!1.7$ between the raster axes (both affect compressibility,
-Section~\ref{sec:resampler}); and its orientation, at about $45^\circ$
-to north in the UTM zone of a scene
+work on a plain float32 raster. That raster carries three marks of
+its origin. Two affect compressibility (Section~\ref{sec:resampler}): the
+kernel that filled it from the sensor grid, and the shape anisotropy of
+equal-area HEALPix cells, a local axis-length ratio of up to about $1.7$
+between the raster axes. The third is its orientation, at about
+$45^\circ$ to north in the UTM zone of a scene
 (Fig.~\ref{fig:utm_crop_footprints}), so that the row and column
-predictors of the codecs follow diagonals of the native raster, at a
-cost or saving that has not been measured
+predictors of the codecs follow diagonals of the native raster, at an
+unmeasured cost or saving
 (Appendix~\ref{app:limitations}).
 
 \subsection{Equal-Area Native UTM Comparison}
 \label{sec:utm_crop}
 Both sides must cover the same nominal area, and a \term{carrier} tile
 projected into the UTM zone of a scene is a rotated square. An
-axis-aligned bounding box around it holds about twice the pixel count of
-the true footprint and would penalise the native side. Each grid is
+axis-aligned bounding box around it holds about twice the pixels of
+the footprint and would penalise the native side. Each grid is
 therefore compared in its own geometry, matched by ground area. HEALPix is equal-area, so the ground area of a level-20 tile is a
 geometric constant: by \eqref{eq:healpix_width}, a $1024\times1024$-cell
 tile covers a square of side $1024\,\Delta_{\mathrm{eq}}(20)\approx\SI{6.37}{km}$,
 about $636.7$ native \SI{10}{m} pixels, rounded to $637$. For each scene a
-$637\times637$-pixel axis-aligned square is cut from the native Sentinel-2
-B04 raster. It is centred on the native pixel nearest to the mean
+$637\times637$-pixel axis-aligned square is cut from the native
+red-band (B04) raster. It is centred on the native pixel nearest to the mean
 longitude and latitude of the tile's cells, computed with
-\texttt{healpix\_geo} on the WGS84 ellipsoid~\cite{odaka2026grid4earth}.
+\texttt{healpix-geo} on the WGS84 ellipsoid~\cite{odaka2026grid4earth}.
 ``Equal-area'' is shorthand for equal \emph{nominal projected} area: UTM
 is conformal, and rounding $636.7$ to $637$ alone adds about $0.1\%$ of
-area. These terms are small next to the $2.58\times$ oversampling under
-study. Both representations have a fixed
+area. These terms are small next to the $2.58\times$ oversampling.
+Both representations have a fixed
 raw size across regions, \SI{1.623}{MB} for the \term{native crop}
 ($637^2\times\SI{4}{B}$) and \SI{4.194}{MB} for the HEALPix tile, with no
 fill value on either side.
 
 Matching by area means each grid is compressed in the frame it is stored
-in, with no resampling of the native side, the comparison a practitioner
-faces. It also means the two representations encode different ground
-over part of their extent. Over the 40 regions the intersection is
+in, the comparison a practitioner
+faces. It also means the two representations encode partly different ground.
+Over the 40 regions the intersection is
 $74$--$83\%$ of the crop ($81\%$ median), an intersection-over-union of
 about $0.68$ (Fig.~\ref{fig:utm_crop_footprints}). Supports that
 differ over a fifth of their extent can have different entropies.
-Section~\ref{sec:support_controls} controls for this mismatch with an
-analytic field that both geometries sample identically and with a
+Section~\ref{sec:support_controls} addresses this mismatch with an
+analytic field evaluated exactly on both lattices and with a
 restriction of both grids to the ground they share. The mismatch matters
 more for cross-grid comparisons of reconstruction \emph{error}, so
 the \term{common-reference} evaluation of
@@ -96,28 +96,27 @@ fixed area the two local sample spacings scale as $\sqrt{1.7}$ and
 $1/\sqrt{1.7}$, so the longer spacing comes closer to the native
 \SI{10}{m} pitch than the nominal \SI{6.2}{m} scale suggests, while the
 shorter one oversamples it further. The
-\term{carrier} used throughout is a Clough--Tocher piecewise-cubic
+\term{transfer} used throughout is a Clough--Tocher piecewise-cubic
 interpolant~\cite{clough1965plate} over a Delaunay triangulation of the
 native pixel centres. It is the \texttt{CloughTocherResampler} of the
-\texttt{healpix-resample} package~\cite{delouis2026resample}, a Torch
+\texttt{healpix-resample} package~\cite{delouis2026resample}, a PyTorch
 implementation of the same construction that SciPy offers as
 \texttt{griddata(method="cubic")}, close to it but not identical bit for
 bit; it is distinct from the separable bicubic interpolation of a regular
 raster. It brings the HEALPix spectrum close to the native one. A Shepard-type
 inverse-distance average over the four nearest neighbours is kept as a
 control, with a kernel width set to the HEALPix \emph{output} scale
-($\sim\SI{6.2}{m}$) instead of the \SI{10}{m} \emph{input} spacing. Section~\ref{sec:transfer_cost} measures its accuracy and its cost. Kernels are compared with the
-approximation-order framework of~\cite{blu1999fourier} and the kernel
-comparison of~\cite{thevenaz2000interpolation}, by scoring each against
-an analytic field. Section~\ref{sec:transfer_cost} rebuilds the \term{carrier}
+($\sim\SI{6.2}{m}$) instead of the \SI{10}{m} \emph{input} spacing. Section~\ref{sec:transfer_cost} measures its accuracy and its cost. Kernels are scored against an analytic field, in the
+approximation-order framework of~\cite{blu1999fourier} and after the
+comparison of~\cite{thevenaz2000interpolation}. Section~\ref{sec:transfer_cost} rebuilds the \term{carrier}
 with the PSF-aware and inverse-distance \term{transfers} and repeats the sweep
 on 40 and 39 regions. The data deposit holds the same comparison for five
 kernels on the 40 regions, all of which pass the window audit of
-Appendix~\ref{app:window_radiometry}. The crossover reported
-below is a property of the \term{carrier} built with this \term{transfer}. The kernel
+Appendix~\ref{app:window_radiometry}. The crossing reported
+below is a property of the \term{carrier} built with the Clough--Tocher \term{transfer}. The kernel
 that fills a HEALPix grid from a sensor grid is a scientific choice, and
 a kernel mismatched to the source sampling can change which of two grids
-looks cheaper once compressed.
+looks cheaper.
 
 The PSF-aware \term{transfer}~\cite{delouis2026resample} models each
 native pixel as a Gaussian-weighted sum of the latent field at the
@@ -128,7 +127,7 @@ in~\cite{gascon2017copernicus}). It assembles that forward operator
 as a sparse matrix and estimates the cell values by damped least
 squares, solved by conjugate gradients on the normal equations. Its
 estimand is therefore the latent field before the instrument blur; the
-companion study measures that it recovers $15.4\%$ to $19.6\%$ of the
+companion study finds that it recovers $15.4\%$ to $19.6\%$ of the
 blur on noise-free synthetic fields, and Section~\ref{sec:transfer_cost}
 prices the bytes this sharper estimand costs. Every PSF-aware figure in the body uses the damping of those experiments,
 $\lambda=10^{-3}$. The companion selects $\lambda$ by cross-validation
@@ -137,33 +136,27 @@ sensor; the conversion chain of Appendix~\ref{app:large_scale_trial}
 uses $\lambda=0.1$, at which nothing here is measured
 (Section~\ref{sec:limitations}). The \term{transfer} comes from
 \texttt{healpix-resample} at its tag \texttt{jstars-submission}; its
-revision (tag \texttt{jstars-revision-1.1}) leaves them unchanged.
+revision (tag \texttt{jstars-revision-1.1}) leaves it unchanged.
 
 \subsection{Codecs Compared}
 \label{sec:codecs}
 No custom or HEALPix-aware codec is used. We evaluate four established,
-independently maintained codecs and one textbook baseline, so that any redundancy that survives
-compression can be exploited with tools a practitioner can already
+independently maintained codecs and one textbook baseline, so that redundancy is removed only
+with tools a practitioner can already
 install. Learned
 codecs~\cite{balle2017endtoend,valsesia2019onboard} are absent by
 design: their performance depends on the training distribution, and no
-pair of models trained symmetrically on the two grids exists. Five general-purpose compressors are applied identically
-on both grids:
-\begin{itemize}
-    \item \textbf{ZFP}~\cite{lindstrom2014zfp}: a fixed-accuracy compressed floating-point array codec based on a near-orthogonal block transform;
-    \item \textbf{SZ3}~\cite{liang2022sz3}: a modular, prediction-based, error-bounded lossy compressor for scientific floating-point data;
-    \item \textbf{JPEG~2000}~\cite{taubman2000jpeg2000}, lossy and lossless: a wavelet codec with embedded block coding and optimised truncation (EBCOT);
-    \item \textbf{JPEG~XL}~\cite{alakuijala2019jpegxl}, lossy and lossless: a multiscale (\emph{Squeeze}) modular mode for lossless and near-lossless coding and a block-DCT (\emph{VarDCT}) mode for lossy coding;
-    \item \textbf{DWT+Zstandard}: a textbook baseline, a multi-level 2-D wavelet transform~\cite{antonini1992wavelet} with uniform scalar quantisation, entropy-coded with Zstandard~\cite{rfc8878zstd}.
-\end{itemize}
-ZFP and SZ3 are called through \texttt{zfpy} and \texttt{pysz}, JPEG~2000
-and JPEG~XL through \texttt{imagecodecs} (OpenJPEG and libjxl), and the
+pair of models trained symmetrically on the two grids exists. The five compressors are applied identically
+on both grids. ZFP~\cite{lindstrom2014zfp} is a fixed-accuracy floating-point array codec built on a near-orthogonal block transform, and SZ3~\cite{liang2022sz3} a prediction-based, error-bounded compressor for floating-point data. JPEG~2000~\cite{taubman2000jpeg2000}, run lossy and lossless, is a wavelet codec with embedded block coding and optimised truncation (EBCOT). JPEG~XL~\cite{alakuijala2019jpegxl}, also run lossy and lossless, has a multiscale modular mode (\emph{Squeeze}) for lossless and near-lossless coding and a block-DCT mode (\emph{VarDCT}) for lossy coding. The baseline, DWT+Zstandard, is a multi-level 2-D wavelet transform~\cite{antonini1992wavelet} with uniform scalar quantisation, entropy-coded with Zstandard~\cite{rfc8878zstd}.
+ZFP and SZ3 are called through \texttt{zfpy} and \texttt{pysz}, JPEG~XL
+and lossless JPEG~2000 through \texttt{imagecodecs} (libjxl and OpenJPEG),
+lossy JPEG~2000 through Pillow (OpenJPEG), and the
 baseline through PyWavelets and \texttt{zstandard}; the versions are
 recorded with each sweep (Section~\ref{sec:reproducibility}).
 JPEG~2000 and JPEG~XL code integers, so each raster is first rescaled to
 16 bits over its own range, a requantisation whose error is near
 $6\times10^{-6}$ (Appendix~\ref{app:codec_audit}).
-Each codec is swept over its own quality parameter to trace a full
+Each codec is swept over its own quality parameter to trace a
 rate--distortion curve: tolerance for ZFP, absolute error bound for SZ3,
 quality/rate for JPEG~2000, distance/level for JPEG~XL, quantisation
 depth for DWT+Zstandard. JPEG~2000 and JPEG~XL add one lossless point
@@ -172,10 +165,9 @@ the loosest \term{target} of Section~\ref{sec:rd_protocol} is exceeded on every
 region whose contrast permits it: ZFP tolerance up to $3$, SZ3 error
 bound up to $1$, JPEG~2000 compression ratio up to $4000$, JPEG~XL down
 to its coarsest quality level and largest Butteraugli distance,
-DWT+Zstandard down to two quantisation bits. This gives 71 operating
-points per region and grid. No codec is asked for a \term{target} directly. Each is run at its own
-settings; for JPEG~2000 these are single quality layers at requested
-compression ratios, which the codec's own rate
+DWT+Zstandard down to two quantisation bits. This gives 70 coded operating points per region and grid. No codec is asked for a \term{target} directly;
+for JPEG~2000 the settings are single quality layers at requested
+compression ratios, which the codec's rate
 allocation~\cite{auli2008scalability} fills. The comparison needs an
 \emph{achieved} error or size on both grids, so the matching is done
 afterwards (Section~\ref{sec:rd_protocol}).
@@ -185,8 +177,8 @@ afterwards (Section~\ref{sec:rd_protocol}).
 The $2\times2$ block structure of the de-interleaved raster aligns with
 HEALPix parent--child groups, and the experiments here do not isolate an
 advantage from that alignment. A native UTM raster supports the same
-dyadic transforms, and Section~\ref{sec:results} finds the same shift
-towards JPEG~2000 and JPEG~XL at aggressive ratios on \emph{both} grids.
-The codec ranking is therefore an empirical finding about these codecs on
-this imagery; a direct test of a quadtree-native coder
+dyadic transforms, and Section~\ref{sec:same_codec} finds that
+JPEG~2000 and JPEG~XL lead on \emph{both} grids.
+The codec ranking is an empirical finding about these codecs on
+this imagery; a test of a quadtree-native coder
 (Appendix~\ref{app:quadtree}) found no advantage large enough to matter.

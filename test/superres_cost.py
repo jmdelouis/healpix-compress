@@ -571,7 +571,7 @@ def latex_tables(baseline="clough_tocher", tested=("psf", "linear"),
         "transfer over the non-deconvolving one, which is the cost of "
         "deconvolving separated from the cost of leaving Clough--Tocher. Right "
         "block: each product against the equal-area native crop scaled by "
-        f"$\\gamma_{{\\mathrm{{tile}}}}={cfg.GAMMA_UTM}$, composed per region "
+        f"$\\gamma={cfg.GAMMA_UTM}$, composed per region "
         "rather than as a product of medians; below one favours HEALPix.")
     t1 = (
         "\\begin{table*}[t]\n\\centering\n"
@@ -581,7 +581,7 @@ def latex_tables(baseline="clough_tocher", tested=("psf", "linear"),
         f"\\begin{{tabular}}{{@{{}}lr{'r'*(ncol-2)}@{{}}}}\n\\toprule\n"
         f" & & \\multicolumn{{{n_over}}}{{c}}{{Relative to {_short(baseline)}}}"
         + (f" & \\multicolumn{{{n_utm}}}{{c}}"
-           f"{{HPX/UTM at $\\gamma_{{\\mathrm{{tile}}}}{{=}}{cfg.GAMMA_UTM}$}}"
+           f"{{HPX/UTM at $\\gamma{{=}}{cfg.GAMMA_UTM}$}}"
            if utm is not None else "") + " \\\\\n"
         f"\\cmidrule(lr){{3-{2+n_over}}}"
         + (f"\\cmidrule(lr){{{3+n_over}-{ncol}}}" if utm is not None else "")

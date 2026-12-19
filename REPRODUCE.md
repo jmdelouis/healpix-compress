@@ -289,7 +289,7 @@ no point on one grid must be fixed before the statistics, because
 
 ```bash
 python run_codec_bench.py --limit 2 --grid both      # dry run on two regions
-python run_codec_bench.py --grid both                # 5 codecs x 71 operating points, both grids, 40 regions
+python run_codec_bench.py --grid both                # 5 codecs, 70 coded operating points in all, both grids, 40 regions
 python extend_sweep.py                               # adds the coarse end of the ladders the loosest target needs, reassembles
 ```
 
@@ -299,6 +299,18 @@ carrier (Section V-I), with the two reads of Section V-G:
 ```bash
 python run_codec_bench.py --grid both --common-reference --force                     # nearest-cell read, and the native crop on the same mask -> rmse_common on both grids, common_reference_floor.csv
 python run_codec_bench.py --grid hpx --common-reference --cr-mode bilinear --force   # interpolating read -> *__bilinear.csv
+```
+
+The PSF-aware tiles scored the same way, read through the forward operator
+that built them (a 12.5 m FWHM Gaussian). The operator returns the pixels
+the tile was fitted to, so the error says how well the coded tile keeps the
+product, not how well it restores the scene. The sweep needs the PSF-aware
+tiles and the nearest-cell step above, whose native part it reuses; the
+files it writes replace those the second version of the deposit marked as
+withdrawn.
+
+```bash
+python run_codec_bench.py --grid hpx --resampler psf --common-reference --cr-mode psf --force   # -> hpx_codec_bench__psf__psf.csv, common_reference_floor__psf__psf.csv
 ```
 
 The settings densified around the loosest target, RMSE 1e-2, where the
@@ -391,9 +403,11 @@ digests are written by:
 python update_paper_numbers.py                                  # paper_numbers_self.json/.md, the within-representation tables
 python update_paper_numbers.py --metric common                  # paper_numbers_common.json, nearest-cell read
 python update_paper_numbers.py --metric common --cr-mode bilinear   # paper_numbers_common_bilinear.json, interpolating read
+python update_paper_numbers.py --metric common --resampler psf --cr-mode psf   # paper_numbers_common_psf_psf.json, PSF-aware tile read through its operator
 python gamma_analysis.py            # the critical overhead gamma*(e) as a continuous curve, bootstrap CI; writes fig_verdict_vs_gamma
 python headline.py                  # the headline medians at gamma = 1; writes table_headline and fig_headline
 python reader_rescore.py            # the two reads side by side -> table_common_two_readers
+python psf_operator_read.py         # the PSF-aware tile read through its operator, beside the two above -> psf_operator_read.md
 ```
 
 The percentile bootstrap uses 10 000 resamples of regions with the seed

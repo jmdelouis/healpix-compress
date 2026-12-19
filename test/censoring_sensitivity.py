@@ -272,7 +272,7 @@ def latex_table(summary, gamma):
         "interpretation of the bounds, for HEALPix, for UTM, and undetermined; "
         "and the sign-test $p$ with every undetermined region assigned to the "
         f"side least favourable to the reported verdict. The UTM side carries "
-        f"$\\gamma_{{\\mathrm{{tile}}}}={gamma:g}$ as in those tables. RMSE "
+        f"$\\gamma={gamma:g}$ as in those tables. RMSE "
         "targets compare sizes, budget targets compare errors.")
     return "\n".join([
         r"\begin{table*}[t]", r"\centering",
@@ -284,7 +284,7 @@ def latex_table(summary, gamma):
         # the illustrative overhead on the UTM side; a reader meeting this
         # table in the appendix has no other way to know that.
         r"Target & Bracketed & \multicolumn{3}{c}{Median ratio at "
-        r"$\gamma_{\mathrm{tile}}{=}" + f"{gamma:g}" + r"$} & Median & Sure & Sign $p$ \\",
+        r"$\gamma{=}" + f"{gamma:g}" + r"$} & Median & Sure & Sign $p$ \\",
         r"\cmidrule(lr){3-5}",
         # "bounds kept": every censored pair kept as a bound; "qualifying": the
         # pairs the oracle codec brackets on both grids, the values of Table IV.
@@ -316,7 +316,7 @@ def latex_fixed(fc, gamma):
         "the number of such regions in parentheses (out of 40). A cell whose "
         "count is small is a statement about a few scenes; a cell of "
         "Table~\\ref{tab:fixed_codec} whose count here is small is a set of "
-        f"bounds rather than an estimate. UTM carries $\\gamma_{{\\mathrm{{tile}}}}={gamma:g}$.")
+        f"bounds rather than an estimate. UTM carries $\\gamma={gamma:g}$.")
     header = "Codec & " + " & ".join(RMSE_LABEL[t] for t in cfg.TARGET_RMSE) + r" \\"
     return "\n".join([
         r"\begin{table}[t]", r"\centering",
