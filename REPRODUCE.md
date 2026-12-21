@@ -63,7 +63,7 @@ Three levels of reproduction, from the cheapest to the most complete:
 ```bash
 git clone https://github.com/jmdelouis/healpix-compress.git
 cd healpix-compress
-git checkout tgrs-submission-v3         # the tag the manuscript was built from
+git checkout tgrs-submission-v4         # the tag the manuscript was built from
 pip install -e ".[paper]"               # the evaluation stack (pyproject.toml, extra "paper")
 ```
 
@@ -267,6 +267,18 @@ would add them to an archive:
 
 ```bash
 python make_data_archive.py --tag tgrs-submission-v3 --zip \
+    --update-of "https://zenodo.org/records/23388572/files/healpix-compress-data-tgrs-submission.zip?download=1"
+```
+
+Version 4 (second review, December 2026) is built the same way and
+replaces the version-3 update archive. The native sweep gains the columns
+of the common mask; new are `results/dense_settings*`,
+`results/level19_reads_*`, `results/psf_operator_read*` and
+`results/recovery_sweep*`, and the PSF-aware sweep withdrawn in version 2
+is back, run again with the corrected reader:
+
+```bash
+python make_data_archive.py --tag tgrs-submission-v4 --zip \
     --update-of "https://zenodo.org/records/23388572/files/healpix-compress-data-tgrs-submission.zip?download=1"
 ```
 
@@ -508,3 +520,11 @@ For `tgrs-submission-v3` (same-ground control, NDVI check, condensed text, Novem
 - [x] the update archive (`--update-of`) is built and replaces the version-2 update archive in the new version of the data deposit; the B08 tiles are not archived
 - [x] the data deposit is published as 10.5281/zenodo.24468024 (update archive: 5,706,105 bytes, MD5 `4870bedd68761c8e757013b178f9cca2`, SHA-256 `de30909b7d8c0d22aef06eaf2a44ef41ca5707fd0f889709ec96c09cf7e71ea4`, built at f340b0d)
 - [x] the GitHub release of `tgrs-submission-v3` (f340b0d) has created the new version of the code deposit, 10.5281/zenodo.24468735, and `\codedoi` cites it
+
+For `tgrs-submission-v4` (second review of December 2026, 23 pages):
+
+- [x] `check_paper_numbers.py` passes (521 figures) and `pdflatex` reports no undefined reference and no overfull box (23 pages)
+- [x] `\repourl` points to `tgrs-submission-v4` and `\datadoi` is the version-4 DOI of the data (10.5281/zenodo.25474835)
+- [ ] the update archive (`--update-of`) is built at the tag and replaces the version-3 update archive in the new version of the data deposit
+- [ ] the data deposit is published as 10.5281/zenodo.25474835
+- [ ] the GitHub release of `tgrs-submission-v4` has created the new version of the code deposit, and `\codedoi` cites it
