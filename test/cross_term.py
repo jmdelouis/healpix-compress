@@ -302,6 +302,11 @@ def main(argv=None) -> int:
     ap.add_argument("--lam", type=float, default=1e-3)
     ap.add_argument("--children", type=int, default=16, choices=[1, 4, 16])
     ap.add_argument("--seed", type=int, default=23)
+    ap.add_argument("--merge", action="store_true",
+                    help="replace only the rows of the regions measured in this run "
+                         "in the existing CSV and keep every other row, then "
+                         "write the CSV, digest and table from the whole; for a "
+                         "change that reaches a few regions (a new spectral fit)")
     ap.add_argument("--no-publish", action="store_true")
     ap.add_argument("--no-tex", action="store_true")
     args = ap.parse_args(argv)
@@ -343,6 +348,9 @@ def main(argv=None) -> int:
     df = pd.DataFrame(rows)
     cfg.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     csv = cfg.RESULTS_DIR / "cross_term.csv"
+    if args.merge and csv.exists():
+        import resampling_error as _rerr
+        df = _rerr.merge_rows(pd.read_csv(csv), df)
     df.to_csv(csv, index=False)
     md = summarize(df)
     (cfg.RESULTS_DIR / "cross_term.md").write_text(md, encoding="utf-8")

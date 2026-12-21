@@ -81,10 +81,32 @@ def estimate_noise(img) -> float:
                  / (6.0 * (w - 2) * (h - 2)))
 
 
+def merge_rows(old: pd.DataFrame, new: pd.DataFrame) -> pd.DataFrame:
+    """The rows of `old` for the regions `new` does not hold, then `new`,
+    in the order of the site list."""
+    keep = old[~old.scene.isin(set(new.scene))]
+    out = pd.concat([keep, new], ignore_index=True)
+    order = {s: i for i, s in enumerate(region_sites.load_sites()["scene"])}
+    out["_o"] = out.scene.map(order)
+    return (out.sort_values("_o", kind="stable").drop(columns="_o")
+            .reset_index(drop=True))
+
+
 def scene_parameters(scene: str, spectrum: pd.DataFrame | None):
-    """Per-region spectral slope and response width, fitted or median."""
+    """Per-region spectral slope and response width, fitted or median.
+
+    The median is that of the whole table rounded to 0.1, as
+    support_controls.py --fitted takes it; 1.9 and 11.9 m (the fit of
+    7 September 2026) when there is no table.
+    """
     beta, fwhm = 1.9, 11.9
     if spectrum is not None and len(spectrum):
+        b_all = spectrum.beta_fit.astype(float)
+        f_all = spectrum.psf_fwhm_m.astype(float)
+        if b_all.notna().any():
+            beta = round(float(b_all.median()), 1)
+        if f_all.notna().any():
+            fwhm = round(float(f_all.median()), 1)
         row = spectrum[spectrum.scene == scene]
         if len(row):
             b = float(row.beta_fit.iloc[0])
@@ -425,6 +447,11 @@ def main(argv=None) -> int:
                          "estimand; 1 reverts to a point sample at the cell "
                          "centre, which understates every method")
     ap.add_argument("--seed", type=int, default=23)
+    ap.add_argument("--merge", action="store_true",
+                    help="replace only the rows of the regions measured in this run "
+                         "in the existing CSV and keep every other row, then "
+                         "write the CSV, digest and table from the whole; for a "
+                         "change that reaches a few regions (a new spectral fit)")
     ap.add_argument("--keep-mismatched-windows", action="store_true",
                     help="keep the regions window_radiometry.py rejects; this "
                          "measurement re-runs the transfer from the native "
@@ -480,6 +507,8 @@ def main(argv=None) -> int:
     tag = "" if args.noise == 1.0 else f"_noise{args.noise:g}"
     tag += "" if args.children == 16 else f"_c{args.children}"
     csv = cfg.RESULTS_DIR / f"resampling_error{tag}.csv"
+    if args.merge and csv.exists():
+        df = merge_rows(pd.read_csv(csv), df)
     df.to_csv(csv, index=False)
     md = summarize(df)
     (cfg.RESULTS_DIR / f"resampling_error{tag}.md").write_text(md,

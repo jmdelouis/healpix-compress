@@ -6,36 +6,36 @@ Recovery is 1 - e/blur, with e the error of the PSF-aware tile against the laten
 
 ## The published point, measured again
 
-- resampling_error.csv, clough_tocher: 40 of 40 regions, error within 2.3e-13, blur within 6.6e-15, slope identical True, width identical True
-- resampling_error.csv, psf: 40 of 40 regions, error within 1.2e-06, blur within 6.6e-15, slope identical True, width identical True
-- resampling_error_noise0.csv, clough_tocher: 40 of 40 regions, error within 2.0e-13, blur within 6.6e-15, slope identical True, width identical True
-- resampling_error_noise0.csv, psf: 40 of 40 regions, error within 1.2e-06, blur within 6.6e-15, slope identical True, width identical True
+- resampling_error.csv, clough_tocher: 40 of 40 regions, error within 2.5e-13, blur within 4.3e-13, slope identical True, width identical True
+- resampling_error.csv, psf: 40 of 40 regions, error within 1.2e-06, blur within 4.3e-13, slope identical True, width identical True
+- resampling_error_noise0.csv, clough_tocher: 40 of 40 regions, error within 6.4e-13, blur within 4.3e-13, slope identical True, width identical True
+- resampling_error_noise0.csv, psf: 40 of 40 regions, error within 8.2e-07, blur within 4.3e-13, slope identical True, width identical True
 
 ## Realisations, without noise
 
 | damping | regions recovering, per seed | range | median recovery, per seed | positive on every seed | on none | mixed | spread over seeds (median, max) |
 |---|---|---|---|---|---|---|---|
-| 0.001 | 31, 29, 31 | 29 to 31 | +13.8 %, +9.9 %, +14.0 % | 29 | 9 | 2 | 3.9, 5.7 points |
+| 0.001 | 32, 29, 31 | 29 to 32 | +13.3 %, +9.4 %, +13.6 % | 29 | 8 | 3 | 3.9, 5.7 points |
 
 | damping | class | median recovery, range over seeds |
 |---|---|---|
-| 0.001 | agriculture | +10.0 % to +14.0 % |
-| 0.001 | forest | -6.4 % to -3.5 % |
+| 0.001 | agriculture | +9.4 % to +13.6 % |
+| 0.001 | forest | -1.8 % to +1.7 % |
 | 0.001 | urban | +12.1 % to +15.9 % |
-| 0.001 | water | +10.3 % to +14.1 % |
+| 0.001 | water | +6.3 % to +10.0 % |
 
 ## Realisations, at the measured noise
 
 | damping | regions recovering, per seed | range | median recovery, per seed | positive on every seed | on none | mixed | spread over seeds (median, max) |
 |---|---|---|---|---|---|---|---|
-| 0.001 | 18, 15, 18 | 15 to 18 | -2.5 %, -4.9 %, -2.2 % | 15 | 22 | 3 | 2.4, 30.1 points |
+| 0.001 | 19, 14, 19 | 14 to 19 | -2.2 %, -3.2 %, -1.5 % | 14 | 21 | 5 | 2.4, 25.6 points |
 
 | damping | class | median recovery, range over seeds |
 |---|---|---|
 | 0.001 | agriculture | -4.9 % to -2.2 % |
-| 0.001 | forest | -55.4 % to -54.0 % |
+| 0.001 | forest | -31.6 % to -30.9 % |
 | 0.001 | urban | +2.8 % to +4.6 % |
-| 0.001 | water | -14.6 % to -12.8 % |
+| 0.001 | water | -24.9 % to -22.9 % |
 
 ## Slope, without noise (seed 23)
 
@@ -83,14 +83,14 @@ Recovery is 1 - e/blur, with e the error of the PSF-aware tile against the laten
 
 | noise | damping | pairs | PSF closer | median error ratio | regions where PSF is closer in median |
 |---|---|---|---|---|---|
-| 0 | 0.001 | 120 | 117 | 0.794 | 39 of 40 |
+| 0 | 0.001 | 120 | 117 | 0.795 | 39 of 40 |
 | 0 | 0.01 | 8 | 8 | 0.772 | 8 of 8 |
 | 0 | 0.1 | 8 | 8 | 0.803 | 8 of 8 |
-| 1 | 0.001 | 120 | 87 | 0.912 | 29 of 40 |
+| 1 | 0.001 | 120 | 90 | 0.907 | 30 of 40 |
 | 1 | 0.01 | 8 | 8 | 0.865 | 8 of 8 |
 | 1 | 0.1 | 8 | 8 | 0.852 | 8 of 8 |
 
 ## Clough--Tocher against the observed field
 
-- noise_0: median error by seed 1.893e-03, 2.043e-03, 2.042e-03; share of the field's standard deviation, class medians over seeds: agriculture 5.7 to 6.6 %, forest 3.9 to 4.5 %, urban 10.3 to 11.6 %, water 6.7 to 7.6 %
-- noise_1: median error by seed 2.795e-03, 2.904e-03, 2.898e-03; share of the field's standard deviation, class medians over seeds: agriculture 7.5 to 8.3 %, forest 8.0 to 8.9 %, urban 14.8 to 15.7 %, water 9.4 to 10.3 %
+- noise_0: median error by seed 1.926e-03, 2.173e-03, 2.156e-03; share of the field's standard deviation, class medians over seeds: agriculture 5.7 to 6.5 %, forest 5.1 to 5.9 %, urban 10.3 to 11.6 %, water 7.6 to 8.5 %
+- noise_1: median error by seed 2.795e-03, 2.904e-03, 2.898e-03; share of the field's standard deviation, class medians over seeds: agriculture 7.3 to 8.1 %, forest 8.4 to 9.3 %, urban 14.8 to 15.7 %, water 15.8 to 17.4 %

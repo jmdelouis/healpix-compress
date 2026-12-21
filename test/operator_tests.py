@@ -76,8 +76,20 @@ ORIENTATIONS_DEG = [0.0, 45.0, 90.0, 135.0]
 # The band-limited field of the "spectrum" family: the slope and response
 # width fitted to the imagery, one seed. At module level so that
 # check_paper_numbers.py states the share of its variance above half the
-# native Nyquist frequency from the very modes the field is made of.
-SPECTRUM_FIELD = dict(beta=1.9, fwhm_m=11.9, seed=11)
+# native Nyquist frequency from the very modes the field is made of. The
+# slope and width are the medians of support_controls_spectrum.csv rounded to
+# 0.1, as support_controls.py --fitted takes them, so that a new fit reaches
+# this test too; 1.9 and 11.9 m (the fit of 7 September 2026) without it.
+def _fitted_field() -> dict:
+    path = cfg.RESULTS_DIR / "support_controls_spectrum.csv"
+    if path.exists():
+        sp = pd.read_csv(path)
+        return dict(beta=round(float(sp.beta_fit.median()), 1),
+                    fwhm_m=round(float(sp.psf_fwhm_m.median()), 1), seed=11)
+    return dict(beta=1.9, fwhm_m=11.9, seed=11)
+
+
+SPECTRUM_FIELD = _fitted_field()
 
 
 def spectrum_field_modes() -> dict:

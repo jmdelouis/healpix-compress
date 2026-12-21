@@ -33,18 +33,18 @@ Same function sampled by both lattices: no content difference at all, so the rat
 
 | transfer | beta | target | n | bracketed | median ratio | range | reportable |
 |---|---|---|---|---|---|---|---|
-| clough_tocher | 1.9 | 0.0001 | 40 | 100% | 2.173 | [0.927, 2.313] | yes |
-| clough_tocher | 1.9 | 0.0003 | 40 | 100% | 2.099 | [0.817, 2.238] | yes |
-| clough_tocher | 1.9 | 0.001 | 40 | 98% | 1.900 | [0.751, 2.211] | yes |
-| clough_tocher | 1.9 | 0.003 | 40 | 95% | 1.387 | [0.758, 2.370] | yes |
-| clough_tocher | 1.9 | 0.01 | 40 | 80% | 0.944 | [0.817, 1.648] | yes |
-| none | 1.9 | 0.0001 | 40 | 100% | 2.175 | [1.095, 2.371] | yes |
-| none | 1.9 | 0.0003 | 40 | 100% | 2.082 | [0.989, 2.246] | yes |
-| none | 1.9 | 0.001 | 40 | 98% | 1.885 | [0.911, 2.203] | yes |
-| none | 1.9 | 0.003 | 40 | 95% | 1.460 | [0.927, 2.391] | yes |
-| none | 1.9 | 0.01 | 40 | 80% | 1.155 | [0.973, 1.691] | yes |
+| clough_tocher | 1.9 | 0.0001 | 40 | 100% | 2.174 | [0.931, 2.315] | yes |
+| clough_tocher | 1.9 | 0.0003 | 40 | 100% | 2.100 | [0.816, 2.241] | yes |
+| clough_tocher | 1.9 | 0.001 | 40 | 98% | 1.904 | [0.745, 2.211] | yes |
+| clough_tocher | 1.9 | 0.003 | 40 | 95% | 1.411 | [0.748, 2.390] | yes |
+| clough_tocher | 1.9 | 0.01 | 40 | 80% | 0.939 | [0.801, 1.667] | yes |
+| none | 1.9 | 0.0001 | 40 | 100% | 2.186 | [1.108, 2.372] | yes |
+| none | 1.9 | 0.0003 | 40 | 100% | 2.092 | [0.996, 2.256] | yes |
+| none | 1.9 | 0.001 | 40 | 98% | 1.904 | [0.911, 2.213] | yes |
+| none | 1.9 | 0.003 | 40 | 95% | 1.485 | [0.924, 2.410] | yes |
+| none | 1.9 | 0.01 | 40 | 80% | 1.163 | [0.964, 1.721] | yes |
 
-Transfer error on the analytic field (RMSE against the exact cell values, in units of the scene std): median 8.80%, range [8.66%, 9.26%] over 40 regions.
+Transfer error on the analytic field (RMSE against the exact cell values, in units of the scene std): median 9.13%, range [8.99%, 9.59%] over 40 regions.
 
 ## The transfer alone, on the native lattice
 

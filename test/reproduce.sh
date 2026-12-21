@@ -75,6 +75,12 @@ step "tiles: audit"            python build_tiles.py --audit "${R[@]}"
 step "window_radiometry"       python window_radiometry.py "${R[@]}"
 step "tile_crop_consistency"   python tile_crop_consistency.py "${R[@]}"
 step "codec_audit"             python codec_audit.py --grid both "${R[@]}"
+# The slope and response width of each crop. They set the analytic control,
+# the operator test and the per-region fields of resampling_error.py and
+# recovery_sweep.py, so they are fitted before any of those. --keep-fit would
+# keep the slopes and widths of the committed table and recompute only the
+# shares of variance.
+step "controls: spectrum"      python support_controls.py --control spectrum "${R[@]}"
 step "operator_tests"          python operator_tests.py "${R[@]}"
 
 # ---- 3. sweeps ------------------------------------------------------------
@@ -113,12 +119,6 @@ step "level_choice"            python level_choice.py "${R[@]}"
 # and reads level19_rd_sweeps.csv and both common-reference sweeps as checks.
 step "level19_reads"           python level19_reads.py --jobs "$JOBS" "${F[@]}" "${R[@]}"
 
-# --keep-fit: the slope and response width of the committed table date from
-# 7 September 2026, before six regions were acquired again, and they set the
-# analytic control, the operator test and the per-region fields of
-# resampling_error.py. Only the shares of variance are recomputed here; drop
-# the flag to fit again, and rerun those steps with it.
-step "controls: spectrum"      python support_controls.py --control spectrum --keep-fit "${R[@]}"
 step "controls: synthetic, direct and via C-T" python support_controls.py --control synthetic --fitted --transfer clough_tocher "${R[@]}"
 step "controls: smoothed 1/2"  python support_controls.py --control smoothed "${R[@]}"
 step "controls: smoothed 1/4"  python support_controls.py --control smoothed --smooth-shift 0.25 0.25 "${R[@]}"

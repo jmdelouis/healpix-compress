@@ -44,13 +44,13 @@ on both grids; the rest are conservative bounds, not estimates)
 ## HEALPix regime (latitude)
 
 - rmse:0.01: Spearman rho=-0.062 (p=0.740, Holm=0.740), belt 1.423 vs cap 1.299 (p=1.000, Holm=1.000)
-    given the spectral slope beta: partial rho=-0.084 (p=0.658, n=31); rho(beta, |lat|)=-0.016 (p=0.931); rho(beta, ratio)=-0.542
+    given the spectral slope beta: partial rho=-0.193 (p=0.308, n=31); rho(beta, |lat|)=-0.129 (p=0.488); rho(beta, ratio)=-0.646
 - budget:0.1: Spearman rho=0.224 (p=0.176, Holm=0.352), belt 100.261 vs cap 126.304 (p=0.068, Holm=0.135)
-    given the spectral slope beta: partial rho=0.232 (p=0.167, n=38); rho(beta, |lat|)=0.043 (p=0.800); rho(beta, ratio)=0.478
+    given the spectral slope beta: partial rho=0.306 (p=0.066, n=38); rho(beta, |lat|)=-0.051 (p=0.759); rho(beta, ratio)=0.560
 - budget:0.05: Spearman rho=0.317 (p=0.050, Holm=0.149), belt 7.173 vs cap 9.829 (p=0.023, Holm=0.093)
-    given the spectral slope beta: partial rho=0.344 (p=0.034, n=39); rho(beta, |lat|)=0.049 (p=0.767); rho(beta, ratio)=0.535
+    given the spectral slope beta: partial rho=0.422 (p=0.008, n=39); rho(beta, |lat|)=-0.040 (p=0.809); rho(beta, ratio)=0.591
 - budget:0.02: Spearman rho=0.334 (p=0.035, Holm=0.140), belt 1.623 vs cap 2.145 (p=0.029, Holm=0.093)
-    given the spectral slope beta: partial rho=0.364 (p=0.023, n=40); rho(beta, |lat|)=0.048 (p=0.768); rho(beta, ratio)=0.526
+    given the spectral slope beta: partial rho=0.446 (p=0.004, n=40); rho(beta, |lat|)=-0.042 (p=0.795); rho(beta, ratio)=0.590
 
 ## Codec ranking (HEALPix side)
 

@@ -8,7 +8,7 @@
 | agriculture | 2.7954e-03 |
 | forest | 1.9111e-03 |
 | urban | 8.1397e-03 |
-| water | 1.1380e-03 |
+| water | 1.3155e-03 |
 
 ## What each target costs, per class
 
@@ -31,11 +31,11 @@ alpha is the compression error as a fraction of the reconstruction error; inflat
 | urban | 0.001 | 0.12 | +0.8% | 1.48 | 10 |
 | urban | 0.003 | 0.37 | +6.6% | 1.21 | 10 |
 | urban | 0.01 | 1.23 | +58.4% | 0.70 | 10 |
-| water | 0.0001 | 0.09 | +0.4% | 1.53 | 10 |
-| water | 0.0003 | 0.26 | +3.4% | 1.12 | 10 |
-| water | 0.001 | 0.88 | +33.1% | 0.98 | 9 |
-| water | 0.003 | 2.64 | +181.9% | 0.97 | 7 |
-| water | 0.01 | 8.79 | +784.4% | 0.75 | 4 |
+| water | 0.0001 | 0.08 | +0.3% | 1.53 | 10 |
+| water | 0.0003 | 0.23 | +2.6% | 1.12 | 10 |
+| water | 0.001 | 0.76 | +25.6% | 0.98 | 9 |
+| water | 0.003 | 2.28 | +149.0% | 0.97 | 7 |
+| water | 0.01 | 7.60 | +666.7% | 0.75 | 4 |
 
 ## Where HEALPix becomes the cheaper representation
 
@@ -44,8 +44,8 @@ alpha is the compression error as a fraction of the reconstruction error; inflat
 | agriculture | 0.003 | 1.07 | +46.7% | 0.88 |
 | forest | 0.003 | 1.57 | +86.1% | 0.84 |
 | urban | 0.01 | 1.23 | +58.4% | 0.70 |
-| water | 0.001 | 0.88 | +33.1% | 0.98 |
+| water | 0.001 | 0.76 | +25.6% | 0.98 |
 
-- **Over water scenes, HEALPix becomes 2% cheaper to store at a compression error that inflates the product's total error by 33.1%** (target 0.001, alpha 0.88).
+- **Over water scenes, HEALPix becomes 2% cheaper to store at a compression error that inflates the product's total error by 25.6%** (target 0.001, alpha 0.76).
 
 - **7 of 20 (class, target) pairs have alpha > 1**, i.e. the compression error there exceeds the reconstruction error itself: agriculture at 0.003, agriculture at 0.01, forest at 0.003, forest at 0.01, urban at 0.01, water at 0.003, water at 0.01. Under this denominator those targets are not conservative, and the inflation figures beside them say by how much.

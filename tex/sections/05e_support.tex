@@ -15,7 +15,7 @@ function, so whatever ratio survives comes from the sampling geometry
 alone. Both parameters are measured: fitting
 $\log P(k)=c-\beta\log k-k^2\sigma^2$ to the radially averaged spectrum of
 each crop gives a median slope of $1.9$ and a median response of
-\SI{11.9}{m} FWHM, against a nominal Sentinel-2 B04 response near
+\SI{11.7}{m} FWHM, against a nominal Sentinel-2 B04 response near
 \SI{12.5}{m}, and natural images have exponents near
 two~\cite{tolhurst1992amplitude,vanderschaaf1996powerspectra}. The
 crops carry a median of $5.1\%$ of their variance above half the
@@ -34,21 +34,21 @@ shifted-crop rows are described in Appendix~\ref{app:support}.
 \input{tables/table_support_controls}
 
 With no content difference between the two supports, the direct ratio
-falls monotonically from $2.17$ at $10^{-4}$ to $1.16$ at $10^{-2}$,
+falls monotonically from $2.19$ at $10^{-4}$ to $1.16$ at $10^{-2}$,
 against $2.07$ to $0.93$ on the imagery. The control reproduces the
 decline of the gap and its approximate magnitude, and lies above the
-measured ratio at all five \term{targets}, by $5\%$ to $24\%$, more as
+measured ratio at all five \term{targets}, by $5\%$ to $25\%$, more as
 the \term{target} loosens, where its own sweep is partly censored
 ($n=38$ and $32$). Under $\gamma=1.30$ it reaches $0.89$
 at the loosest \term{target} where the imagery reaches $0.72$. The row
 marked via C--T carries the same field to the cells through the paper's
-own \term{transfer}, whose error against the exact field is $8.8\%$ of
+own \term{transfer}, whose error against the exact field is $9.1\%$ of
 the scene's standard deviation. The \term{transfer} changes nothing at
 the three tightest \term{targets}, where the codec keeps every sample; at
-the loosest it removes $18\%$ of the ratio, from $1.16$ to $0.94$,
+the loosest it removes $19\%$ of the ratio, from $1.16$ to $0.94$,
 against $0.93$ measured. The crossing appears in the control as soon as
 the control contains the \term{transfer}, and the transferred control
-tracks the measurement to within $1$--$20\%$.
+tracks the measurement to within $1$--$21\%$.
 
 The smoothed-native rows confirm this from the other side. They are a
 strong-smoothing control at a fixed phase, not a matched experiment:
@@ -63,7 +63,7 @@ phases. HEALPix over smoothed native falls from $2.22$ to $1.24$ at half
 a pixel, with $32$ regions at the loosest \term{target} and the paired
 test rejecting parity there ($p<10^{-4}$), and from $2.19$ to $1.10$ at
 a quarter of a pixel ($p=4\times10^{-3}$). The half-pixel values sit
-within $7\%$ of the direct synthetic control ($2.17$ to $1.16$) at every
+within $7\%$ of the direct synthetic control ($2.19$ to $1.16$) at every
 \term{target}: once the native side carries the \term{transfer}'s
 smoothing, what remains of the \term{carrier}'s cost is what sampling
 the same field at $2.58$ times the density predicts.  The

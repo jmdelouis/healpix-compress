@@ -53,7 +53,7 @@ Usage
 
 The paper's synthetic rows (Table XI) use --fitted: one field with the slope
 and response width read off the imagery (the medians of
-results/support_controls_spectrum.csv, beta = 1.9 and 11.9 m FWHM). Without
+results/support_controls_spectrum.csv, rounded to 0.1). Without
 it the defaults below are the exploratory grid beta = 3, 4, 5 at 12.5 m,
 which is a different experiment; on 16 September that run silently replaced
 the paper's rows, which is why an existing CSV is now archived before it is

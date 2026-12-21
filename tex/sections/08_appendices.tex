@@ -80,8 +80,8 @@ the tightest \term{target} and $0.057$ at the loosest, $1\%$ of the effect at th
 The spectral fit of Section~\ref{sec:support_controls} covers a short
 band and trades slope against response width: urban regions return
 the flattest spectra and widest responses ($\beta\approx1.2$, FWHM
-$\approx\SI{13.7}{m}$), forest regions the steepest and narrowest
-($2.35$, \SI{10.1}{m}), so the control uses the joint median. Over the
+$\approx\SI{13.7}{m}$), agriculture the steepest ($2.10$) and water
+the narrowest (\SI{9.8}{m}), so the control uses the joint median. Over the
 calmest water the spectrum is nearly flat ($\beta=-0.19$ over Lake
 Victoria, with $60\%$ of its variance above half-Nyquist) and
 noise-dominated.
@@ -105,9 +105,9 @@ of $0.34$ cells of gradient (against $0.289$ for a uniform read within
 $\pm$ half a cell), about \SI{2.1}{m} on a \SI{10}{m} native pixel. A
 \SI{6.2}{m} cell need not contain any \SI{10}{m} pixel centre, so this
 operator can drop a stored cell. On a band-limited field with
-the spectrum of the imagery ($4.5\%$ of its variance above half the
+the spectrum of the imagery ($4.7\%$ of its variance above half the
 native Nyquist, against the $5.1\%$ measured on the crops),
-the \term{read} alone produces an RMSE of $14.0$--$14.4\%$ of the field's
+the \term{read} alone produces an RMSE of $14.2$--$14.6\%$ of the field's
 standard deviation, against a floor of about $10\%$ on the real tiles,
 whose Clough--Tocher smoothing removes the gradients a jitter turns
 into error.
@@ -250,13 +250,13 @@ at the measured noise level and without noise.
 
 \input{tables/table_resampling_error}
 
-Clough--Tocher's error against the observed field is small, $7.5\%$ to
-$14.8\%$ of a scene's standard deviation by class (median
+Clough--Tocher's error against the observed field is small, $7.3\%$ to
+$15.8\%$ of a scene's standard deviation by class (median
 $2.8\times10^{-3}$ in reflectance), and largely the noise it faithfully
 transfers: the noiseless control puts the interpolation itself at
-$3.9\%$ to $10.3\%$. Its error against the \emph{latent} field is
+$5.1\%$ to $10.3\%$. Its error against the \emph{latent} field is
 several times larger, $1.0\times10^{-2}$ in median, because the whole
-instrument blur stays in place: $12.5\%$ of the latent standard
+instrument blur stays in place: $18.1\%$ of the latent standard
 deviation over forest and $53.8\%$ over urban scenes. These are the two
 denominators. Under the strict reading, the first, Clough--Tocher
 reproduces the observed field to $2.8\times10^{-3}$. For a DGGS archive
@@ -271,49 +271,49 @@ error, the class median of each region's
 JPEG~2000 curve read at $\kappa$, with the orthogonal value
 $\sqrt{1+\kappa^2}-1$ in parentheses.
 The choice of denominator moves $\kappa$ at the crossing by a factor of
-two to five ($0.76$ against $1.57$ over forest, $0.23$ against $1.23$
+two to five ($0.64$ against $1.57$ over forest, $0.23$ against $1.23$
 over urban scenes). In general the exact
 relation~\eqref{eq:cross_term} adds a cross term, whose coefficient
 $\rho$ Appendix~\ref{app:cross_term} finds neither zero nor of one
 sign.
 Against the latent scene, HEALPix becomes the smaller representation at
-$\kappa=0.23$ over urban scenes, $0.30$ over agriculture, $0.32$ over
-water and $0.76$ over forest, where the orthogonal formula puts the
-inflation at $2.6\%$, $4.3\%$, $5.1\%$ and
-$25.6\%$; the measured values, with the cross term of
-Appendix~\ref{app:cross_term}, are $7.5\%$, $9.4\%$, $9.3\%$ and
-$33.3\%$, $1.3$ to $3$ times the orthogonal ones. Against its own estimand the
-same crossings cost $\kappa=1.23$, $1.07$, $0.88$ and $1.57$: three of
+$\kappa=0.23$ over urban scenes, $0.28$ over water, $0.30$ over
+agriculture and $0.64$ over forest, where the orthogonal formula puts the
+inflation at $2.6\%$, $3.7\%$, $4.3\%$ and
+$18.9\%$; the measured values, with the cross term of
+Appendix~\ref{app:cross_term}, are $7.5\%$, $6.1\%$, $9.2\%$ and
+$30.6\%$, $1.6$ to $3$ times the orthogonal ones. Against its own estimand the
+same crossings cost $\kappa=1.23$, $0.76$, $1.07$ and $1.57$: three of
 the four lie above one, so the compression error at the
 crossing exceeds the \term{transfer} error, and no crossing is cheap.
 
 \input{tables/table_alpha_budget}
 
 The deconvolving \term{transfer} is measured on the same scenes. Without
-noise, the PSF-aware reconstruction recovers $+13.8\%$ of the blur over
-agriculture, $+15.6\%$ over urban scenes and $+14.0\%$ over water
+noise, the PSF-aware reconstruction recovers $+13.3\%$ of the blur over
+agriculture, $+15.6\%$ over urban scenes and $+9.9\%$ over water
 (class medians of the per-region fraction,
-Table~\ref{tab:resampling_error}), at or just below the range the
+Table~\ref{tab:resampling_error}), below or at the lower end of the range the
 companion study reports, $15.4\%$ to $19.6\%$, under the same recovery
-definition and damping. Over forest the median is $-3.5\%$. The split is not one of
+definition and damping. Over forest the median is $+1.7\%$. The split is not one of
 land cover but of response width. The synthetic scene of each region
 carries the width fitted to that region's imagery, and the fit returns
 narrow responses over the smoothest scenes, down to \SI{7.4}{m} FWHM.
 On the 29 regions whose fitted width is \SI{11}{m} or more, every
-reconstruction recovers, by $8\%$ to $20\%$; on the 11 regions below
+reconstruction recovers, by $7\%$ to $20\%$; on the 11 regions below
 \SI{11}{m}, where the blur is smaller,
-$2.0\times10^{-3}$ in median against $2.0\times10^{-2}$, and the inversion's own
-error reaches it, the best recovers $+3\%$ and 9 lose
-(Spearman rank correlation $0.88$ between fitted width and recovery). The companion
+$2.2\times10^{-3}$ in median against $2.0\times10^{-2}$, and the inversion's own
+error reaches it, the best recovers $+3\%$ and 8 lose
+(Spearman rank correlation $0.89$ between fitted width and recovery). The companion
 fixes the width at the nominal \SI{12.5}{m} on every scene, which is
 why its figure is uniform across classes and ours is not. With the
-measured noise added, recovery is positive on 18 of the 40 regions
-against 31 of the 40 without it, and the class medians fall to between
-$-54.8\%$ over forest and $+3.5\%$ over urban scenes: a deconvolution
+measured noise added, recovery is positive on 19 of the 40 regions
+against 32 of the 40 without it, and the class medians fall to between
+$-31.0\%$ over forest and $+3.5\%$ over urban scenes: a deconvolution
 amplifies noise at the frequencies it restores, and the companion's
 headline figure is a noise-free one. Two further realisations of each field
-give the same counts,
-29 to 31 regions recovering without noise and 15 to 18 with it,
+give similar counts,
+29 to 32 regions recovering without noise and 14 to 19 with it,
 and a region's noise-free recovery moves between realisations
 by $3.9$ points in median.
 A stronger damping trades recovery against the amplification. On eight regions, two per class,
@@ -349,19 +349,19 @@ $\kappa$ within a factor of $1.5$; the grouped values are in the data
 deposit. The sign depends on the \term{reference}. Against the
 \emph{observed} field, $\rho$ is negative,
 $-0.15$ in median at $\kappa=1$: the \term{transfer} error is dominated by the sensor noise the
-\term{transfer} carried (what takes Clough--Tocher from $3.9$--$10.3\%$ of
-a scene's standard deviation without noise to $7.5$--$14.8\%$ with it),
+\term{transfer} carried (what takes Clough--Tocher from $5.1$--$10.3\%$ of
+a scene's standard deviation without noise to $7.3$--$15.8\%$ with it),
 and a lossy coder discards part of that noise. Quadrature then
 \emph{overstates} the damage,
-by $5.6$ percentage points at $\kappa=0.5$ and $14.5$ at $\kappa=1$.
+by $4.9$ percentage points at $\kappa=0.5$ and $13.1$ at $\kappa=1$.
 Against the \emph{latent} scene $\rho$ is positive,
-$+0.21$ in median at $\kappa=0.5$: the \term{transfer} error is a deficit of
+$+0.22$ in median at $\kappa=0.5$: the \term{transfer} error is a deficit of
 high-frequency content, and a wavelet coder's error is another, so the
 orthogonal formula \emph{understates} the inflation,
-by $1.1$ percentage points at $\kappa=0.2$ and $7.5$ at $\kappa=0.5$.
+by $1.2$ percentage points at $\kappa=0.2$ and $7.9$ at $\kappa=0.5$.
 The wavelet coder carries most of the effect
-($\rho=-0.18$ against the observed field at $\kappa=1$,
-$+0.10$ to $+0.30$ against the latent scene from $\kappa=0.2$ to $1$).
+($\rho=-0.17$ against the observed field at $\kappa=1$,
+$+0.12$ to $+0.30$ against the latent scene from $\kappa=0.2$ to $1$).
 ZFP, whose block-floating-point quantisation does not
 sort by spatial frequency, stays near orthogonal up to $\kappa=0.5$
 under both \term{references} ($|\rho|\le0.05$) and reaches
@@ -377,12 +377,12 @@ general.
     \item \textbf{The native crop matches the tile's nominal projected area}, neither its exact geodesic area (UTM is conformal, and $636.7$ pixels were rounded to $637$) nor its shape (Section~\ref{sec:utm_crop}); the fixed $2.58\times$ oversampling would not change under a footprint-exact crop;
     \item \textbf{The overhead is a parameter, measured only in part.}  $\gamma$ is not measured on complete tiled product files, nor swept over $[1.0,1.5]$ for the \term{matched-budget} protocol, and is assumed to scale the compressed byte count;
     \item \textbf{Neither reconstruction reference is the whole story.} What stays open is the $3\times10^{-3}$ \term{target}, bracketed for $57\%$ of regions under the interpolating \term{read}. The PSF-aware \term{carrier} is scored against the observation only through its own operator, on the pixels it was fitted to (Section~\ref{sec:common_reference}); comparing the two \term{transfers} at equal reconstruction error needs a synthetic scene with a known latent field, degraded by the instrument response, transferred by both, compressed, and scored against that field, the first experiment a follow-up should run;
-    \item \textbf{The super-resolution surcharge is measured; the recovery it buys is reproduced only without noise.} In our harness the PSF-aware reconstruction recovers $8\%$ to $20\%$ of the blur where the fitted response is \SI{11}{m} or wider (the companion reports $15.4\%$ to $19.6\%$), loses on the narrower ones, and keeps little of it under the measured noise (Appendix~\ref{app:error_budget}). The price is reportable; the quality it buys on real tiles rests on the companion study;
+    \item \textbf{The super-resolution surcharge is measured; the recovery it buys is reproduced only without noise.} In our harness the PSF-aware reconstruction recovers $7\%$ to $20\%$ of the blur where the fitted response is \SI{11}{m} or wider (the companion reports $15.4\%$ to $19.6\%$), loses on the narrower ones, and keeps little of it under the measured noise (Appendix~\ref{app:error_budget}). The price is reportable; the quality it buys on real tiles rests on the companion study;
     \item \textbf{The byte and type audit covers two regions.} Over 568 points it found no gap between reported and on-disk sizes and no disagreement with an independent decoder; it tests the adapters, which do not vary by region;
     \item \textbf{The footprints are compared through convex hulls.} The intersection fractions use the convex hull of the cell centres, not geodesic areas. The tile's raster axes run at about $45^\circ$ to the native ones, at a cost to row-and-column codecs that is not measured;
     \item \textbf{Codecs are swept over their own quality parameter}, so residual convention effects cannot be excluded;
     \item \textbf{Single sensor, one epoch.} Sentinel-2 B04 at \SI{10}{m} carries the comparison and B08 only the NDVI check of Section~\ref{sec:rd_main}, whose classes are thresholds, not a trained classifier; lossy compression changes land-cover classification at ratios in the range studied here~\cite{zabala2011lossy}. Gridded model output is another problem (Section~\ref{sec:shared_grid});
-    \item \textbf{The transfer used throughout is PSF-agnostic.} Its \term{carrier} holds no more than the product. Low power in the observed field does not bound the latent one: the spectra fitted for Appendix~\ref{app:error_budget} put $2.3\%$ (forest) to $31.1\%$ (urban) of the latent variance above the native Nyquist;
+    \item \textbf{The transfer used throughout is PSF-agnostic.} Its \term{carrier} holds no more than the product. Low power in the observed field does not bound the latent one: the spectra fitted for Appendix~\ref{app:error_budget} put $5.5\%$ (agriculture) to $31.1\%$ (urban) of the latent variance above the native Nyquist;
     \item \textbf{Forty regions, one tile each.} Independent replicate tiles within a region would be needed to separate scene-to-scene from tile-to-tile variability;
     \item \textbf{Ratios over near-constant scenes are fragile.} Over deep water at the loosest \term{targets}, compressed files fall below \SI{10}{kB} and individual ratios range from $0.07$ to $6.1$, though the class medians behave like the others;
     \item \textbf{Learned compression is not evaluated}~\cite{balle2017endtoend,valsesia2019onboard}; Section~\ref{sec:conclusion} says what that comparison needs;

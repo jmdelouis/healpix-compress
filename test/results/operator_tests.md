@@ -7,7 +7,7 @@
 | constant | RMSE (should be 0) | 0.00e+00 |
 | ramp_x | RMSE, in cells of gradient | 0.319 |
 | ramp_y | RMSE, in cells of gradient | 0.355 |
-| band-limited field | RMSE, fraction of the field's std | 1.439e-01 |
+| band-limited field | RMSE, fraction of the field's std | 1.461e-01 |
 | edge 0deg | RMSE across a step | 0.015 |
 | edge 45deg | RMSE across a step | 0.021 |
 | edge 90deg | RMSE across a step | 0.023 |
@@ -35,4 +35,4 @@
 
 ## Against the representation floor
 
-The paper reports a representation floor of 4.038e-03 in median, about 10% of a scene's standard deviation. On a field of the imagery's own spectrum this operator contributes 1.439e-01 of the field's standard deviation, i.e. 14.39% against the floor's ~10%. The floor is NOT clearly dominated by the carrier grid: the operator accounts for a comparable share, and Section V-E's conclusion would need restating.
+The paper reports a representation floor of 4.038e-03 in median, about 10% of a scene's standard deviation. On a field of the imagery's own spectrum this operator contributes 1.461e-01 of the field's standard deviation, i.e. 14.61% against the floor's ~10%. The floor is NOT clearly dominated by the carrier grid: the operator accounts for a comparable share, and Section V-E's conclusion would need restating.

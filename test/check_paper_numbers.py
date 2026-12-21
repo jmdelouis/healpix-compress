@@ -1299,16 +1299,30 @@ def variance_share_checks():
         k_fund = 2.0 * math.pi / (cfg.UTM_SIDE_PX * cfg.NATIVE_PIXEL_M)
         lat = {c: 100 * _sc.model_variance_fraction_above(
             float(beta[c]), 0.0, k_fund, math.pi / cfg.DELTA_EQ,
-            math.pi / cfg.NATIVE_PIXEL_M) for c in ("forest", "urban")}
+            math.pi / cfg.NATIVE_PIXEL_M) for c in beta.index}
+        lo, hi = min(lat, key=lat.get), max(lat, key=lat.get)
         # one decimal, half up from the two-decimal value: the urban figure
         # is 31.05 and binary rounding would print it either way
         from decimal import ROUND_HALF_UP, Decimal
         r1 = lambda v: Decimal(f"{v:.2f}").quantize(Decimal("0.1"), ROUND_HALF_UP)
-        out.append(("latent variance above the native Nyquist, forest to urban "
-                    "[in sections/08_appendices.tex]",
-                    f"${r1(lat['forest'])}\\%$ (forest) to ${r1(lat['urban'])}\\%$ (urban)",
+        out.append(("latent variance above the native Nyquist, lowest to highest "
+                    "class [in sections/08_appendices.tex]",
+                    f"${r1(lat[lo])}\\%$ ({lo}) to ${r1(lat[hi])}\\%$ ({hi})",
                     f"power law at the class-median slope "
-                    f"({lat['forest']:.2f}, {lat['urban']:.2f})"))
+                    f"({lat[lo]:.2f}, {lat[hi]:.2f})"))
+        # The classes at the ends of the fit (Appendix B): flattest and widest,
+        # steepest, narrowest.
+        fw = spec.groupby(cls).psf_fwhm_m.median()
+        flat, steep, narrow = beta.idxmin(), beta.idxmax(), fw.idxmin()
+        out.append(("class with the flattest spectrum and widest response "
+                    "[in sections/08_appendices.tex]",
+                    f"($\\beta\\approx{beta[flat]:.1f}$, FWHM\n$\\approx\\SI{{{fw[flat]:.1f}}}{{m}}$)",
+                    f"{flat}; widest is {fw.idxmax()}"))
+        out.append(("steepest and narrowest classes [in sections/08_appendices.tex]",
+                    f"{'agriculture' if steep == 'agriculture' else steep} the steepest "
+                    f"(${beta[steep]:.2f}$)", f"narrowest {narrow} {fw[narrow]:.2f} m"))
+        out.append(("narrowest class [in sections/08_appendices.tex]",
+                    f"the narrowest (\\SI{{{fw[narrow]:.1f}}}{{m}})", narrow))
     except Exception as exc:                                  # noqa: BLE001
         out.append((f"latent variance above the native Nyquist "
                     f"[skipped: {type(exc).__name__}: {exc}]", "", ""))
@@ -1322,6 +1336,13 @@ def variance_share_checks():
                     f"(${100 * f:.1f}\\%$ of its variance above half the", "its own modes"))
         out.append(("the same against the crops [in sections/08_appendices.tex]",
                     f"against the ${half:.1f}\\%$ measured on the crops", src))
+        ot = _csv("operator_tests.csv")
+        if ot is not None:
+            sp = ot[ot.family == "spectrum"].rmse
+            out.append(("operator test, read of the band-limited field "
+                        "[in sections/08_appendices.tex]",
+                        f"RMSE of ${100 * sp.min():.1f}$--${100 * sp.max():.1f}\\%$ of the field's",
+                        f"{len(sp)} regions"))
     except Exception as exc:                                  # noqa: BLE001
         out.append((f"band-limited field of the operator test "
                     f"[skipped: {type(exc).__name__}: {exc}]", "", ""))
@@ -1577,9 +1598,11 @@ def cold_read_checks():
     if rec and pos:
         words = {1: "one", 2: "two", 3: "three", 4: "four"}
         out.append(("noiseless PSF recovery, positive class medians [in sections/04_design.tex]",
-                    f"${min(pos):.1f}\\%$ to ${max(pos):.1f}\\%$ here in {words[len(pos)]}", ""))
-        out.append(("noiseless PSF recovery, classes [in sections/04_design.tex]",
-                    f"of the {words[len(rec)]} classes", ""))
+                    f"${min(pos):.1f}\\%$ to ${max(pos):.1f}\\%$ here in "
+                    + ("all " if len(pos) == len(rec) else "") + words[len(pos)], ""))
+        if len(pos) < len(rec):
+            out.append(("noiseless PSF recovery, classes [in sections/04_design.tex]",
+                        f"of the {words[len(rec)]} classes", ""))
 
     # --- III-C: regions each transfer covers ------------------------------------------
     n_all = int(d["n_regions"])
@@ -2729,8 +2752,14 @@ def consistency_checks(tex):
                 mv = via.groupby("target").ratio.median()
                 md_ = direct.groupby("target").ratio.median()
                 ts2 = sorted(mv.index)
-                out.append((f"synthetic via transfer at the tightest target {where}",
-                            f"${mv[ts2[0]]:.2f}$", "both bracketed"))
+                # "changes nothing at the three tightest targets": the
+                # transferred and direct medians within 2 % there. The value
+                # itself is not printed (it once matched the direct one).
+                dev = max(abs(mv[t_] / md_[t_] - 1.0) for t_ in ts2[:3])
+                out.append((f"transfer changes nothing at the three tightest targets {where}",
+                            "The \\term{transfer} changes nothing at" if dev <= 0.02
+                            else f"<via/direct differs by {100 * dev:.1f}% at a tight target>",
+                            f"largest via/direct deviation {100 * dev:.1f}%"))
                 out.append((f"synthetic via transfer at the loosest target {where}",
                             f"${mv[ts2[-1]]:.2f}$", ""))
                 out.append((f"synthetic via transfer n at the loosest target {where}",
