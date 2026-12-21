@@ -37,8 +37,8 @@ the representation costs.
 
 Under the nearest \term{read} four of the five \term{RMSE targets} lie beneath this
 floor, and only the loosest qualifies on the $75\%$ of regions required
-by Section~\ref{sec:rd_protocol}: $10^{-2}$ reaches $78\%$;
-$3\times10^{-3}$, $10^{-3}$ and $3\times10^{-4}$ reach $30\%$, $18\%$ and
+by Section~\ref{sec:rd_protocol}: $10^{-2}$ is bracketed on $78\%$;
+$3\times10^{-3}$, $10^{-3}$ and $3\times10^{-4}$ on $30\%$, $18\%$ and
 $5\%$; $10^{-4}$ is reachable nowhere. At $10^{-2}$ under this read the
 median ratio is $1.09$ under the illustrative overhead ($1.41$
 overhead-free) and the paired test does not separate the grids
@@ -55,7 +55,8 @@ side under the illustrative $30\%$ overhead, errors at a budget and sizes
 at an \term{RMSE target}, with the paired signed-rank $p$ Holm-corrected over
 the \term{targets} this \term{reference} admits. A \term{target} appears only where it
 qualifies under that \term{read}. The last column is the same ratio at $\gamma=1$ under the
-interpolating \term{read}, which for an \term{RMSE target} is $\gamma_\star$, and the
+interpolating \term{read}, which for an \term{RMSE target} is $\gamma_\star$ and for a
+budget is taken on the regions qualifying at $\gamma=1.30$, and the
 floor row is the uncompressed \term{carrier}'s RMSE against the observation.
 
 \input{tables/table_common_two_readers}
@@ -126,11 +127,14 @@ resolution, so the observation is the field it aims at. The PSF-aware
 \term{carrier} of Section~\ref{sec:transfer_cost} aims at the latent
 field before the instrument blur, and its forward operator returns the
 product from it (Section~\ref{sec:operator}). Read that way its floor
-lies below every \term{target}, and all five are admitted. With no overhead the tile goes
+lies below every \term{target}, and all five are admitted
+(Table~\ref{tab:psf_operator_sizes}). With no overhead the tile goes
 from $1.90$ times the native size at $10^{-4}$ to $1.05$ at $10^{-2}$; under the
 illustrative overhead it goes from $1.46$ to $0.81$, and the crossing
 returns between $10^{-3}$ and $3\times10^{-3}$
-($p^{\mathrm{Holm}}\le0.036$ at every \term{target}). These sizes are below the
+($p^{\mathrm{Holm}}\le0.036$ at every \term{target}). In total bytes the
+overhead brings it to $0.98$ at $3\times10^{-3}$, whose interval
+includes parity, and to $0.80$ at $10^{-2}$. These sizes are below the
 $2.3$--$2.6$ the same tile costs against its own raster, because the operator passes on
 only $0.59$ of the tile's coding error in median. At the $2\%$ budget its error is
 $0.87$ times that of native UTM under that overhead ($1.15$ with none) and
@@ -138,6 +142,8 @@ $0.77$ times that of the Clough--Tocher tile read bilinearly.
 The floor of this section thus belongs to the pair of \term{transfer} and
 \term{read}, not to the grid. The score is taken on the pixels the
 \term{transfer} was fitted to; ranking the two \term{transfers} under coding against the latent field needs a synthetic scene in which it is known.
+
+\input{tables/table_psf_operator_sizes}
 
 Appendix~\ref{app:error_budget} expresses the compression error at
 the crossings of Section~\ref{sec:rd_illustrative} as a fraction

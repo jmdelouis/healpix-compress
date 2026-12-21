@@ -253,6 +253,7 @@ def checks(tex: str):
     out += colleague_review_checks()
     out += writing_review_checks()
     out += reread_checks()
+    out += review_v4_checks()
     out += consistency_checks(tex)
     out += wording_checks(tex)
     # Revision 7: the PSF-aware carrier is no longer scored against the
@@ -1214,8 +1215,13 @@ def level19_reads_checks():
     src = "level19_reads_summary comparison, direct carrier"
     out += [
         (f"regions reaching the loosest target, interpolating read {w}",
-         f"reaches the \\term{{target}} on {t['reached']['l19_direct/bilinear']} regions "
-         f"against {t['reached']['l20/bilinear']}, with", src),
+         f"brackets the \\term{{target}} on {t['reached']['l19_direct/bilinear']} regions "
+         f"against {t['reached']['l20/bilinear']}.", src),
+        (f"level 19/20 size where both bracket the loosest target, interpolating read {w}",
+         f"on {size['n']} regions, it costs ${size['median']:.2f}$ times the level-20 bytes in median", src + ("; 'shows no saving' ok" if not (size['median'] < 1 and size['p'] < 0.05)
+                                         else "; PROSE MUST CHANGE: saving shown")),
+        (f"level 19/20 p where both bracket the loosest target, interpolating read {w}",
+         f"(${'p'}={size['p']:.2f}$), so this subset", src),
         (f"error at the 2% and 5% budgets, interpolating read {w}",
          f"${b2['median']:.2f}$ and ${b5['median']:.2f}$ times the level-20 error "
          f"at the $2\\%$ and $5\\%$ budgets.", src),
@@ -1267,7 +1273,7 @@ def variance_share_checks():
         ("variance above half-Nyquist [in sections/05h_level_choice.tex]",
          f"a median of ${half:.1f}\\%$", src),
         ("variance above the level-19 Nyquist [in sections/05h_level_choice.tex]",
-         f"${l19:.2f}\\%$ above the level-19", src),
+         f"${l19:.2f}\\%$ above the equivalent", src),
     ]
     lc = _csv("level_choice.csv")
     if lc is not None and "discarded_var_frac" in lc:
@@ -2273,12 +2279,31 @@ def target_scale_checks():
                  f"class {b.idxmin()}"),
                 (f"PSF blur vs latent, largest class median {where}", sci(b.max()),
                  f"class {b.idxmax()}")]
-        r = 0.154
-        cancel = b * np.sqrt(2 * r - r * r)
-        out += [(f"compression error cancelling the 15.4% recovery, smallest {where}",
-                 sci(cancel.min()), f"class {cancel.idxmin()}"),
-                (f"compression error cancelling the 15.4% recovery, largest {where}",
-                 sci(cancel.max()), f"class {cancel.idxmax()}")]
+        # Recovery left after an orthogonal coding error e, region by region
+        # (1 - sqrt(d^2 + e^2) / blur, noise-free), then the class median.
+        z = cfg.RESULTS_DIR / "resampling_error_noise0.csv"
+        if z.exists():
+            q = pd.read_csv(z)
+            q = q[q.kernel == "psf"].copy()
+            q["cls"] = q.scene.str.split("__").str[1]
+            def kept(e):
+                return 100 * (1 - np.sqrt(q.e_resample ** 2 + e ** 2) / q.blur_error)
+            q["g3"], q["g1"] = kept(3e-4), kept(1e-3)
+            m3, m1 = q.groupby("cls").g3.median(), q.groupby("cls").g1.median()
+            neg = m1[m1 < 0]
+            pos1 = q[q.g1 > 0].groupby("cls").size().reindex(m1.index, fill_value=0)
+            out += [(f"recovery kept at 3e-4, class medians {where}",
+                     f"medians at ${m3.min():.1f}\\%$ to ${m3.max():.1f}\\%$",
+                     "all classes positive" if (m3 > 0).all() else "NOT all positive")]
+            if len(neg) == 2:
+                a, b2 = neg.index
+                out += [(f"recovery kept at 1e-3, negative classes {where}",
+                         f"those of {a} and {b2} negative (${neg[a]:.1f}\\%$ and", ""),
+                        (f"recovery kept at 1e-3, second class and counts {where}",
+                         f"${neg[b2]:.1f}\\%$, with {pos1[a]} and {pos1[b2]} of their", "")]
+            else:
+                out += [(f"recovery kept at 1e-3: {len(neg)} negative classes, the sentence "
+                         f"names two {where}", "NO SUCH SENTENCE", "")]
     return out
 
 
@@ -3123,6 +3148,34 @@ def level_and_reader_checks():
                     ("neighbour context saves, %",
                      _fmt(100 * h.gain_neighbour.median(), 1) + "\\%", "")]
     return out
+
+
+def review_v4_checks():
+    """Review of 21 December 2026 (V4): the PSF-aware tile read through its
+    forward operator, in total bytes, and the overhead it needs at 1e-2."""
+    import pandas as pd
+    p = cfg.RESULTS_DIR / "paper_numbers_common_psf_psf.json"
+    if not p.exists():
+        return [("PSF read through its operator [skipped: no paper_numbers_common_psf_psf.json]", "", "")]
+    w = {f"{r['target']:g}": r for r in json.loads(p.read_text(encoding="utf-8"))["weighting"]}
+    lo, hi = w["0.0001"]["total"], w["0.01"]["total"]
+    c, dsc = "[in sections/07_conclusion.tex]", "[in sections/06_discussion.tex]"
+    return [
+        (f"PSF via operator, total bytes over native, range {c}",
+         f"from ${lo:.2f}$ to ${hi:.2f}$ in total bytes", "gamma = 1"),
+        (f"PSF via operator, overhead that makes it smaller at 1e-2 {c}",
+         f"overhead exceeds ${100 * (hi - 1):.1f}\\%$ in total bytes",
+         "ok" if hi > 1.02 else "BELOW THE 2% HALO: the sentence must change"),
+        (f"PSF via operator, total at 1e-2 {dsc}",
+         f"it costs ${hi:.2f}$ times the native bytes in total", ""),
+        (f"PSF via operator, total over 1.30 at 3e-3 and 1e-2 [in sections/05i_common_reference.tex]",
+         f"brings it to ${w['0.003']['total'] / 1.3:.2f}$ at", ""),
+        (f"PSF via operator, total over 1.30 at 1e-2 [in sections/05i_common_reference.tex]",
+         f"and to ${hi / 1.3:.2f}$ at $10^{{-2}}$", ""),
+        (f"PSF via operator, CI of the total over 1.30 at 3e-3 includes parity [in sections/05i_common_reference.tex]",
+         "whose interval\nincludes parity" if w['0.003']['total_ci'][0] / 1.3 <= 1 <= w['0.003']['total_ci'][1] / 1.3
+         else "<interval excludes parity: PROSE MUST CHANGE>", ""),
+    ]
 
 
 def reread_checks():

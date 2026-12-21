@@ -57,7 +57,10 @@ storage penalty: the HEALPix index becomes a view over native chunks
 rather than a second copy. The arithmetic favours
 this design most for the PSF-aware \term{transfer}, whose tile costs
 $2.3$--$2.6$ times the \term{native crop} at every \term{target}
-(Section~\ref{sec:transfer_cost}). The native pixels that build one
+against its own raster (Section~\ref{sec:transfer_cost}); read through
+its operator it costs $1.03$ times the native bytes in total at
+$10^{-2}$ (Section~\ref{sec:common_reference}), where the margin of
+this design is narrow. The native pixels that build one
 tile are those under its footprint plus a halo for the
 support of the kernel: four cells enlarge the footprint by
 $(1032/1024)^2-1\approx1.6\%$ and four native pixels by $2.5\%$, an
@@ -80,8 +83,8 @@ as an independent two-dimensional raster, the conditions of the native
 product, chosen to isolate what the grid itself costs. These conditions
 leave out the reason a DGGS is used. On HEALPix every product, whatever its
 sensor, band or date, lands on the same cells with the same
-identifiers, and the nested index makes any block of cells one
-contiguous slice. A codec can then exploit the correlation between
+identifiers, and the nested index makes the descendants of one parent
+cell, at a fixed level, one contiguous slice. A codec can then exploit the correlation between
 dates, bands and sensors, where native products would first have to be
 reprojected onto one another. For a single tile and sensor the native
 stack offers the same alignment in time; the difference appears across
@@ -129,5 +132,4 @@ coding time nor partial reads of a tile are measured, although fast
 local access is among the reasons for a DGGS. The evidence
 is Sentinel-2 B04 at \SI{10}{m}, one acquisition and one tile per
 region, and the overhead of the native product is a parameter, not a
-measurement.
-Appendix~\ref{app:limitations} gives the detailed list.
+measurement (Appendix~\ref{app:limitations}).

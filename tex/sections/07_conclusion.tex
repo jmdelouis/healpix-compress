@@ -37,18 +37,22 @@ Clough--Tocher tile, under both \term{reads}. Only the size advantage at
 $10^{-2}$ survives, in median and not in total bytes, under the
 interpolating read and the illustrative overhead. The PSF-aware tile, read
 through its own forward operator, keeps the pixels it was fitted to and goes from
-$1.46$ to $0.81$ times the native size under that overhead, $1.90$ to $1.05$ with none
-(Section~\ref{sec:common_reference}).
+$1.46$ to $0.81$ times the native size under that overhead, $1.90$ to $1.05$ with none,
+and from $1.95$ to $1.03$ in total bytes
+(Section~\ref{sec:common_reference}). This measures fidelity to the
+observation, not recovery of the latent scene.
 
 Whether the \term{carrier} is the smaller archive is a
 comparison between the overhead the native product carries and
 $\gamma_\star(e)$ at the distortion the archive tolerates. Where the product must be kept to $10^{-3}$ or
 better, the native raster is the copy to store: the threshold stands at
 $1.58$ to $2.07$, an overhead no measurement we know of supports.
-The same holds for a PSF-aware \term{transfer} at every \term{target},
-where the arithmetic points to keeping the native pixels, whose
-halo around a tile adds about $2\%$ rather than $30\%$, and running the
-\term{transfer} at read time (Section~\ref{sec:grid_property}). Level 20
+The same holds for the PSF-aware tile scored against its own raster,
+at every \term{target}. Read through its operator it becomes the smaller
+copy at $10^{-2}$ once the overhead exceeds $3.5\%$ in total bytes,
+still above the halo of about $2\%$ that a store keeping the native
+pixels and running the \term{transfer} at read time adds
+(Section~\ref{sec:grid_property}). Level 20
 competes as a stored copy only near $10^{-2}$ and with a smoothing
 \term{transfer}. The threshold
 has then fallen just below one, with a small and marginally

@@ -93,7 +93,8 @@ def latex_table(df, floors):
             "under that read, with the Holm-adjusted paired signed-rank $p$; "
             "the last column is the same ratio at $\\gamma=1$ under the "
             "interpolating read, which for an RMSE target is the critical "
-            "overhead $\\gamma_\\star$. \\emph{nearest} is the read the paper's "
+            "overhead $\\gamma_\\star$ and for a budget row is taken on the "
+            "regions bracketed at $\\gamma=1.30$. \\emph{nearest} is the read the paper's "
             "sweep used; \\emph{bilinear} interpolates within the carrier "
             "lattice (Section~\\ref{sec:operator}). The UTM side is identical "
             "under both, since it depends on the intersection mask alone. The "
@@ -219,6 +220,38 @@ def summarize(df, floors):
     return "\n".join(out)
 
 
+def psf_size_table(doc) -> str:
+    """Size of the PSF-aware tile read through its forward operator against
+    native UTM at equal error on the native pixels, at every RMSE target:
+    median and ratio of sums (total) with their bootstrap intervals, and the
+    total under the illustrative overhead (review of 21 December 2026)."""
+    rmse = {1e-4: r"$10^{-4}$", 3e-4: r"$3\times10^{-4}$", 1e-3: r"$10^{-3}$",
+            3e-3: r"$3\times10^{-3}$", 1e-2: r"$10^{-2}$"}
+    g = cfg.GAMMA_UTM
+    lines = ["\\begin{table}[t]", "\\centering",
+             *cfg.tex_caption("PSF-aware tile read through its operator, "
+                              "size over the native crop", "tab:psf_operator_sizes"),
+             "\\scriptsize", "\\setlength{\\tabcolsep}{4pt}",
+             "\\begin{tabular}{@{}lrrrcr@{}}", "\\toprule",
+             f"Target & $n$ & median & total & $95\\%$ CI of total & total$/{g:.2f}$ \\\\",
+             "\\midrule"]
+    for r in sorted(doc["weighting"], key=lambda r: r["target"]):
+        lo, hi = r["total_ci"]
+        lines.append(f"{rmse.get(round(float(r['target']), 12), r['target'])} & {r['n']} & "
+                     f"{r['median']:.2f} & {r['total']:.2f} & {lo:.2f}--{hi:.2f} & "
+                     f"{r['total'] / g:.2f} \\\\")
+    lines += ["\\bottomrule", "\\end{tabular}"]
+    note = ("HEALPix bytes over native UTM bytes, with no overhead unless "
+            "stated, on the regions that bracket each target. \\emph{median}: "
+            "median per-region ratio; \\emph{total}: ratio of the summed "
+            "sizes, with a $95\\%$ percentile bootstrap over regions; the last "
+            f"column divides it by the illustrative overhead $\\gamma={g:.2f}$. "
+            "The score is taken on the pixels the transfer was fitted to.")
+    lines += [*cfg.tex_note(note),
+              "\\end{table}"]
+    return "\n".join(lines) + "\n"
+
+
 def main() -> int:
     docs = {r: load(f) for r, f in READERS}
     floors = {}
@@ -266,6 +299,10 @@ def main() -> int:
     out = cfg.TEX_TABLES / "table_common_two_readers.tex"
     in_table = df if PSF_BLOCK_IN_TABLE else df[df.reader != PSF_CHAIN[0]]
     out.write_text(latex_table(in_table, floors), encoding="utf-8")
+    if PSF_CHAIN[0] in docs and "weighting" in docs[PSF_CHAIN[0]]:
+        out2 = cfg.TEX_TABLES / "table_psf_operator_sizes.tex"
+        out2.write_text(psf_size_table(docs[PSF_CHAIN[0]]), encoding="utf-8")
+        print(f"wrote {out2}")
     print(md)
     print(f"\nwrote {out}")
     return 0

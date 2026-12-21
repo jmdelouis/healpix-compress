@@ -33,8 +33,8 @@ the aggregation removed.
 
 The result cautions against a spectral argument for level 19. The crops carry a median of $5.1\%$
 of their variance above half the native Nyquist frequency
-(Section~\ref{sec:support_controls}) and $0.89\%$ above the level-19
-Nyquist, $0.30$ times what the aggregation discards in paired
+(Section~\ref{sec:support_controls}) and $0.89\%$ above the equivalent
+radial threshold of level 19, $0.30$ times what the aggregation discards in paired
 median and less than it on 39 regions of 40. Aggregation is
 no brick-wall filter at the coarser Nyquist. The residual of a
 $2\times2$ mean has response $1-\cos^2(k_x d/2)\cos^2(k_y d/2)$. It
@@ -69,9 +69,9 @@ Against its own raster the level-19 \term{carrier} is the
 cheaper one; against the observation it is not, under either \term{read}.
 Scored through the
 nearest-cell read under the rules of
-Section~\ref{sec:common_reference}, the aggregate reaches the $10^{-2}$
+Section~\ref{sec:common_reference}, the aggregate brackets the $10^{-2}$
 \term{target} on 20 of the 40 regions against 31 for level 20. Where
-both reach it, on 16 regions, fewer than the $75\%$ a reported ratio
+both bracket it, on 16 regions, fewer than the $75\%$ a reported ratio
 requires, it costs $1.24$ times the level-20 bytes in median
 ($0.48$ to $2.12$, $p=0.05$), an exploratory figure. At the $2\%$ and $5\%$ budgets its error is $1.59$ and $1.99$ times that of level 20 (39 regions each), and
 $2.23$ times at the $10\%$ budget (16 regions). Once the floor it adds is charged, level 19
@@ -82,5 +82,8 @@ error of the level-20 floor (Section~\ref{sec:operator}) but
 $51\%$ and $37\%$ of the direct and aggregate level-19 floors,
 which rise to $2.72$ and $3.07$ times that of level 20.
 Under this \term{read} the direct \term{carrier}, the lower of the two on all 40 regions,
-reaches the \term{target} on 23 regions against 32, with
+brackets the \term{target} on 23 regions against 32. Where both bracket
+it, on 20 regions, it costs $1.03$ times the level-20 bytes in median
+($p=0.10$), so this subset, below the required coverage, shows no
+saving; it carries
 $1.47$ and $2.24$ times the level-20 error at the $2\%$ and $5\%$ budgets.

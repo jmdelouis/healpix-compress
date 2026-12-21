@@ -473,7 +473,7 @@ def table_iv_v(rows, family_size, n_regions, metric="self"):
               f"Median and [min, max] over the $n$ "
               f"evaluable regions of {n_regions}. " + note))
     tex_v = _table(
-        "Reconstruction-error ratio at a constant storage budget, "
+        "Error ratio at a constant storage budget, "
         f"$\\gamma={cfg.GAMMA_UTM}$" + ref,
         "tab:error_at_size", "lrrrrrl", header,
         lines("budget", lambda t: f"${100*t:g}\\%$"),

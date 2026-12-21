@@ -1347,8 +1347,7 @@ def latex_table(frames: dict) -> str:
         "\\begin{table*}[t]\n\\centering\n"
         + "\n".join(cfg.tex_caption(
             "Controls on the HEALPix/native size ratio at $\\gamma=1$: median "
-            "over the regions that bracket the target (their number in "
-            "parentheses)", "tab:support_controls"))
+            "over the regions bracketing the target ($n$ in parentheses)", "tab:support_controls"))
         + "\n\\footnotesize\n\\begin{tabular}{@{}lrrrrr@{}}\n\\toprule\n"
         "Control & " + " & ".join(head[t] for t in targets) + " \\\\\n\\midrule\n"
         + "\n".join(rows) + "\n\\bottomrule\n\\end{tabular}\n\\end{table*}\n")
