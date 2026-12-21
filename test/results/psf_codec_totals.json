@@ -1,0 +1,183 @@
+{
+  "target": 0.01,
+  "gamma_utm": 1.3,
+  "n_regions": 40,
+  "min_regions": 30,
+  "codecs": [
+    "zfp",
+    "sz3",
+    "jpeg2000_lossy",
+    "jpegxl_lossy",
+    "dwt_zstd"
+  ],
+  "shared_codecs": [
+    "zfp",
+    "sz3",
+    "jpeg2000_lossy",
+    "dwt_zstd"
+  ],
+  "common_regions": [
+    "region__agriculture__beauce",
+    "region__agriculture__canterbury",
+    "region__agriculture__iowa",
+    "region__agriculture__mato_grosso",
+    "region__agriculture__nile_delta",
+    "region__agriculture__pampas",
+    "region__agriculture__po_valley",
+    "region__agriculture__punjab",
+    "region__agriculture__ukraine",
+    "region__agriculture__western_australia",
+    "region__forest__amazon",
+    "region__forest__black_forest",
+    "region__forest__borneo",
+    "region__forest__canadian_rockies",
+    "region__forest__finland_boreal",
+    "region__forest__new_zealand",
+    "region__forest__patagonia",
+    "region__urban__cape_town",
+    "region__urban__mexico_city",
+    "region__urban__montreal",
+    "region__urban__nairobi",
+    "region__urban__paris",
+    "region__urban__reykjavik",
+    "region__urban__sao_paulo",
+    "region__urban__singapore",
+    "region__urban__sydney",
+    "region__urban__tokyo",
+    "region__water__caspian_sea",
+    "region__water__lake_constance",
+    "region__water__lake_michigan"
+  ],
+  "free_all": {
+    "n": 32,
+    "total": 1.0347614104718086,
+    "total_ci": [
+      1.0029408089644911,
+      1.0708231287295693
+    ],
+    "threshold": 0.034761410471808585,
+    "total_over_gamma": 0.7959703157475451
+  },
+  "free_common": {
+    "n": 30,
+    "total": 1.0347504903821307,
+    "total_ci": [
+      1.0028776391916794,
+      1.072246705277651
+    ],
+    "threshold": 0.03475049038213074,
+    "total_over_gamma": 0.7959619156785621
+  },
+  "fixed_common": {
+    "zfp": {
+      "n": 30,
+      "total": 1.8556697289588573,
+      "total_ci": [
+        1.7877841444487075,
+        1.9355701840850656
+      ],
+      "threshold": 0.8556697289588573,
+      "total_over_gamma": 1.4274382530452747
+    },
+    "sz3": {
+      "n": 30,
+      "total": 1.4768924582943361,
+      "total_ci": [
+        1.4095314283226439,
+        1.555287805814638
+      ],
+      "threshold": 0.47689245829433613,
+      "total_over_gamma": 1.136071121764874
+    },
+    "jpeg2000_lossy": {
+      "n": 30,
+      "total": 1.1886099856915064,
+      "total_ci": [
+        1.1498705771523514,
+        1.2197116589680037
+      ],
+      "threshold": 0.18860998569150644,
+      "total_over_gamma": 0.9143153736088511
+    },
+    "dwt_zstd": {
+      "n": 30,
+      "total": 1.1334925848796742,
+      "total_ci": [
+        1.1006745971005147,
+        1.1714339622860857
+      ],
+      "threshold": 0.1334925848796742,
+      "total_over_gamma": 0.8719173729843648
+    }
+  },
+  "fixed_own": {
+    "zfp": {
+      "n": 39,
+      "total": 1.940938037178415,
+      "total_ci": [
+        1.8525246686589487,
+        2.0542947556775046
+      ],
+      "threshold": 0.9409380371784151,
+      "total_over_gamma": 1.4930292593680115
+    },
+    "sz3": {
+      "n": 34,
+      "total": 1.478130260910788,
+      "total_ci": [
+        1.4112496491966686,
+        1.5550723269278977
+      ],
+      "threshold": 0.47813026091078803,
+      "total_over_gamma": 1.137023277623683
+    },
+    "jpeg2000_lossy": {
+      "n": 30,
+      "total": 1.1886099856915064,
+      "total_ci": [
+        1.1491513261534096,
+        1.219448295155365
+      ],
+      "threshold": 0.18860998569150644,
+      "total_over_gamma": 0.9143153736088511
+    },
+    "jpegxl_lossy": {
+      "n": 27,
+      "total": 0.9962949061886079,
+      "total_ci": [
+        0.9636843403992983,
+        1.0293028115008866
+      ],
+      "threshold": -0.0037050938113920573,
+      "total_over_gamma": 0.7663806970681599
+    },
+    "dwt_zstd": {
+      "n": 36,
+      "total": 1.1340252563500524,
+      "total_ci": [
+        1.1016843047410976,
+        1.1713523973790823
+      ],
+      "threshold": 0.13402525635005236,
+      "total_over_gamma": 0.8723271202692711
+    }
+  },
+  "stability": {
+    "n": 32,
+    "leave_one_out": [
+      0.02543952994953247,
+      0.0415085292130426
+    ],
+    "leave_class_out": {
+      "agriculture": 0.04058340132200322,
+      "forest": 0.02971972407502843,
+      "urban": 0.039599528019086394,
+      "water": 0.032040463369732874
+    },
+    "leave_class_out_range": [
+      0.02971972407502843,
+      0.04058340132200322
+    ],
+    "urban_share_of_utm_bytes": 0.567636920758374
+  }
+}

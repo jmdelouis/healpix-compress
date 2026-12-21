@@ -36,7 +36,7 @@ at all three reportable budgets for the
 Clough--Tocher tile, under both \term{reads}. Only the size advantage at
 $10^{-2}$ survives, in median and not in total bytes, under the
 interpolating read and the illustrative overhead. The PSF-aware tile, read
-through its own forward operator, keeps the pixels it was fitted to and goes from
+through its forward operator, goes from
 $1.46$ to $0.81$ times the native size under that overhead, $1.90$ to $1.05$ with none,
 and from $1.95$ to $1.03$ in total bytes
 (Section~\ref{sec:common_reference}). This measures fidelity to the
@@ -45,31 +45,29 @@ observation, not recovery of the latent scene.
 Whether the \term{carrier} is the smaller archive is a
 comparison between the overhead the native product carries and
 $\gamma_\star(e)$ at the distortion the archive tolerates. Where the product must be kept to $10^{-3}$ or
-better, the native raster is the copy to store: the threshold stands at
-$1.58$ to $2.07$, an overhead no measurement we know of supports.
-The same holds for the PSF-aware tile scored against its own raster,
-at every \term{target}. Read through its operator it becomes the smaller
+better, the native raster is the copy to store: the threshold of the
+Clough--Tocher tile stands at $1.58$ to $2.07$, an overhead no measurement
+we know of supports, and that of the PSF-aware tile read through its
+operator at $1.39$ ($1.45$ in total bytes) at $10^{-3}$.
+The PSF-aware tile stays the larger copy against its own raster;
+read through its operator it becomes the smaller
 copy at $10^{-2}$ once the overhead exceeds $3.5\%$ in total bytes,
 still above the halo of about $2\%$ that a store keeping the native
 pixels and running the \term{transfer} at read time adds
-(Section~\ref{sec:grid_property}). Level 20
-competes as a stored copy only near $10^{-2}$ and with a smoothing
-\term{transfer}. The threshold
+(Section~\ref{sec:grid_property}), for a codec chosen per grid and region
+($13\%$--$86\%$ with one codec on both). Each scored against its own raster, only the Clough--Tocher tile competes
+as a stored copy, and only near $10^{-2}$. Its threshold
 has then fallen just below one, with a small and marginally
 significant margin ($p=0.03$, $95\%$ confidence interval $0.89$--$0.99$)
 on 32 of the 40 regions. On the ground both grids share it is not
 significantly different from parity ($0.97$, $p=0.54$), at an error
 where coding alone changes the NDVI class of $5$--$6\%$ of samples, a
 regime of browsing and coarse mapping. Level 19 is the cheaper
-\term{carrier} for a user who takes the coarser tile as the product,
-and saves nothing once its error against the observation is counted,
-under either \term{read}.
-The evidence is Sentinel-2 B04
-at \SI{10}{m}, one acquisition and one tile per region. The trial of
-Appendix~\ref{app:large_scale_trial}, on ten whole products, puts the
-\SI{10}{m} bands on level 20 and the \SI{20}{m} and \SI{60}{m} bands on
-levels 19 and 17; it does not prejudge a production
-design. Three measurements would sharpen the framework: the
+\term{carrier} for a user who takes the coarser tile as the product;
+against the observation it carries a larger error at equal budget, and
+neither \term{read} shows a saving at $10^{-2}$ where both levels bracket the \term{target}. The trial of
+Appendix~\ref{app:large_scale_trial}, on ten whole products, does not
+prejudge a production design. Three measurements would sharpen the framework: the
 compressed-byte overhead of a real tiled product; a non-deconvolving
 \term{transfer} as smooth as Clough--Tocher; and both
 \term{transfers} scored under coding against a known latent

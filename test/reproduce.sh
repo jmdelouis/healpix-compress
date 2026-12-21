@@ -142,6 +142,7 @@ step "gamma_analysis"          python gamma_analysis.py
 step "headline"                python headline.py
 step "reader_rescore"          python reader_rescore.py
 step "psf_operator_read"       python psf_operator_read.py
+step "psf_codec_totals"        python psf_codec_totals.py
 
 # ---- 5. tables and figures ------------------------------------------------
 step "tables: synthesis"       python merged_tables.py --only synthesis

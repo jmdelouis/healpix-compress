@@ -230,7 +230,7 @@ def psf_size_table(doc) -> str:
     g = cfg.GAMMA_UTM
     lines = ["\\begin{table}[t]", "\\centering",
              *cfg.tex_caption("PSF-aware tile read through its operator, "
-                              "size over the native crop", "tab:psf_operator_sizes"),
+                              "over the native crop", "tab:psf_operator_sizes"),
              "\\scriptsize", "\\setlength{\\tabcolsep}{4pt}",
              "\\begin{tabular}{@{}lrrrcr@{}}", "\\toprule",
              f"Target & $n$ & median & total & $95\\%$ CI of total & total$/{g:.2f}$ \\\\",
@@ -238,7 +238,7 @@ def psf_size_table(doc) -> str:
     for r in sorted(doc["weighting"], key=lambda r: r["target"]):
         lo, hi = r["total_ci"]
         lines.append(f"{rmse.get(round(float(r['target']), 12), r['target'])} & {r['n']} & "
-                     f"{r['median']:.2f} & {r['total']:.2f} & {lo:.2f}--{hi:.2f} & "
+                     f"{r['median']:.2f} & {r['total']:.3f} & {lo:.3f}--{hi:.3f} & "
                      f"{r['total'] / g:.2f} \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
     note = ("HEALPix bytes over native UTM bytes, with no overhead unless "

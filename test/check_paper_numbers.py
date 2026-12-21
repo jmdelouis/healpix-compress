@@ -254,6 +254,7 @@ def checks(tex: str):
     out += writing_review_checks()
     out += reread_checks()
     out += review_v4_checks()
+    out += review_v5_checks()
     out += consistency_checks(tex)
     out += wording_checks(tex)
     # Revision 7: the PSF-aware carrier is no longer scored against the
@@ -1239,7 +1240,7 @@ def level19_reads_checks():
                  "l19_aggregate/bilinear over l20/bilinear"]["median"] > 1
                  for f in ("0.02", "0.05")))
     for where, phrase in ((w, "it is not, under either"),
-                          (wc, "under either \\term{read}.")):
+                          (wc, "neither \\term{read} shows a saving at $10^{-2}$ where both levels bracket")):
         out.append((f"level 19 saves nothing under either read {where}",
                     phrase if holds else "<no longer holds: reword the prose>",
                     "level19_reads_summary: reach, size and error at budgets"))
@@ -3178,6 +3179,50 @@ def review_v4_checks():
          "whose interval\nincludes parity" if w['0.003']['total_ci'][0] / 1.3 <= 1 <= w['0.003']['total_ci'][1] / 1.3
          else "<interval excludes parity: PROSE MUST CHANGE>", ""),
     ]
+
+
+def review_v5_checks():
+    """Review of 21 December 2026 (V5): the 3.5% threshold of the PSF chain
+    with one codec imposed on both grids and with one region left out
+    (psf_codec_totals.py), and the 1e-3 sizes the conclusion now quotes."""
+    out = []
+    ref, c = "[in sections/05i_common_reference.tex]", "[in sections/07_conclusion.tex]"
+    p = cfg.RESULTS_DIR / "paper_numbers_common_psf_psf.json"
+    if p.exists():
+        w = {f"{r['target']:g}": r for r in json.loads(p.read_text(encoding="utf-8"))["weighting"]}
+        t = w["0.01"]
+        out += [
+            (f"PSF via operator, total and CI at 1e-2, three decimals {ref}",
+             f"${t['total']:.3f}$ (${t['total_ci'][0]:.3f}$--${t['total_ci'][1]:.3f}$)", ""),
+            (f"PSF via operator, overhead for parity at 1e-2 {ref}",
+             f"parity needs an overhead of ${100 * (t['total'] - 1):.1f}\\%$", ""),
+            (f"PSF via operator, median and total at 1e-3 {c}",
+             f"${w['0.001']['median']:.2f}$ (${w['0.001']['total']:.2f}$ in total bytes) at $10^{{-3}}$", ""),
+        ]
+    p = cfg.RESULTS_DIR / "psf_codec_totals.json"
+    if not p.exists():
+        return out + [("PSF threshold by codec [skipped: run psf_codec_totals.py]", "", "")]
+    d = json.loads(p.read_text(encoding="utf-8"))
+    f = {k: 100 * v["threshold"] for k, v in d["fixed_common"].items()}
+    lo, hi = (100 * x for x in d["stability"]["leave_one_out"])
+    fa = d["free_all"]
+    out += [
+        (f"PSF threshold, free choice reproduces Table X {ref}",
+         f"${100 * fa['threshold']:.1f}\\%$", f"n={fa['n']}"),
+        (f"PSF threshold, one region left out {ref}",
+         f"${lo:.1f}\\%$ to\n${hi:.1f}\\%$ as one region is left out", ""),
+        (f"PSF threshold, one codec imposed, shared regions {ref}",
+         f"on the {len(d['common_regions'])} regions all {['zero','one','two','three','four','five'][len(d['shared_codecs'])]} bracket", ""),
+        (f"PSF threshold, one codec imposed, lowest and highest {ref}",
+         f"${f['dwt_zstd']:.0f}\\%$ (DWT and Zstandard) to ${f['zfp']:.0f}\\%$\n(ZFP)",
+         "ok" if min(f, key=f.get) == "dwt_zstd" and max(f, key=f.get) == "zfp" else "ORDER CHANGED: reword"),
+        (f"PSF threshold, one codec imposed, range {c}",
+         f"(${min(f.values()):.0f}\\%$--${max(f.values()):.0f}\\%$ with one codec on both)", ""),
+    ]
+    if abs(fa["total"] - json.loads((cfg.RESULTS_DIR / "paper_numbers_common_psf_psf.json")
+                                    .read_text(encoding="utf-8"))["weighting"][-1]["total"]) > 1e-9:
+        out.append(("psf_codec_totals free choice differs from Table X", "MUST BE INVESTIGATED", ""))
+    return out
 
 
 def reread_checks():
