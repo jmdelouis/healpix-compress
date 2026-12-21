@@ -2053,9 +2053,9 @@ def deposit_link_checks():
          "\\newcommand{\\repourl}{\\url{https://github.com/jmdelouis/healpix-compress/tree/tgrs-submission-v4}}",
          "the tag make_data_archive.py was run at"),
         (f"code archive DOI {where}",
-         "\\newcommand{\\codedoi}{\\url{https://doi.org/10.5281/zenodo.24468735}}",
-         "version 3 of the code deposit, 23 Nov 2026 (concept 23812788, "
-         "version 1 23812789, version 2 24458417)"),
+         "\\newcommand{\\codedoi}{\\url{https://doi.org/10.5281/zenodo.25474943}}",
+         "version 4 of the code deposit, 21 Dec 2026 (concept 23812788, "
+         "version 1 23812789, version 2 24458417, version 3 24468735)"),
         (f"data deposit DOI {where}",
          "\\newcommand{\\datadoi}{\\url{https://doi.org/10.5281/zenodo.25474835}}",
          "version 4 of the data deposit, 21 Dec 2026 (concept 23388571, "

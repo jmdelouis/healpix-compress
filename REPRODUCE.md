@@ -525,6 +525,6 @@ For `tgrs-submission-v4` (second review of December 2026, 23 pages):
 
 - [x] `check_paper_numbers.py` passes (521 figures) and `pdflatex` reports no undefined reference and no overfull box (23 pages)
 - [x] `\repourl` points to `tgrs-submission-v4` and `\datadoi` is the version-4 DOI of the data (10.5281/zenodo.25474835)
-- [ ] the update archive (`--update-of`) is built at the tag and replaces the version-3 update archive in the new version of the data deposit
-- [ ] the data deposit is published as 10.5281/zenodo.25474835
-- [ ] the GitHub release of `tgrs-submission-v4` has created the new version of the code deposit, and `\codedoi` cites it
+- [x] the update archive (`--update-of`) is built at the tag and replaces the version-3 update archive in the new version of the data deposit
+- [x] the data deposit is published as 10.5281/zenodo.25474835 (update archive: 7,459,668 bytes, MD5 `20b50e40b556ee9ab67eb28e7f22de9f`, SHA-256 `80856a812eb7be0152e9fed5f8a6b5c2bd640f9b4250cd0aacae2d5b860da8c1`, built at bd9e60e)
+- [x] the GitHub release of `tgrs-submission-v4` (bd9e60e) has created the new version of the code deposit, 10.5281/zenodo.25474943, and `\codedoi` cites it
