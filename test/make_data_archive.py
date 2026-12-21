@@ -30,9 +30,9 @@ What it collects
 
 Usage
 -----
-    python make_data_archive.py --tag tgrs-submission-v4
-    python make_data_archive.py --tag tgrs-submission-v4 --tiles --b08-tiles --zip
-    python make_data_archive.py --tag tgrs-submission-v4 --b08-tiles --zip \
+    python make_data_archive.py --tag tgrs-submission-v5
+    python make_data_archive.py --tag tgrs-submission-v5 --tiles --b08-tiles --zip
+    python make_data_archive.py --tag tgrs-submission-v5 --b08-tiles --zip \
         --reuse "https://zenodo.org/records/23388572/files/healpix-compress-data-tgrs-submission.zip?download=1"
 
 --reuse copies tiles/ and windows/ byte for byte from an earlier archive
@@ -48,7 +48,7 @@ check and not its B08 tiles (350 MB, rebuilt by ndvi_validation.py --fetch);
 --b08-tiles puts them inside the archive and --b08-separate writes them as
 40 compressed files beside it:
 
-    python make_data_archive.py --tag tgrs-submission-v4 --zip \
+    python make_data_archive.py --tag tgrs-submission-v5 --zip \
         --update-of "https://zenodo.org/records/23388572/files/healpix-compress-data-tgrs-submission.zip?download=1"
 
 Writes dist/healpix-compress-data-<tag>/ and, with --zip, the same as a
@@ -171,16 +171,16 @@ FEEDS = {
 # What changed since the previous version of the deposit, written into the
 # README. Empty for a first version.
 LAYOUT_REUSE = (
-    "Version 4 goes with the manuscript at healpix-compress tag "
-    "`tgrs-submission-v4`. `tiles/` and `windows/` are those of version 1, "
+    "Version 5 goes with the manuscript at healpix-compress tag "
+    "`tgrs-submission-v5`. `tiles/` and `windows/` are those of version 1, "
     "byte for byte (their SHA-256 are unchanged in `MANIFEST.csv`).")
 LAYOUT_UPDATE = (
-    "Version 4 goes with the manuscript at healpix-compress tag "
-    "`tgrs-submission-v4` and holds two files. "
+    "Version 5 goes with the manuscript at healpix-compress tag "
+    "`tgrs-submission-v5` and holds two files. "
     "`healpix-compress-data-tgrs-submission.zip` is the version-1 archive, "
     "unchanged: its `tiles/` and `windows/` are still current. This update "
-    "archive, `healpix-compress-data-tgrs-submission-v4.zip`, replaces the "
-    "update archive of version 3: its `regions.csv`, `results/`, this README "
+    "archive, `healpix-compress-data-tgrs-submission-v5.zip`, replaces the "
+    "update archive of version 4: its `regions.csv`, `results/`, this README "
     "and its `MANIFEST.csv` supersede those of the version-1 archive. The "
     "MANIFEST also lists the tiles and windows of the version-1 archive, "
     "with the SHA-256 they have there.")
@@ -208,7 +208,20 @@ NDVI_B08_ARCHIVED = (
     "reads them again.")
 CHANGES = [
     LAYOUT_REUSE,
-    "Changed: `utm_codec_bench.csv` and `common_reference_floor.csv` gain the "
+    "Changed: `support_controls_spectrum.csv` is fitted again on the current "
+    "imagery (six regions were re-acquired after the fit of September 2026, "
+    "which versions 1 to 4 kept); the median response width becomes 11.7 m "
+    "(was 11.9 m) and the median slope still rounds to 1.9. Every result that "
+    "reads the fit follows: `operator_tests.*`, `support_controls.md`, "
+    "`support_controls_synthetic.csv`, `support_controls_sweeps_synthetic.csv`, "
+    "`resampling_error*.csv`, `.md`, `cross_term.*`, `alpha_budget.*`, "
+    "`recovery_sweep*` (the eight regions whose field changes) and the "
+    "latitude test in `paper_numbers_*`. The other regions of "
+    "`resampling_error*`, `cross_term.csv` and `recovery_sweep_parts/` are "
+    "those of version 4, which their rerun reproduces to 1e-13.",
+    "No other results file of version 4 changed. The changes of versions 2 "
+    "to 4 still hold and are repeated below.",
+    "(version 4) Changed: `utm_codec_bench.csv` and `common_reference_floor.csv` gain the "
     "columns of the common mask (fraction, pixel count, hash), and the native "
     "crops are now scored against the observation on the same eroded mask as "
     "the tiles (before, the whole crop). The native sweep was run again and is "
@@ -217,14 +230,14 @@ CHANGES = [
     "`paper_numbers_self.*`, `reader_rescore.*`, `censoring_fixed_codec.csv`) "
     "follow, and `support_controls_spectrum.csv` now gives the share of "
     "variance above a frequency as a sum over Fourier coefficients.",
-    "New: `dense_settings.csv`, `dense_settings_masks.csv`, "
+    "(version 4) New: `dense_settings.csv`, `dense_settings_masks.csv`, "
     "`dense_settings_regions.csv` and `dense_settings_summary.json`, `.md`, "
     "JPEG 2000, JPEG XL and SZ3 encoded again on ladders with a 4 to 5 % step "
     "around the loosest target (`dense_settings.py`).",
-    "New: `level19_reads_*`, the stored tile and the direct and aggregated "
+    "(version 4) New: `level19_reads_*`, the stored tile and the direct and aggregated "
     "level-19 carriers under the nearest and the bilinear read of the common "
     "reference (`level19_reads.py`).",
-    "Replaced: `hpx_codec_bench__psf__psf.csv`, "
+    "(version 4) Replaced: `hpx_codec_bench__psf__psf.csv`, "
     "`paper_numbers_common_psf_psf.*` and "
     "`common_reference_floor__psf__psf.csv`. Version 2 marked them as "
     "withdrawn (their reader used a Gaussian half as wide as the transfer's). "
@@ -236,12 +249,10 @@ CHANGES = [
     "that chain beside the Clough-Tocher tile and the native crop "
     "(`psf_operator_read.py`). The psf rows of `reader_floor.csv` are still "
     "those of the withdrawn reader.",
-    "New: `recovery_sweep.csv` and `recovery_sweep_summary.json`, `.md`, the "
+    "(version 4) New: `recovery_sweep.csv` and `recovery_sweep_summary.json`, `.md`, the "
     "recovery control of `resampling_error.py` over three realisations of the "
     "field on the 40 regions and, on two regions per class, over the spectral "
     "slope, the noise and the damping (`recovery_sweep.py`).",
-    "No other results file of version 3 changed. The changes of versions 2 "
-    "and 3 still hold and are repeated below.",
     "(version 3) New: `same_domain.csv`, `same_domain.json` and "
     "`same_domain_sweeps.csv`, the same-ground control: both grids restricted "
     "to the ground they share, filled outside it and scored on it "
@@ -262,7 +273,8 @@ CHANGES = [
     "the record.",
 ]
 # index of the NDVI entry, rewritten when the B08 tiles are archived
-NDVI_CHANGE = 7
+NDVI_CHANGE = next(i for i, c in enumerate(CHANGES)
+                   if c.startswith("(version 3) " + NDVI_RESULTS))
 
 B08_FEEDS = ("the B08 carrier tile and native crop of the NDVI check "
              "(Section V-C), same product, window and transfer as the B04 "
@@ -681,9 +693,9 @@ def zenodo_metadata(version: dict) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--tag", default="tgrs-submission-v4",
+    ap.add_argument("--tag", default="tgrs-submission-v5",
                     help="suffix of the archive directory (default: "
-                         "tgrs-submission-v4)")
+                         "tgrs-submission-v5)")
     ap.add_argument("--b08-separate", action="store_true",
                     help="write data/tiles_b08 as separate compressed files, "
                          "tiles_b08__<scene>.npz, in a directory beside the "
