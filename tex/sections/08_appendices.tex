@@ -199,9 +199,10 @@ $0.999$.
 \label{app:level19_direct}
 A \term{carrier} built by Clough--Tocher at level 19 holds the
 interpolant at its cell centres; the aggregate holds its mean at
-the four level-20 centres of each cell. The two coincide only for a
-function affine over a cell, so their gap is the curvature of the
-interpolant at the \SI{12.4}{m} scale. They differ by $6.3\%$ of a
+the four level-20 centres of each cell. The two coincide for an
+interpolant affine over a cell and differ, to leading order, by its
+second derivatives, so their gap measures its curvature at the
+\SI{12.4}{m} scale. They differ by $6.3\%$ of a
 scene's standard deviation in RMS, $0.27$ times the level-19 floor,
 yet their floors against the observation agree,
 $8.59\times10^{-3}$ for the direct \term{carrier} against
@@ -381,9 +382,9 @@ general.
     \item \textbf{The footprints are compared through convex hulls.} The intersection fractions use the convex hull of the cell centres, not geodesic areas. The tile's raster axes run at about $45^\circ$ to the native ones, at a cost to row-and-column codecs that is not measured;
     \item \textbf{Codecs are swept over their own quality parameter}, so residual convention effects cannot be excluded;
     \item \textbf{Single sensor, one epoch.} Sentinel-2 B04 at \SI{10}{m} carries the comparison and B08 only the NDVI check of Section~\ref{sec:rd_main}, whose classes are thresholds, not a trained classifier; lossy compression changes land-cover classification at ratios in the range studied here~\cite{zabala2011lossy}. Gridded model output is another problem (Section~\ref{sec:shared_grid});
-    \item \textbf{The transfer used throughout is PSF-agnostic.} Its \term{carrier} holds no more than the product. Low power in the observed field does not bound the latent one: the spectra fitted for Appendix~\ref{app:error_budget} put $5.5\%$ (agriculture) to $31.1\%$ (urban) of the latent variance above the native Nyquist;
+    \item \textbf{The baseline Clough--Tocher transfer is PSF-agnostic.} Its \term{carrier} holds no more than the product. Low power in the observed field does not bound the latent one: the spectra of Appendix~\ref{app:error_budget} put $5.5\%$ (agriculture) to $31.1\%$ (urban) of the latent variance above the native Nyquist;
     \item \textbf{Forty regions, one tile each.} Replicate tiles per region would separate scene from tile variability;
-    \item \textbf{Ratios over near-constant scenes are fragile.} Over deep water at the loosest \term{targets}, files fall below \SI{10}{kB} and single ratios span $0.07$ to $6.1$; class medians are unaffected;
+    \item \textbf{Ratios over near-constant scenes are fragile.} Over deep water at loose \term{targets}, files fall below \SI{10}{kB} and single ratios span $0.07$ to $6.1$; class medians hold;
     \item \textbf{Learned compression is not evaluated}~\cite{balle2017endtoend,valsesia2019onboard};
     \item \textbf{Codec choice was evaluated on compression efficiency alone.} JPEG~2000 and JPEG~XL support range-based reads of a tile, ZFP at the block level only in its fixed-rate mode (not the fixed-accuracy one swept here), SZ3 and the DWT baseline not at all; where partial reads matter, the strongest compressor may be the wrong one;
     \item \textbf{The global sphere is not measured} (Section~\ref{sec:grid_property}).

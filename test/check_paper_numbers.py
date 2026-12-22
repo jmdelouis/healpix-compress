@@ -3212,12 +3212,15 @@ def review_v5_checks():
         (f"PSF threshold, one region left out {ref}",
          f"${lo:.1f}\\%$ to\n${hi:.1f}\\%$ as one region is left out", ""),
         (f"PSF threshold, one codec imposed, shared regions {ref}",
-         f"on the {len(d['common_regions'])} regions all {['zero','one','two','three','four','five'][len(d['shared_codecs'])]} bracket", ""),
+         f"on the {len(d['common_regions'])} regions bracketed by the {['zero','one','two','three','four','five'][len(d['shared_codecs'])]} codecs", ""),
         (f"PSF threshold, one codec imposed, lowest and highest {ref}",
          f"${f['dwt_zstd']:.0f}\\%$ (DWT and Zstandard) to ${f['zfp']:.0f}\\%$\n(ZFP)",
          "ok" if min(f, key=f.get) == "dwt_zstd" and max(f, key=f.get) == "zfp" else "ORDER CHANGED: reword"),
         (f"PSF threshold, one codec imposed, range {c}",
-         f"(${min(f.values()):.0f}\\%$--${max(f.values()):.0f}\\%$ with one codec on both)", ""),
+         f"(an interpolated ${min(f.values()):.0f}\\%$--${max(f.values()):.0f}\\%$\nwith one codec on both)", ""),
+        (f"PSF threshold, JPEG XL coverage {ref}",
+         f"(JPEG~XL brackets the \\term{{target}} on {d['fixed_own']['jpegxl_lossy']['n']} of {d['n_regions']})",
+         "ok" if "jpegxl_lossy" not in d["shared_codecs"] else "JPEG XL NOW SHARED: reword"),
     ]
     if abs(fa["total"] - json.loads((cfg.RESULTS_DIR / "paper_numbers_common_psf_psf.json")
                                     .read_text(encoding="utf-8"))["weighting"][-1]["total"]) > 1e-9:

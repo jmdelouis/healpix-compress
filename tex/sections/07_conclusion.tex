@@ -52,10 +52,11 @@ operator at $1.39$ ($1.45$ in total bytes) at $10^{-3}$.
 The PSF-aware tile stays the larger copy against its own raster;
 read through its operator it becomes the smaller
 copy at $10^{-2}$ once the overhead exceeds $3.5\%$ in total bytes,
-still above the halo of about $2\%$ that a store keeping the native
-pixels and running the \term{transfer} at read time adds
-(Section~\ref{sec:grid_property}), for a codec chosen per grid and region
-($13\%$--$86\%$ with one codec on both). Each scored against its own raster, only the Clough--Tocher tile competes
+for a codec chosen per grid and region (an interpolated $13\%$--$86\%$
+with one codec on both). A store keeping the native pixels and running
+the \term{transfer} at read time adds a halo of about $2\%$ in area
+(Section~\ref{sec:grid_property}), whose cost in compressed bytes is not
+measured. Each scored against its own raster, only the Clough--Tocher tile competes
 as a stored copy, and only near $10^{-2}$. Its threshold
 has then fallen just below one, with a small and marginally
 significant margin ($p=0.03$, $95\%$ confidence interval $0.89$--$0.99$)
