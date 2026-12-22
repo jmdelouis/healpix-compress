@@ -30,9 +30,9 @@ What it collects
 
 Usage
 -----
-    python make_data_archive.py --tag tgrs-submission-v5
-    python make_data_archive.py --tag tgrs-submission-v5 --tiles --b08-tiles --zip
-    python make_data_archive.py --tag tgrs-submission-v5 --b08-tiles --zip \
+    python make_data_archive.py --tag tgrs-submission-v6
+    python make_data_archive.py --tag tgrs-submission-v6 --tiles --b08-tiles --zip
+    python make_data_archive.py --tag tgrs-submission-v6 --b08-tiles --zip \
         --reuse "https://zenodo.org/records/23388572/files/healpix-compress-data-tgrs-submission.zip?download=1"
 
 --reuse copies tiles/ and windows/ byte for byte from an earlier archive
@@ -42,13 +42,13 @@ checked against that archive's own MANIFEST.csv.
 --update-of builds an UPDATE archive instead: regions.csv, results/,
 README.md and a MANIFEST.csv that also lists, with their SHA-256, the tiles
 and windows of the earlier archive, which stays in the deposit unchanged.
-Versions 2 to 4 of the deposit were built that way, so that its 2 GB of
+Versions 2 to 6 of the deposit were built that way, so that its 2 GB of
 tiles and windows did not move. Versions 3 and 4 archive the results of the NDVI
 check and not its B08 tiles (350 MB, rebuilt by ndvi_validation.py --fetch);
 --b08-tiles puts them inside the archive and --b08-separate writes them as
 40 compressed files beside it:
 
-    python make_data_archive.py --tag tgrs-submission-v5 --zip \
+    python make_data_archive.py --tag tgrs-submission-v6 --zip \
         --update-of "https://zenodo.org/records/23388572/files/healpix-compress-data-tgrs-submission.zip?download=1"
 
 Writes dist/healpix-compress-data-<tag>/ and, with --zip, the same as a
@@ -95,6 +95,10 @@ FEEDS = {
     "paper_numbers_common_psf_psf.json": PSF_OPERATOR,
     "paper_numbers_common_psf_psf.md": PSF_OPERATOR,
     "common_reference_floor__psf__psf.csv": PSF_OPERATOR,
+    "psf_codec_totals*": "that chain at the loosest target with one codec "
+                         "imposed on both grids, and its threshold with one "
+                         "region or class left out (Section on the common "
+                         "reference; psf_codec_totals.py)",
     "psf_operator_read*": "that chain beside the Clough-Tocher tile read "
                           "bilinearly and the native crop, at each target "
                           "and budget, and the share of the tile's coding "
@@ -171,16 +175,16 @@ FEEDS = {
 # What changed since the previous version of the deposit, written into the
 # README. Empty for a first version.
 LAYOUT_REUSE = (
-    "Version 5 goes with the manuscript at healpix-compress tag "
-    "`tgrs-submission-v5`. `tiles/` and `windows/` are those of version 1, "
+    "Version 6 goes with the manuscript at healpix-compress tag "
+    "`tgrs-submission-v6`. `tiles/` and `windows/` are those of version 1, "
     "byte for byte (their SHA-256 are unchanged in `MANIFEST.csv`).")
 LAYOUT_UPDATE = (
-    "Version 5 goes with the manuscript at healpix-compress tag "
-    "`tgrs-submission-v5` and holds two files. "
+    "Version 6 goes with the manuscript at healpix-compress tag "
+    "`tgrs-submission-v6` and holds two files. "
     "`healpix-compress-data-tgrs-submission.zip` is the version-1 archive, "
     "unchanged: its `tiles/` and `windows/` are still current. This update "
-    "archive, `healpix-compress-data-tgrs-submission-v5.zip`, replaces the "
-    "update archive of version 4: its `regions.csv`, `results/`, this README "
+    "archive, `healpix-compress-data-tgrs-submission-v6.zip`, replaces the "
+    "update archive of version 5: its `regions.csv`, `results/`, this README "
     "and its `MANIFEST.csv` supersede those of the version-1 archive. The "
     "MANIFEST also lists the tiles and windows of the version-1 archive, "
     "with the SHA-256 they have there.")
@@ -208,7 +212,14 @@ NDVI_B08_ARCHIVED = (
     "reads them again.")
 CHANGES = [
     LAYOUT_REUSE,
-    "Changed: `support_controls_spectrum.csv` is fitted again on the current "
+    "New: `psf_codec_totals.json` and `.md`, the total bytes of the "
+    "PSF-aware tile read through its forward operator against the native "
+    "crop at RMSE 1e-2 with one codec imposed on both grids, on the regions "
+    "every such codec brackets, and the overhead for parity with one region "
+    "or one class left out (`psf_codec_totals.py`).",
+    "No other results file of version 5 changed. The changes of versions 2 "
+    "to 5 still hold and are repeated below.",
+    "(version 5) Changed: `support_controls_spectrum.csv` is fitted again on the current "
     "imagery (six regions were re-acquired after the fit of September 2026, "
     "which versions 1 to 4 kept); the median response width becomes 11.7 m "
     "(was 11.9 m) and the median slope still rounds to 1.9. Every result that "
@@ -219,8 +230,6 @@ CHANGES = [
     "latitude test in `paper_numbers_*`. The other regions of "
     "`resampling_error*`, `cross_term.csv` and `recovery_sweep_parts/` are "
     "those of version 4, which their rerun reproduces to 1e-13.",
-    "No other results file of version 4 changed. The changes of versions 2 "
-    "to 4 still hold and are repeated below.",
     "(version 4) Changed: `utm_codec_bench.csv` and `common_reference_floor.csv` gain the "
     "columns of the common mask (fraction, pixel count, hash), and the native "
     "crops are now scored against the observation on the same eroded mask as "
@@ -693,9 +702,9 @@ def zenodo_metadata(version: dict) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--tag", default="tgrs-submission-v5",
+    ap.add_argument("--tag", default="tgrs-submission-v6",
                     help="suffix of the archive directory (default: "
-                         "tgrs-submission-v5)")
+                         "tgrs-submission-v6)")
     ap.add_argument("--b08-separate", action="store_true",
                     help="write data/tiles_b08 as separate compressed files, "
                          "tiles_b08__<scene>.npz, in a directory beside the "

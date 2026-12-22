@@ -63,7 +63,7 @@ Three levels of reproduction, from the cheapest to the most complete:
 ```bash
 git clone https://github.com/jmdelouis/healpix-compress.git
 cd healpix-compress
-git checkout tgrs-submission-v5         # the tag the manuscript was built from
+git checkout tgrs-submission-v6         # the tag the manuscript was built from
 pip install -e ".[paper]"               # the evaluation stack (pyproject.toml, extra "paper")
 ```
 
@@ -290,6 +290,17 @@ result that reads the fit follows; `resampling_error.py` and
 
 ```bash
 python make_data_archive.py --tag tgrs-submission-v5 --zip \
+    --update-of "https://zenodo.org/records/23388572/files/healpix-compress-data-tgrs-submission.zip?download=1"
+```
+
+Version 6 (reviews V5 and final, December 2026) replaces the version-5
+update archive. It adds `psf_codec_totals.*` (`psf_codec_totals.py`): the
+PSF chain at the loosest target with one codec imposed on both grids, and
+its threshold with one region or class left out. No other results file
+changed:
+
+```bash
+python make_data_archive.py --tag tgrs-submission-v6 --zip \
     --update-of "https://zenodo.org/records/23388572/files/healpix-compress-data-tgrs-submission.zip?download=1"
 ```
 
@@ -547,3 +558,11 @@ For `tgrs-submission-v5` (spectral refit and review V4 of December 2026, 23 page
 - [x] the update archive (`--update-of`) is built at the tag and replaces the version-4 update archive in the new version of the data deposit
 - [x] the data deposit is published as 10.5281/zenodo.25495251 (update archive: 7,454,532 bytes, MD5 `19a95e59c046b6261fdc8c0db8a2d436`, SHA-256 `603587c0504bd248982d843eb7d4d970a16ea58dedacaeec327688fedd42aa02`, built at fc98090)
 - [x] the GitHub release of `tgrs-submission-v5` (fc98090) has created the new version of the code deposit, 10.5281/zenodo.25495707, and `\codedoi` cites it
+
+For `tgrs-submission-v6` (reviews V5 and final of December 2026, 23 pages):
+
+- [x] `check_paper_numbers.py` passes (542 figures) and `pdflatex` reports no undefined reference and no overfull box (23 pages)
+- [x] `\repourl` points to `tgrs-submission-v6` and `\datadoi` is the version-6 DOI of the data (10.5281/zenodo.25522749)
+- [ ] the update archive (`--update-of`) is built at the tag and replaces the version-5 update archive in the new version of the data deposit
+- [ ] the data deposit is published as 10.5281/zenodo.25522749
+- [ ] the GitHub release of `tgrs-submission-v6` has created the new version of the code deposit, and `\codedoi` cites it
