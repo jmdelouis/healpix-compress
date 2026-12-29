@@ -66,9 +66,9 @@ raw size across regions, \SI{1.623}{MB} for the \term{native crop}
 ($637^2\times\SI{4}{B}$) and \SI{4.194}{MB} for the HEALPix tile, with no
 fill value on either side.
 
-Matching by area means each grid is compressed in the frame it is stored
-in, the comparison a practitioner
-faces. It also means the two representations encode partly different ground.
+Matching by area means each grid is compressed in its own frame, the
+\term{native crop} as one file rather than inside the product's $1024^2$
+JPEG~2000 tiles (Section~\ref{sec:overhead}). It also means the two representations encode partly different ground.
 Over the 40 regions the intersection is
 $74$--$83\%$ of the crop ($81\%$ median), an intersection-over-union of
 about $0.68$ (Fig.~\ref{fig:utm_crop_footprints}). Supports that

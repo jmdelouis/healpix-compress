@@ -2945,6 +2945,14 @@ def consistency_checks(tex):
         if r:
             out.append((f"padding to 640, lossless change {where}",
                         f"${100*abs(r['median']-1):.1f}\\%$", ""))
+        # whole 1024^2 HEALPix raster against its central 637^2 block
+        # (Overleaf comment of 23 Dec 2026 on the product's JPEG 2000 tiling)
+        rr = b["ratios_bytes_per_px"]
+        g = [1 - rr[k]["hpx_full_over_hpx_odd"]["median"]
+             for k in ("lossless_bytes_per_px", "bytes_per_px@0.001", "bytes_per_px@0.01")]
+        out.append((f"larger raster saving per pixel, 1024 vs 637 {where}",
+                    f"${100*g[0]:.1f}\\%$, ${100*g[1]:.1f}\\%$ and ${100*g[2]:.0f}\\%$ less per pixel",
+                    "lossless, 1e-3, 1e-2"))
 
     # --- the estimand's depth, as the table caption states it ----------------
     re_csv = _csv("resampling_error.csv")

@@ -174,7 +174,9 @@ odd side that block and wavelet codecs must pad, at no measurable
 penalty: relative to their central $512^2$ blocks, the odd-sided
 \term{native crop} and the $637^2$ block of the HEALPix raster differ in
 lossless cost per pixel by $0.0\%$, and padding the crop to $640^2$
-changes its lossless size by $0.2\%$. Larger rasters do cost less per
-pixel at loose \term{targets}, where a file's fixed cost weighs; the
-protocol compares whole files of the same area, so that cost enters
-both sides alike.
+changes its lossless size by $0.2\%$. Larger rasters cost less per
+pixel where a file's fixed cost weighs, the whole HEALPix raster
+$2.1\%$, $2.7\%$ and $14\%$ less per pixel than its central $637^2$
+block (lossless, $10^{-3}$, $10^{-2}$). A crop coded inside the
+product's $1024^2$ tiles would share that cost with more ground, so at
+$10^{-2}$ the threshold may favour HEALPix by up to that margin.
